@@ -136,6 +136,29 @@ PYTHONPATH=code python code/qec/precompute_dem.py \
 
 ## 5. 产出与回填
 
+### 5.0 先做路径核对（可选，但建议）
+
+```bash
+python bench_official/verify_nv_paths.py /path/to/ising-decoding
+```
+
+它会核对本目录脚本依赖的 9 条路径与 5 个环境变量是否仍然成立。
+
+**已验证（2026-09，对官方 main 分支浅克隆）**：全部 9 条路径存在；
+`conf/config_public.yaml` 第 31 行为 `code: surface  # surface or color`，
+第 5.2 节的 `sed` 能正确匹配；`local_run.sh` 引用了 `WORKFLOW` / `EXPERIMENT_NAME` /
+`EXTRA_PARAMS` / `PREDECODER_SAFETENSORS_CHECKPOINT` / `CONFIG_NAME`。
+官方若改结构，重跑本脚本即可发现。
+
+### 5.1 checkpoint 解析
+
+官方 checkpoint 文件名带版本号（如 `..._v1.0.77_fp16.safetensors`）。
+`run_bench.sh` **不硬编码文件名**，而是按
+`*surface*fast*` / `*surface*accurate*` / `*color*fast*` 模式解析——
+NVIDIA 改版本号不会导致失败。找不到时会打印 `models/` 下实际有哪些文件再退出。
+
+### 5.2 产出
+
 `extract_metrics.py` 会扫描 `outputs/<exp>/run.log` 与 tensorboard 标量，抽出：
 
 - `ler_baseline` / `ler_predecoded`

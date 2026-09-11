@@ -120,6 +120,21 @@ stage_download() {
   ls -la models/
 }
 
+# 按模式解析 checkpoint 文件。官方文件名带版本号（如 ..._v1.0.77_fp16.safetensors），
+# 硬编码会在 NVIDIA 发新版时失效，故用 glob 匹配 + 明确报错。
+resolve_ckpt() {
+  local dir="$1" pattern="$2"
+  local hit
+  hit=$(find "$dir" -maxdepth 2 -name "$pattern" 2>/dev/null | head -n 1)
+  if [ -z "$hit" ]; then
+    warn "在 $dir 下找不到匹配 '$pattern' 的 checkpoint"
+    warn "已下载的文件："
+    find "$dir" -maxdepth 2 -name '*.safetensors' 2>/dev/null | sed 's/^/    /' >&2 || true
+    return 1
+  fi
+  printf '%s' "$hit"
+}
+
 # 运行一次 inference 并保留日志
 run_inference() {
   local ckpt="$1" exp="$2"; shift 2
@@ -132,6 +147,7 @@ run_inference() {
   [ -f "$ckpt" ] || die "checkpoint 不存在: $ckpt"
 
   log "推理: $exp  (shots/basis=$SHOTS)"
+  log "checkpoint: $(basename "$ckpt")"
   PREDECODER_SAFETENSORS_CHECKPOINT="$ckpt" \
     WORKFLOW=inference \
     EXPERIMENT_NAME="$exp" \
@@ -142,10 +158,16 @@ run_inference() {
 stage_surface() {
   log "surface code 基准（全局解码器 = PyMatching）"
   local m="$NV_DIR/models"
-  run_inference "$m/ising_decoder_surface_code_1_fast_r9_v1.0.77_fp16.safetensors" \
-                "predecoder_surface_fast"
-  run_inference "$m/ising_decoder_surface_code_1_accurate_r13_v1.0.86_fp16.safetensors" \
-                "predecoder_surface_accurate"
+  local ck
+
+  ck=$(resolve_ckpt "$m" '*surface*fast*.safetensors') \
+    || die "缺少 SurfaceCode-Fast checkpoint，先跑 download 阶段"
+  run_inference "$ck" "predecoder_surface_fast"
+
+  ck=$(resolve_ckpt "$m" '*surface*accurate*.safetensors') \
+    || die "缺少 SurfaceCode-Accurate checkpoint，先跑 download 阶段"
+  run_inference "$ck" "predecoder_surface_accurate"
+
   log "surface 完成"
 }
 
@@ -170,10 +192,12 @@ stage_color() {
     sed -i 's/^\(\s*code:\s*\)surface/\1color/' conf/config_public.yaml
   fi
 
-  local ckpt="$NV_DIR/models/ising_decoder_color_code_1_fast_r13_v1.0.400_fp16.safetensors"
-  [ -f "$ckpt" ] || die "color code checkpoint 不存在: $ckpt"
+  local ckpt
+  ckpt=$(resolve_ckpt "$NV_DIR/models" '*color*fast*.safetensors') \
+    || die "缺少 ColorCode-Fast checkpoint，先跑 download 阶段"
 
   log "color code 推理"
+  log "checkpoint: $(basename "$ckpt")"
   PREDECODER_SAFETENSORS_CHECKPOINT="$ckpt" \
     WORKFLOW=inference \
     EXPERIMENT_NAME="predecoder_color_fast" \
