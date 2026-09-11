@@ -1,17 +1,23 @@
 # 量子纠错解码项目 - 忽略规则
 
 # 模型权重（可从 HF 重新下载）
+# 注意：模型目录名与 download_models.py 的键一致
+# （surface_fast / surface_accurate / color_fast）
+models/*/
 models/*.safetensors
 models/*.bin
-models/fast/
-models/accurate/
 
 # 生成数据
 data/*.stim
 data/*.jsonl
 
-# 结果
-results/*.json
+# 结果：**JSON 必须纳入版本控制** —— 它们实测产物的原始记录，
+# 正是本项目要沉淀的东西。此前被误忽略，导致跑出的基准结果无法提交。
+# 只忽略体积较大的中间产物。
+results/*.png
+results/*.mp4
+results/*.npz
+!results/*.json
 !results/.gitkeep
 
 # Python
@@ -19,3 +25,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# 外部克隆的官方仓库
+NVIDIA/
+ising-decoding/

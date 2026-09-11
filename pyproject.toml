@@ -8,8 +8,11 @@ version = "0.1.0"
 description = "Real-time quantum error-correction decoding with NVIDIA Ising Decoders for the triangular color code."
 readme = "README.md"
 requires-python = ">=3.9"
-# NOTE: 填写真实 author 与 license（LICENSE 文件加好后可改为 license = { file = "LICENSE" }）
-authors = [{ name = "TODO" }]
+# 本仓库为 scripts-only（不打包成 Python 包）。
+# 关于 license：官方预训练解码器与 NVIDIA/ising-decoding 均为 Apache-2.0，
+# 但本仓库自身的 LICENSE 文件尚未添加，故此处不声明 license 字段 ——
+# 添加 LICENSE 后可改为 license = { file = "LICENSE" }。
+authors = [{ name = "380992846-tech" }]
 dependencies = [
   "numpy>=1.24",
   # PyTorch——GPU 机器请先装 CUDA 匹配版本（见 README.en.md / README.md 环境一节）
