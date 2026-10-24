@@ -3,7 +3,7 @@
 **Reproducible Baselines for AI-Assisted Real-Time Quantum Error Correction:
 Surface Codes and Triangular Colour Codes, Measured Rather than Quoted**
 
-- Read: [`main.pdf`](main.pdf) (13 pages)
+- Read: [`main.pdf`](main.pdf) (16 pages)
 - Source: [`main.tex`](main.tex), references [`refs.bib`](refs.bib)
 - Figures: [`figures/`](figures/) — generated, not drawn by hand
 - Tables and macros: [`generated/`](generated/) — generated, **do not edit**
@@ -44,12 +44,14 @@ messages; there are no overfull boxes.
 
 | Section | Claim |
 |---|---|
-| §4.1 | Surface-code LER ladder, measured threshold crossing (1.2%–1.5%), Λ fit, **and** the saturation artefact that forces us to stop using per-round rates at p ≥ 2% |
-| §4.2 | Colour-code Chromobius baseline reproduced in *trend*, with the absolute offset quantified as a function of p and traced to a documented circuit-model difference |
-| §4.3 | Single-shot latency percentiles, with interpreter overhead separated from decoder cost |
+| §4.1 | Surface-code LER ladder; threshold located at 1.27% [1.23–1.32] by fitted crossings with formal per-round tests; Λ fit with leave-one-out robustness; **and** the saturation artefact that forces us to stop using per-round rates at p ≥ 2% |
+| §4.2 | Colour-code Chromobius baseline reproduced in *trend*; the offset is **tested** by re-inserting the documented post-`MR` fault (DEM weight ×1.11, Chromobius rejects the faulted model) and cross-checked against an independently inferred effective p shift (k = 1.10–1.18) — with the parts that remain unclosed stated explicitly |
+| §4.3 | Decode latency with repeated timings and the between-run range, fixed (`t(1)`) versus amortised cost measured rather than fitted, and bootstrap intervals on the tail |
 | §4.4 | Seed-to-seed spread, shown to be consistent with binomial noise |
-| §6 | Explicit non-reproduction: gated checkpoints, the official in-memory pipeline, GPU-only latency claims, the ~356× headline |
+| §4.5 | The full pre-decoder → residual → global-decoder chain exercised with a public stand-in: oracle unit test exact, partial oracle monotone, weak stand-in worse than MWPM (negative result) |
+| §6 | Explicit non-verification: gated checkpoints, the official in-memory pipeline, GPU-only latency claims, the ~356× headline — described as *unverified by us*, not as refuted |
 
 Section 6 is not a disclaimer bolted on at the end; it is the point of the exercise. A baseline
 paper that hides what it could not check is worse than no paper, because the missing check is
-invisible to the reader.
+invisible to the reader — but claiming a vendor number is *wrong* because we could not access it
+would be a different mistake, and the paper avoids that one too.

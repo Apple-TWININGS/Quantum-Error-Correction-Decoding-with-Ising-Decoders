@@ -315,17 +315,21 @@ def fig_latency() -> dict:
         if not rows:
             continue
         ds = [r["distance"] for r in rows]
-        p50 = [r["single_shot_ns"]["p50"] / 1000 for r in rows]
-        p95 = [r["single_shot_ns"]["p95"] / 1000 for r in rows]
-        p99 = [r["single_shot_ns"]["p99"] / 1000 for r in rows]
-        batch = [r["batch_ns_per_shot"] / 1000 for r in rows]
+        p50 = np.array([r["single_shot_ns"]["p50_median"] / 1000 for r in rows])
+        p50_lo = np.array([r["single_shot_ns"]["p50_min"] / 1000 for r in rows])
+        p50_hi = np.array([r["single_shot_ns"]["p50_max"] / 1000 for r in rows])
+        p95 = np.array([r["single_shot_ns"]["p95_median"] / 1000 for r in rows])
+        p99 = np.array([r["single_shot_ns"]["p99_median"] / 1000 for r in rows])
+        batch = np.array([r["batch_ns_per_shot_at_largest"] / 1000 for r in rows])
 
         fig, ax = plt.subplots(figsize=(4.0, 3.0))
         xs = np.arange(len(ds))
-        ax.plot(xs, p50, marker="o", ms=4, lw=1.3, label="single-shot median")
+        ax.errorbar(xs, p50, yerr=[np.maximum(p50 - p50_lo, 0), np.maximum(p50_hi - p50, 0)],
+                    marker="o", ms=4, lw=1.3, capsize=2,
+                    label="single-shot median (range over reps)")
         ax.plot(xs, p95, marker="s", ms=4, lw=1.3, label="single-shot p95")
         ax.plot(xs, p99, marker="^", ms=4, lw=1.3, label="single-shot p99")
-        ax.plot(xs, batch, marker="D", ms=3.5, lw=1.3, ls="--", label="batched, per shot")
+        ax.plot(xs, batch, marker="D", ms=3.5, lw=1.3, ls="--", label="amortised, per shot")
         ax.axhline(1.0, color="crimson", lw=1.0, ls=":",
                    label="1 $\\mu$s cycle (transmon)")
 
@@ -339,11 +343,56 @@ def fig_latency() -> dict:
 
         out[path.stem] = {
             "distances": ds,
-            "single_shot_median_us": p50,
-            "single_shot_p95_us": p95,
-            "single_shot_p99_us": p99,
-            "batched_us_per_shot": batch,
+            "single_shot_median_us": [float(v) for v in p50],
+            "single_shot_p95_us": [float(v) for v in p95],
+            "single_shot_p99_us": [float(v) for v in p99],
+            "amortised_us_per_shot": [float(v) for v in batch],
         }
+    return out
+
+
+def fig_batch_scaling() -> dict:
+    """Measured cost of a batched decode call versus batch size.
+
+    The figure deliberately shows the raw points instead of a fitted line: a
+    single large-N point can dominate a linear fit and produce a nonsensical
+    intercept, so we report the two measured endpoints (one call, and the
+    amortised cost at the largest batch) and let the reader see the response.
+    """
+    panels = [(LATENCY_SURFACE, 5, "Surface code / PyMatching, $d=5$", "fig_batch_surface"),
+              (LATENCY_COLOR, 7, "Colour code / Chromobius, $d=7$", "fig_batch_color")]
+    out = {}
+    for path, pick_d, title, name in panels:
+        if not path.exists():
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        row = next((r for r in payload.get("rows", []) if r["distance"] == pick_d), None)
+        if not row or "batch_sizes" not in row:
+            continue
+        N = np.array(row["batch_sizes"], float)
+        t = np.array(row["batch_ns_per_call"], float) / 1e3
+        amortised = row["batch_ns_per_shot_at_largest"] / 1e3
+        t1 = row["call_cost_ns_t1"] / 1e3
+
+        fig, ax = plt.subplots(figsize=(4.0, 3.0))
+        ax.plot(N, t, marker="o", ms=4, lw=1.3, label="measured per-call time")
+        ax.plot(N, amortised * N, ls="--", lw=1.0,
+                label=f"pure decoding: {amortised:.2f} $\\mu$s $\\times$ $N$")
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlabel("batch size $N$")
+        ax.set_ylabel("time per batched call [$\\mu$s]")
+        ax.set_title(title + " (CPU)")
+        ax.text(0.03, 0.97,
+                f"one call: $t(1)$ = {t1:.2f} $\\mu$s\n"
+                f"amortised: {amortised:.2f} $\\mu$s/shot\n"
+                f"ratio: {t1/amortised:.0f}$\\times$",
+                transform=ax.transAxes, va="top", fontsize=6.5)
+        ax.legend(loc="lower right", fontsize=7)
+        _save(fig, name)
+        out[name] = {"distance": pick_d, "t1_us": t1,
+                     "amortised_us_per_shot": amortised,
+                     "overhead_ratio": t1 / amortised if amortised else None}
     return out
 
 
@@ -357,6 +406,7 @@ def main() -> int:
         "lambda": fig_suppression(),
         "color_vs_published": fig_color_vs_official(),
         "latency": fig_latency(),
+        "batch_scaling": fig_batch_scaling(),
         "oracle_source": nvidia_oracle.ORACLE_SOURCE,
     }
     write_json(RESULTS / "derived_analysis.json", analysis)

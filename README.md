@@ -5,18 +5,22 @@
 > 从复现官方基准（对比全局解码器）到硬件集成（延迟预算权衡），再到探索性微调，逐步推进实时量子纠错的工程化。
 >
 > **English version:** see [README.en.md](README.en.md).
->
-> **论文（英文，13 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
+> **论文（英文，16 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
 >
 > **本仓库实测（CPU，可复现）**：
-> - **Surface code 阈值 1.2%–1.5%**（uniform circuit-level depolarizing，rounds = d），
+> - **Surface code 阈值 1.27%**（95% 区间 **1.23%–1.32%**，由曲线拟合求交 + bootstrap 给出；
+>   边界处两比例检验：1.2% 时 p=1.6e-1 不显著、1.5% 时 p=7.6e-9 显著反转）；
 >   p=0.3% 下 LER/round = **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5**（d=3/5/7/9），每两个码距 **Λ=3.0**；
 > - **三角色彩码 + Chromobius**（驱动 NVIDIA 自己的 superdense Si1000 电路）：趋势复现官方曲线，
->   绝对值系统性偏低（比值 **0.80 → 0.49**，p=0.1%→0.4%），**偏差来源已查清并量化**（官方生成器省略 post-`MR` reset fault）；
-> - **单次解码延迟**（单核 CPU，batch=1）：PyMatching **17.85→42.10 µs**（d=3→9）、
->   Chromobius **180.55→3540.90 µs**（d=5→11）—— 比 ~1 µs 纠错周期高 1–3 个数量级。
+>   绝对值偏低（比值 **0.80→0.49**，等价 p 偏移 **k=1.10–1.18**）；归因**做过实验检验**：
+>   补回官方省略的 post-`MR` 2p 故障后 **DEM 权重 ×1.11**、探测密度 ×1.06–1.08、**Chromobius 拒绝**该模型；
+> - **单次解码延迟**（单核 CPU，多次重复 + 固定/边际成本拆分）：PyMatching **4.60→16.90 µs**（d=3→9）、
+>   Chromobius **157.70→3548.05 µs**（d=5→11）—— 比 ~1 µs 纠错周期高 2–3 个数量级；
+> - **预解码器全链路**（公开 stand-in）：oracle 单元测试 **LER 精确为 0**，部分 oracle 单调插值；
+>   弱 MLP stand-in **比 MWPM 更差**（负结果），但证明测量装置能分辨预解码器质量。
 >
-> 数字与命令见 [`results/RESULTS.md`](results/RESULTS.md)；**AI 预解码器那一侧仍未实测**（checkpoint gated），见下文"还没测的部分"。
+> 数字与命令见 [`results/RESULTS.md`](results/RESULTS.md)；**AI 预解码器的官方权重仍未被本仓库验证**（gated），
+> 注意区分「未被验证」与「不可复现/厂商错了」。
 
 ---
 
@@ -24,7 +28,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（13 页，英文） |
+| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（16 页，英文） |
 | [`paper/main.tex`](paper/main.tex) | LaTeX 源码；**正文数字全部来自 `paper/generated/macros.tex` 的宏，没有手抄数字** |
 | [`paper/generated/`](paper/generated/) | 由 `scripts/make_tables.py` 从 `results/*.jsonl` 自动生成的宏与表格（勿手改） |
 | [`paper/figures/`](paper/figures/) | 由 `scripts/make_figures.py` 从实测行生成的矢量图（PDF + PNG） |
@@ -46,26 +50,29 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 
 我实现了确定性、可复现的测量装置，并**自己把基线跑了一遍**，而不是引用官方数字：
 
-1. **测量装置**：`scripts/sweep_bench.py`（p×d 扫描）、`scripts/bench_latency.py`（单次延迟分位）、
+1. **测量装置**：`scripts/sweep_bench.py`（p×d 扫描）、`scripts/bench_latency.py`（单次延迟，多次重复）、
    `scripts/qec_metrics.py`（Wilson 区间、per-round 换算、环境指纹）。每一行结果都带
    `seed`、`shots`、版本与机器描述，中断可续跑。
-2. **Surface code 基线 + 阈值**：32 格 + 20 格（阈值以上），定位到 **1.2%–1.5%** 交叉，
-   并拟合出 Λ=3.0（p=0.3%）。同时发现并标注了一个**饱和陷阱**：p ≥ 2% 时 per-round 换算失真，
-   会让"码距越大越好"这种伪影出现 —— 脚本会告警，图表与论文一律排除这些点，原始行保留可复查。
-3. **色彩码基线 + 与官方曲线的逐格对照**：用 NVIDIA 自己的生成器（stim 原生色彩码电路**不可用**，
-   因为缺少 Chromobius 需要的第四条颜色坐标，已实测确认），得到 16 格 Chromobius 结果，
-   并与官方仓库里 PGF 提取的 `PAPER_SUPERDENSE_SI1000_ORACLE` 逐格比较。
-   **没有硬凑"复现成功"**：比值 0.80→0.49 随 p 增大，原因锁定为官方生成器有意省略的
-   post-`MR` reset 翻转（其注释写明原因：会让 Chromobius 遇到无法表示的同基超边），
-   所以本仓库电路比论文口径"更安静"，且 p 越大差越多。
-4. **延迟**：单次调用（batch=1）分位 + 批量摊薄，并拆开了两个常被混淆的数字 ——
-   PyMatching 的单次耗时**被解释器开销支配**（d=3：0.62 µs/shot 批量 vs 17.85 µs 单次），
-   而 Chromobius 的单次/批量几乎一致，说明那就是解码器本身的成本。
+2. **Surface code 基线 + 阈值（带统计检验）**：52 格；用 per-round 两比例检验（delta 法、Holm 校正）
+   确认 1.2% 处不显著（p=1.6e-1）、1.5% 处显著反转（p=7.6e-9），再由曲线拟合求交 + bootstrap 得
+   **阈值 1.27%（1.23–1.32%）**；Λ=3.0，留一码距重拟合范围 2.87–3.51。
+   同时标注**饱和陷阱**：p ≥ 2% 时 per-round 换算失真，会让"码距越大越好"这种伪影出现 ——
+   脚本告警、表格 `†` 标注、图表与论文排除，原始行保留可复查。
+3. **色彩码基线 + 归因实验**：用 NVIDIA 自己的生成器得 16 格 Chromobius 结果，与官方 PGF 曲线逐格对照；
+   **不止"看起来一致"**：补回官方省略的 post-`MR` 2p 故障后 DEM 权重 ×1.11、密度 ×1.06–1.08，
+   且 Chromobius **拒绝**该模型（报同基超边）—— 厂商理由被复现；再从 LER 比较独立反推 **k=1.10–1.18**，
+   与故障注入同量级。无法解码故障版模型这一点，论文中明确写成"未闭合"。
+4. **延迟**：多次独立重复 + 实测端点（单次 `t(1)` vs 大批摊薄），**不用**会被大 N 点主导的线性拟合；
+   报告重复间范围，并说明 Chromobius 批量反而更慢、PyMatching 在 d=3 时单次成本被解释器支配。
+5. **预解码器全链路（负结果）**：用公开 stand-in 跑通 pre-decoder → residual → MWPM，
+   oracle 单元测试 LER **精确为 0**、部分 oracle 单调插值（两者任一记账错误都会失败）；
+   弱 MLP 比 MWPM 更差 —— 证明测量装置能分辨预解码器质量，缺的只是 gated 权重。
 
-**还没测的部分（同样明确写下来）**：AI 预解码器那一侧。三个官方 checkpoint 在 HF 上都是
+**还没测的部分（同样明确写下来）**：官方 Ising 预解码器权重。三个 checkpoint 在 HF 上都是
 gated；官方管线用自家 datapipe 在内存生成数据，色彩码还需 augmented-DEM 预计算；
 自己复刻预处理极易与官方数字不一致。正确做法是驱动官方仓库（见
 [`bench_official/README_RUN.md`](bench_official/README_RUN.md)），本仓库不提供"看起来对"的替代实现。
+**注意措辞**：这是"**未被本仓库验证**（access barrier）"，不是"厂商错了"——两者不能混用。
 
 ---
 
@@ -113,7 +120,10 @@ gated；官方管线用自家 datapipe 在内存生成数据，色彩码还需 a
 ├── scripts/               # 训练 / 推理 / 测量脚本
 │   ├── qec_metrics.py     #   Wilson 区间、per-round 换算、环境指纹（共用）
 │   ├── sweep_bench.py     #   (p, d) 扫描：surface+MWPM / colour+Chromobius
-│   ├── bench_latency.py   #   单次调用延迟分位（batch=1）
+│   ├── bench_latency.py   #   单次调用延迟（多次重复 + 固定/边际成本端点）
+│   ├── threshold_stats.py #   per-round 两比例检验、交叉点 bootstrap、Λ 留一稳健性
+│   ├── color_fault_test.py#   故障注入 + 有效 p 偏移（色彩码偏差归因实验）
+│   ├── toy_precoder.py    #   预解码器全链路（公开 stand-in + oracle 单测）
 │   ├── quantum_bench.py   #   单格 CLI（薄封装；--decoder ising 明确拒绝给假数字）
 │   ├── nvidia_oracle.py   #   官方公开数字（仅用于对照，标注为"非本仓库结果"）
 │   ├── make_figures.py    #   results/*.jsonl → paper/figures/*.pdf
@@ -256,12 +266,16 @@ export NV_ISING_CODECODE_DIR="$(pwd)/ising-decoding/code"   # 或运行时传 --
 ## Roadmap
 
 - [x] 第一阶段 a：确定性测量装置（`sweep_bench.py`/`qec_metrics.py`）+ **surface code 基线**：
-      d=3/5/7/9 × p=0.1%–3%，阈值定位 **1.2%–1.5%**，**Λ=3.0** @ p=0.3% —— 见 `results/RESULTS.md`
-- [x] 第一阶段 a′：**色彩码 + Chromobius** 实测 16 格，并与官方 PGF 曲线逐格对照（比值 0.80→0.49，
-      偏差归因：官方生成器省略的 post-`MR` reset fault）
-- [x] 第一阶段 a″：**单次解码延迟分位**（batch=1）：PyMatching 17.85→42.10 µs、
-      Chromobius 180.55→3540.90 µs —— 量化了预解码器必须挤进去的预算
-- [x] 论文初稿：`paper/main.pdf`（英文 13 页，数字全部由实测数据生成，含"不复现清单"）
+      d=3/5/7/9 × p=0.1%–3%，**阈值 1.27%（1.23–1.32%）**（`threshold_stats.py` 的检验与 bootstrap），
+      **Λ=3.0** @ p=0.3%（留一 2.87–3.51）—— 见 `results/RESULTS.md`
+- [x] 第一阶段 a′：**色彩码 + Chromobius** 实测 16 格，并与官方 PGF 曲线逐格对照
+      （比值 0.80→0.49 ⇔ p 偏移 k=1.10–1.18）；**归因做了实验**（`color_fault_test.py`）：
+      补回 post-`MR` 故障 → DEM ×1.11、Chromobius 拒绝
+- [x] 第一阶段 a″：**延迟**（多次重复 + 固定/边际端点）：PyMatching 4.60→16.90 µs、
+      Chromobius 157.70→3548.05 µs，并报告重复间范围
+- [x] 第一阶段 a‴：**预解码器全链路**（`toy_precoder.py`，公开 stand-in）：
+      oracle 单测 LER 精确 0、部分 oracle 单调、弱 MLP 比 MWPM 更差（负结果）
+- [x] 论文：`paper/main.pdf`（英文 16 页；数字全部由实测数据生成；含"未被本仓库验证"清单）
 - [ ] 第一阶段 b：驱动 **Ising 预解码器**（gated checkpoint，需按 `bench_official/README_RUN.md`
       在 GPU 机器上跑官方仓库）并量化速度 / LER 提升（速度 ≥2.5× / 精度 ≥3×）
 - [ ] 第二阶段：解码服务 + 延迟预算权衡（0.91M vs 1.79M，**surface code** checkpoint；

@@ -1,0 +1,397 @@
+{
+  "meta": {
+    "role": "harness validation with a public stand-in pre-decoder; not a performance claim",
+    "distance": 7,
+    "rounds": 7,
+    "p": 0.003,
+    "train_shots": 300000,
+    "eval_shots": 20000,
+    "epochs": 10,
+    "width": 512,
+    "seed": 42,
+    "num_detectors": 336,
+    "num_measurements": 385,
+    "parameters": 607568
+  },
+  "training": {
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.8117892772865295,
+        "train_bit_accuracy": 0.6902436202748616,
+        "seconds": 12.87
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.7356157153066,
+        "train_bit_accuracy": 0.6930437224960327,
+        "seconds": 12.4
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.6708502544720968,
+        "train_bit_accuracy": 0.7056291402753194,
+        "seconds": 12.66
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.6440419989013672,
+        "train_bit_accuracy": 0.7172117976824443,
+        "seconds": 11.93
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.6295132957077026,
+        "train_bit_accuracy": 0.723714296353658,
+        "seconds": 12.37
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.6169328699175517,
+        "train_bit_accuracy": 0.727826429831187,
+        "seconds": 11.62
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.6025595543924968,
+        "train_bit_accuracy": 0.730286278184255,
+        "seconds": 12.11
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.5848254445139567,
+        "train_bit_accuracy": 0.731807537428538,
+        "seconds": 12.01
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.5691042741012573,
+        "train_bit_accuracy": 0.7337506062634785,
+        "seconds": 11.74
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.5592319896125794,
+        "train_bit_accuracy": 0.7355764304351806,
+        "seconds": 12.09
+      }
+    ],
+    "pos_weight": 2.2936553955078125
+  },
+  "plain_mwpm": {
+    "shots": 20000,
+    "num_errors": 26,
+    "ler_total": 0.0013,
+    "ler_total_ci95": [
+      0.0008873392594995316,
+      0.001904204540767313
+    ],
+    "n_rounds": 7,
+    "ler_per_round": 0.00018581783844762167,
+    "ler_per_round_ci95": [
+      0.0001268109842392784,
+      0.0002722514818476185
+    ],
+    "ler_total_over_rounds": 0.00018571428571428572,
+    "std_error": 0.00025478520365201744
+  },
+  "toy_precoder_plus_mwpm": {
+    "shots": 20000,
+    "num_errors": 1089,
+    "ler_total": 0.05445,
+    "ler_total_ci95": [
+      0.05138998077632479,
+      0.0576811488410983
+    ],
+    "n_rounds": 7,
+    "ler_per_round": 0.007966456841672964,
+    "ler_per_round_ci95": [
+      0.007508455855898766,
+      0.008451452328262499
+    ],
+    "ler_total_over_rounds": 0.007778571428571428,
+    "std_error": 0.0016044500225934118
+  },
+  "oracle_precoder_unit_test": {
+    "shots": 20000,
+    "num_errors": 0,
+    "ler_total": 0.0,
+    "ler_total_ci95": [
+      0.0,
+      0.00019204311235897808
+    ],
+    "n_rounds": 7,
+    "ler_per_round": 0.0,
+    "ler_per_round_ci95": [
+      0.0,
+      2.743698859875021e-05
+    ],
+    "ler_total_over_rounds": 0.0,
+    "std_error": 0.0
+  },
+  "syndrome_density": {
+    "original": 0.046187202380952384,
+    "residual": 0.04876517857142857,
+    "oracle_residual": 0.0,
+    "sparsification_factor": 0.9471348969490575
+  },
+  "wiring_control_partial_oracle": [
+    {
+      "shots": 20000,
+      "num_errors": 26,
+      "ler_total": 0.0013,
+      "ler_total_ci95": [
+        0.0008873392594995316,
+        0.001904204540767313
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 0.00018581783844762167,
+      "ler_per_round_ci95": [
+        0.0001268109842392784,
+        0.0002722514818476185
+      ],
+      "ler_total_over_rounds": 0.00018571428571428572,
+      "std_error": 0.00025478520365201744,
+      "oracle_fraction": 0.0,
+      "residual_density": 0.046187202380952384
+    },
+    {
+      "shots": 20000,
+      "num_errors": 24,
+      "ler_total": 0.0012,
+      "ler_total_ci95": [
+        0.0008065558558783837,
+        0.0017850263530109324
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 0.00017151680024274363,
+      "ler_per_round_ci95": [
+        0.00011526211353429794,
+        0.0002551990613185451
+      ],
+      "ler_total_over_rounds": 0.00017142857142857143,
+      "std_error": 0.0002448019607764611,
+      "oracle_fraction": 0.1,
+      "residual_density": 0.04160520833333333
+    },
+    {
+      "shots": 20000,
+      "num_errors": 19,
+      "ler_total": 0.00095,
+      "ler_total_ci95": [
+        0.00060828594835179,
+        0.001483392282093706
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 0.00013576957333361062,
+      "ler_per_round_ci95": [
+        8.692065493920431e-05,
+        0.00021204802859264849
+      ],
+      "ler_total_over_rounds": 0.00013571428571428572,
+      "std_error": 0.0002178413987285245,
+      "oracle_fraction": 0.25,
+      "residual_density": 0.03470357142857143
+    },
+    {
+      "shots": 20000,
+      "num_errors": 14,
+      "ler_total": 0.0007,
+      "ler_total_ci95": [
+        0.0004170330400271884,
+        0.0011747412119744872
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 0.00010003001300651349,
+      "ler_per_round_ci95": [
+        5.9586799277422386e-05,
+        0.00016790472546579505
+      ],
+      "ler_total_over_rounds": 0.0001,
+      "std_error": 0.00018701737887159045,
+      "oracle_fraction": 0.5,
+      "residual_density": 0.022967708333333333
+    },
+    {
+      "shots": 20000,
+      "num_errors": 9,
+      "ler_total": 0.00045,
+      "ler_total_ci95": [
+        0.00023676841428105108,
+        0.000855101859276804
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 6.429811569974575e-05,
+      "ler_per_round_ci95": [
+        3.38274918870729e-05,
+        0.00012220219947745026
+      ],
+      "ler_total_over_rounds": 6.428571428571429e-05,
+      "std_error": 0.00014996624620227048,
+      "oracle_fraction": 0.75,
+      "residual_density": 0.011591517857142858
+    },
+    {
+      "shots": 20000,
+      "num_errors": 3,
+      "ler_total": 0.00015,
+      "ler_total_ci95": [
+        5.101389475340828e-05,
+        0.0004409716046718622
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 2.142994910747653e-05,
+      "ler_per_round_ci95": [
+        7.287858587168294e-06,
+        6.300785224222505e-05
+      ],
+      "ler_total_over_rounds": 2.1428571428571428e-05,
+      "std_error": 8.659604494432757e-05,
+      "oracle_fraction": 0.9,
+      "residual_density": 0.004514583333333333
+    },
+    {
+      "shots": 20000,
+      "num_errors": 0,
+      "ler_total": 0.0,
+      "ler_total_ci95": [
+        0.0,
+        0.00019204311235897808
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 0.0,
+      "ler_per_round_ci95": [
+        0.0,
+        2.743698859875021e-05
+      ],
+      "ler_total_over_rounds": 0.0,
+      "std_error": 0.0,
+      "oracle_fraction": 1.0,
+      "residual_density": 0.0
+    }
+  ],
+  "prediction_threshold_sweep": [
+    {
+      "shots": 20000,
+      "num_errors": 1645,
+      "ler_total": 0.08225,
+      "ler_total_ci95": [
+        0.0785219720078355,
+        0.08613848001254046
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 0.012186599763694406,
+      "ler_per_round_ci95": [
+        0.011614361605251755,
+        0.012785593551336127
+      ],
+      "ler_total_over_rounds": 0.01175,
+      "std_error": 0.0019427421020300148,
+      "threshold": 0.1,
+      "predicted_flip_density": 0.5814748511904761,
+      "residual_density": 0.06679345238095238
+    },
+    {
+      "shots": 20000,
+      "num_errors": 1355,
+      "ler_total": 0.06775,
+      "ler_total_ci95": [
+        0.0643492882383007,
+        0.07131673303233367
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 0.009971983869192957,
+      "ler_per_round_ci95": [
+        0.009456863272515936,
+        0.010513985844695095
+      ],
+      "ler_total_over_rounds": 0.009678571428571429,
+      "std_error": 0.0017770753712209283,
+      "threshold": 0.25,
+      "predicted_flip_density": 0.5726294642857143,
+      "residual_density": 0.056486607142857144
+    },
+    {
+      "shots": 20000,
+      "num_errors": 1089,
+      "ler_total": 0.05445,
+      "ler_total_ci95": [
+        0.05138998077632479,
+        0.0576811488410983
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 0.007966456841672964,
+      "ler_per_round_ci95": [
+        0.007508455855898766,
+        0.008451452328262499
+      ],
+      "ler_total_over_rounds": 0.007778571428571428,
+      "std_error": 0.0016044500225934118,
+      "threshold": 0.5,
+      "predicted_flip_density": 0.5639629464285715,
+      "residual_density": 0.04876517857142857
+    },
+    {
+      "shots": 20000,
+      "num_errors": 912,
+      "ler_total": 0.0456,
+      "ler_total_ci95": [
+        0.04279495489242182,
+        0.048579573888090026
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 0.006645308513516079,
+      "ler_per_round_ci95": [
+        0.006228756403804381,
+        0.007088929257206611
+      ],
+      "ler_total_over_rounds": 0.006514285714285715,
+      "std_error": 0.0014751379596498763,
+      "threshold": 0.75,
+      "predicted_flip_density": 0.06654241071428571,
+      "residual_density": 0.0626233630952381
+    },
+    {
+      "shots": 20000,
+      "num_errors": 1040,
+      "ler_total": 0.052,
+      "ler_total_ci95": [
+        0.0490079905872152,
+        0.055164080041458445
+      ],
+      "n_rounds": 7,
+      "ler_per_round": 0.0075996578453271235,
+      "ler_per_round_ci95": [
+        0.007152812956831012,
+        0.008073517847287603
+      ],
+      "ler_total_over_rounds": 0.0074285714285714285,
+      "std_error": 0.001569968152543229,
+      "threshold": 0.9,
+      "predicted_flip_density": 0.03753080357142857,
+      "residual_density": 0.052667559523809526
+    }
+  ],
+  "precoder_latency_ns": {
+    "single_shot_mean": 437616.59995652735,
+    "batched_per_shot": 11720.8999581635,
+    "batch_size": 1000,
+    "device": "cpu"
+  },
+  "inference_wall_s_for_eval": 6.398,
+  "environment": {
+    "timestamp_utc": "2026-10-24T18:08:22Z",
+    "python": "3.14.4",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count": 16,
+    "stim": "1.16.0",
+    "pymatching": "2.4.0",
+    "chromobius": "1.1.1",
+    "numpy": "2.4.4",
+    "torch": "2.11.0+cpu",
+    "cuda_available": false,
+    "device": "cpu"
+  }
+}

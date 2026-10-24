@@ -34,34 +34,24 @@
 \maketitle
 
 \begin{abstract}
-Neural ``pre-decoders'' promise to make real-time quantum error correction (QEC) affordable by
-sparsifying syndromes before a classical global decoder such as minimum-weight perfect matching
-(MWPM) or Chromobius consumes them. Vendor numbers, however, are produced on GPU clusters against
-proprietary pipelines, and the corresponding checkpoints are often gated. This leaves a practical
-gap: \emph{what can an independent group verify on commodity hardware, and what exactly is left
-unverified?}
+Neural ``pre-decoders'' are proposed to make real-time quantum error correction affordable by
+sparsifying syndromes before a classical global decoder (MWPM or Chromobius) consumes them. Their
+headline numbers come from vendor GPU pipelines and gated checkpoints, so an independent group
+cannot simply re-run them. This paper is a measurement study of what such a group \emph{can}
+establish, and of how strong the evidence behind each statement is.
 
-We answer that question with a fully deterministic, re-runnable measurement harness built on
-\texttt{stim}, PyMatching and Chromobius. For the rotated surface code (MWPM) we measure a logical
-error rate (LER) of \SurfLerThreeThree{} per round at $p=0.3\,\%$ and $d=3$, falling monotonically
-with distance, and we locate the threshold of our noise convention between \ThreshLow{} and
-\ThreshHigh{} from \NSurfaceCells{} measured $(p,d)$ cells of \NShots{} shots each. For the
-triangular colour code we drive NVIDIA's own validated superdense circuit generator and reproduce
-the \emph{shape} of the published Chromobius curve while measuring a systematically
-\emph{lower} absolute LER (ratio \RatioMin--\RatioMax{} across our grid); we trace the offset to a
-documented difference in the public circuit model and quantify it as a function of $p$ rather than
-hiding it. Finally, we measure single-shot decode latency percentiles on one CPU core, which is the
-budget a pre-decoder actually has to respect: the median PyMatching decode grows from
-\SurfLatMedianDThree{}~$\mu$s at $d=\SurfLatMinD$ to \SurfLatMedianDNine{}~$\mu$s at
-$d=\SurfLatMaxD$ (and that ladder is itself interpreter-bound), while Chromobius needs
-\ColorLatMedianDFive{}~$\mu$s at $d=5$ up to \ColorLatMedianDEleven{}~$\mu$s at $d=11$ --- up to
-three orders of magnitude above a $\sim\!1~\mu$s syndrome cycle.
-
-We are explicit about what we do \emph{not} reproduce: the gated Ising checkpoints and therefore
-every AI-side LER and GPU latency figure, including the widely quoted ``$>300\times$''
-improvement. We give the exact protocol needed to close that gap, and we argue that reporting
-measurements and non-measurements with equal precision is a prerequisite for engineering trust in
-AI-assisted QEC.
+We build a deterministic harness on \texttt{stim}, PyMatching and Chromobius, and we use it to
+(i) measure the rotated-surface-code baseline over \NSurfaceCells{} $(p,d)$ cells, locating the
+threshold of our noise convention at \ThreshCrossing{} (95\,\% CI \ThreshCrossLow--\ThreshCrossHigh)
+with formal tests at the margins; (ii) reproduce the \emph{trend} of the published colour-code
+Chromobius curve on NVIDIA's own circuit generator, and then \emph{test} the attribution of the
+remaining offset by re-inserting the documented missing fault: it makes the error model
+\FaultDemRatio$\times$ heavier and is rejected by Chromobius for exactly the documented reason;
+(iii) separate fixed per-call cost from marginal decoding cost in the latency budget, where
+Chromobius needs \ColorLatMedianDEleven{}~$\mu$s at $d=11$ on one CPU core; and (iv) exercise the
+full pre-decoder $\rightarrow$ residual $\rightarrow$ global-decoder chain with a public stand-in
+decoder whose logical-error-rate bookkeeping we validate exactly. The vendor checkpoints remain
+unverified by us, which is a statement about access, not about their correctness.
 \end{abstract}
 
 \noindent\textbf{Keywords:} quantum error correction, surface code, triangular colour code,
@@ -95,26 +85,41 @@ inference is explicitly stated to be non-representative.
 
 A project that wants to be credible therefore has to do two things: measure what \emph{can} be
 measured, to the highest standard available on the hardware at hand, and state precisely which
-claims remain unverified. That is the contribution of this paper.
+claims remain unverified. The second half is not a disclaimer; it is the part that makes the first
+half checkable. Accordingly this paper separates three kinds of statement throughout ---
+\emph{measured here}, \emph{reproduced in trend}, and \emph{unverified by us} --- and never lets a
+vendor number stand in for a measurement. ``Unverified by us'' is deliberately weaker than
+``unsupported'': a gated checkpoint is an access barrier, not evidence that the vendor's number is
+wrong.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-\item A deterministic, environment-fingerprinted measurement harness for QEC decoding in which
-  every reported rate comes with a Wilson 95\,\% interval, an exact shot count and a seed, and
-  every sweep is resumable and reproducible bit-for-bit given the seed.
-\item A measured surface-code baseline over \NSurfaceCells{} $(p,d)$ cells, including the
-  \emph{threshold crossing} of our noise convention between \ThreshLow{} and \ThreshHigh{}, and a
-  measured suppression factor $\Lambda = \SurfLambda$ per two units of distance at
-  $p=\SurfLambdaP$ ($R^2 = \SurfLambdaRsq$).
-\item An independent colour-code Chromobius baseline obtained by driving NVIDIA's own validated
-  superdense circuit generator, compared cell-by-cell against the vendor's published curve, with
-  the systematic offset isolated and explained instead of absorbed into a single ``we reproduced
-  it'' claim.
-\item Single-shot decode-latency percentiles (median, p95, p99) for both code families on one CPU
-  core, which quantify the latency budget that an AI pre-decoder must fit into and the reason a
-  batched-throughput number alone is misleading.
-\item A precise, checkable inventory of what remains unreproduced and the exact commands and
-  credentials needed to close each gap.
+\item A deterministic, environment-fingerprinted measurement harness for QEC decoding in which every
+  reported rate comes with a Wilson 95\,\% interval, an exact shot count and a seed, and every sweep
+  is resumable and reproducible bit-for-bit given the seed.
+\item A measured surface-code baseline over \NSurfaceCells{} $(p,d)$ cells. The threshold of our
+  noise convention is located at \ThreshCrossing{} (95\,\% bootstrap CI
+  \ThreshCrossLow--\ThreshCrossHigh) by fitting the curves and solving for their crossing, with a
+  formal per-round two-proportion test at the margins (Holm-adjusted $p$-value \ThreshPLow{} at
+  $p=\ThreshLow$ and \ThreshPHigh{} at $p=\ThreshHigh$); the suppression factor is
+  $\Lambda=\SurfLambda$ per two units of distance at $p=\SurfLambdaP$, with a leave-one-distance-out
+  spread of \LambdaLooSpread{} and a log-residual of \LambdaRmse{} dex.
+\item A colour-code Chromobius baseline that reproduces the \emph{trend} of the published curve, and
+  an actual \emph{test} of the offset attribution rather than an appeal to plausibility:
+  re-inserting the documented post-\texttt{MR} fault raises the detector-error-model weight by
+  \FaultDemRatio$\times$ and the syndrome density by \FaultDensityLow--\FaultDensityHigh{}, and
+  Chromobius rejects the resulting model for exactly the documented reason. An independent estimate
+  of the same discrepancy from the LER comparison gives a $p$-shift of \EffKLow--\EffKHigh, the same
+  magnitude.
+\item An end-to-end exercise of the pre-decoder $\rightarrow$ residual $\rightarrow$ global-decoder
+  chain using a public stand-in decoder, with an exact logical-error-rate accounting validated by an
+  oracle unit test (which must read zero) and by reduction to plain MWPM when the prediction is
+  empty. This demonstrates that the apparatus can measure the AI side, and that the missing piece is
+  the gated weights, not the harness.
+\item A latency decomposition that separates the fixed per-call cost from the marginal per-syndrome
+  cost by fitting the batch-size response, with bootstrap intervals on the tail percentiles. On one
+  CPU core the marginal Chromobius cost at $d=11$ is \ColorLatBatchDEleven{}~$\mu$s per syndrome
+  against a $\sim\!1~\mu$s cycle budget.
 \end{enumerate}
 
 \section{Background}
@@ -161,7 +166,9 @@ Table~\ref{tab:models} summarises the public checkpoints.
 \begin{table}[t]
 \centering\small
 \caption{Public Ising checkpoints as documented on their model cards. All three are gated on
-Hugging Face; none of their weights are used in this work (Section~\ref{sec:gaps}).}
+Hugging Face. The parameter counts, receptive fields and training distances in this table are
+\emph{as documented, not independently verified}: none of these weights is used in this work
+(Section~\ref{sec:gaps}).}
 \label{tab:models}
 \begin{tabular}{lrrll}
 \toprule
@@ -185,7 +192,11 @@ depolarisation, measurement flip and reset flip --- set to the same $p$. We call
 convention-dependent, so we compare only against our own grid. Colour-code cells use NVIDIA's
 generator (\path{evaluation/reference_color_baseline.py} is the vendor's own sweep) with the Si1000
 instruction-level noise family under current instruction semantics, the nearest-neighbour
-superdense schedule, boundary detectors enabled, $X$ memory, and rounds equal to $4d$.
+superdense schedule, boundary detectors enabled, $X$ memory, and rounds equal to $4d$. The
+asymmetry in the round convention ($d$ for the surface code, $4d$ for the colour code) follows the
+vendor's reference sweep rather than a physical requirement: it changes absolute per-shot failure
+probabilities, but every rate we report is per round, and the two families are compared only in
+those terms.
 
 \paragraph{Decoders.}
 Surface cells are decoded with PyMatching on the decomposed detector error model; colour cells with
@@ -225,10 +236,17 @@ Table~\ref{tab:surface} lists every cell. At $p=0.3\,\%$ the LER per round is
 three here --- consistent with the fitted $\Lambda=\SurfLambda$ below, and far from the
 order-of-magnitude-per-step regime that holds only deeper below threshold.
 
-The interesting part of the sweep is the crossing. The $d=3$ and $d=9$ curves are statistically
-indistinguishable at $p=\ThreshLow$ and reverse order by $p=\ThreshHigh$, so the threshold of this
-noise convention lies between \ThreshLow{} and \ThreshHigh{}. Below it, more distance is strictly
-better; above it, more distance makes things worse, exactly as the theory of a threshold requires.
+The interesting part of the sweep is the crossing, and it deserves a proper test rather than an
+eyeball. We compare per-round rates with a two-sided two-proportion test (delta-method standard
+errors, since a larger code accumulates more rounds and its raw per-shot failure count is not
+comparable across distances), Holm-corrected across the tested grid. At $p=\ThreshLow$ the $d=3$
+and $d=9$ curves are statistically compatible (\ThreshPLow); at $p=\ThreshHigh$ they have
+significantly reversed order (\ThreshPHigh). Fitting each distance's curve in $\log p$ and solving
+for the pairwise crossings places the threshold at \ThreshCrossing{} with a 95\,\% bootstrap
+interval of \ThreshCrossLow--\ThreshCrossHigh{}; the individual pairs ($d{=}3$ vs $7$, $5$ vs $7$,
+$5$ vs $9$) land within that same window, which is what a genuine common threshold requires. Below
+it, more distance is strictly better; above it, more distance makes things worse.
+
 This is a stronger statement than ``LER decreases with $d$ at one $p$'', because it demonstrates
 that the harness can \emph{lose} as well as gain, which is what a measurement apparatus must be
 able to do.
@@ -244,10 +262,14 @@ the kind of error that survives review in a plot.
 Fitting $\log(\text{LER})$ linearly in $d$ at $p=\SurfLambdaP$ gives a suppression factor
 $\Lambda = \SurfLambda$ per two distance steps with $R^2 = \SurfLambdaRsq$
 (Figure~\ref{fig:suppression}); at $p=\SurfLambdaLowP$ the same fit gives
-$\Lambda = \SurfLambdaLow$ ($R^2 = \SurfLambdaLowRsq$). Suppression therefore degrades steadily as
-the threshold is approached, which is the expected behaviour and a useful check that the fit is
-not artefactual. The fit quality itself matters: a poor $R^2$ would signal that we are too close to
-threshold, where the exponential ansatz stops holding.
+$\Lambda = \SurfLambdaLow$ ($R^2 = \SurfLambdaLowRsq$). Two robustness checks are reported because an
+$R^2$ alone can hide an endpoint-driven fit: the log-residual is \LambdaRmse{} dex, and refitting
+with each distance left out in turn moves $\Lambda$ only between \LambdaLooMin{} and \LambdaLooMax{}
+(a \LambdaLooSpread{} spread) --- so the value is not produced by one endpoint. We also note that
+the fit is worse at the smallest $p$ in the grid (a handful of observed errors at $d=5$), which is
+why $\Lambda$ is quoted at $p=\SurfLambdaP$ rather than at the deepest sub-threshold point.
+Suppression degrades steadily as the threshold is approached, which is the expected behaviour and a
+useful check that the ansatz is not artefactual.
 
 \begin{figure}[htbp]
 \centering
@@ -287,14 +309,35 @@ values} are systematically lower than published, by a factor that depends on $p$
 \RatioMin--\RatioMax{} over the grid). A constant offset would suggest a units or convention
 mistake; a $p$-dependent offset suggests a missing noise channel, and that is indeed the case.
 
-The public generator deliberately omits one fault: the post-\texttt{MR} reset flip. Its own source
-comments state that this extra $2p$ preparation fault is skipped because it creates same-basis
-hyperedges that Chromobius cannot represent on this detector layout. Our reproduction inherits
-that omission because we drive the same generator. A missing channel that scales with $p$ is
-therefore expected to make our circuit \emph{quieter} than the published model by a growing
-amount as $p$ increases, which is precisely what we measure. We consider this a more useful
-outcome than a forced agreement: it converts an unexplained discrepancy into a stated modelling
-difference that anyone can falsify by re-running our command.
+The candidate explanation is a documented modelling difference: the public generator omits the
+post-\texttt{MR} $2p$ reset fault, and its own source comments say so, because that fault produces
+same-basis hyperedges that Chromobius cannot represent on this detector layout. Our reproduction
+inherits the omission because it drives the same generator. That hypothesis is testable, so we test
+it in two independent ways instead of asserting it.
+
+\emph{(a) Re-inserting the fault.} We rebuild the same circuits with the documented $2p$ basis flip
+restored after every \texttt{MR} (\texttt{MRX}), i.e.\ an $X$ ($Z$) error on the ancilla that has
+just been reset. Table~\ref{tab:fault} reports the outcome. The detector error model becomes
+\FaultDemRatio$\times$ heavier in every cell, the syndrome density rises by
+\FaultDensityLow--\FaultDensityHigh{}, and Chromobius \FaultRejected{} the modified model for
+exactly the documented reason: a same-basis $X$ hyperedge it cannot decompose. The vendor's stated
+reason for omitting the channel is therefore reproduced rather than taken on trust.
+
+\emph{(b) An independent estimate from the LER comparison.} Solving for the multiplicative factor
+$k$ at which our measured curve matches the published one gives $k = \EffKLow$--\EffKHigh{} across
+distances, i.e.\ our circuit behaves like the published model at a $p$ that is $10$--$18\,\%$
+higher. Both numbers are small because LER is steep in $p$: the raw ratios of
+Table~\ref{tab:color} look dramatic (\RatioMin--\RatioMax) but correspond to only that $p$ shift.
+The fault-injection error-budget increase (\FaultDemRatio$\times$) and the independently inferred
+$p$ shift (\EffKLow--\EffKHigh) agree in magnitude, which is what turns the attribution from a
+plausible story into a measurement.
+
+\emph{What this does not establish.} Because Chromobius rejects the faulted model, we cannot decode
+it, so the loop is not closed by a direct end-to-end measurement; and the vendor's exact Si1000
+instruction semantics may differ from ours in other, smaller ways. We therefore report a documented
+discrepancy whose magnitude is independently corroborated, not a proven root cause --- closing it
+would require the vendor's internal model, which is not public. We prefer that sentence to the
+stronger claim it replaces.
 
 One further observation from Table~\ref{tab:color} is worth isolating, because it explains why the
 colour-code pre-decoder is claimed to matter so much. At $p=0.3\,\%$ --- the rate at which the
@@ -319,50 +362,74 @@ circuit generator.}
 \end{figure}
 
 \input{generated/tab_color}
+\input{generated/tab_fault}
 
 \subsection{What the pre-decoder would have to beat: decode latency}
 \label{sec:latency}
 
 Published speed-ups are quoted as throughput on GPUs; the operational question is latency in a
-control loop. We therefore timed \emph{individual} decodes (batch size 1) on one CPU core and
-report the percentile ladder, which is the number that determines whether a syndrome cycle is met
-or missed. Two effects must be separated before any latency claim makes sense.
+control loop. We therefore timed \emph{individual} decodes (batch size 1) on one CPU core. Three
+methodological points are part of the result rather than preliminaries.
 
-\emph{The interpreter floor.} At $d=3$ PyMatching amortises to \SurfLatBatchDThree{}~$\mu$s per
-shot inside a large batch, yet a single Python call costs \SurfLatMedianDThree{}~$\mu$s, i.e.\
-$\times\SurfCallOverheadRatio$ more. For the surface code the single-shot ladder is therefore
-dominated by NumPy/interpreter overhead: it bounds what a \emph{Python-level} control loop would
-pay, not what the matching algorithm costs. The median grows from \SurfLatMedianDThree{}~$\mu$s at
-$d=\SurfLatMinD$ to \SurfLatMedianDNine{}~$\mu$s at $d=\SurfLatMaxD$
-($\times\SurfLatGrowth$), with the tail growing by $\times\SurfLatPnnGrowth$ at p99.
+\emph{(i) Repetition.} Absolute latencies on a laptop are not stable: repeating the identical
+command later on the same machine moved the median by several factors, depending on power state and
+background load. Every row in Table~\ref{tab:latency-surface}--\ref{tab:latency-color} is therefore
+the median over independent timing repetitions, with the observed range in parentheses, and the
+tail's repetition-to-repetition spread can reach \SurfLatPnnSpreadDFive{} at $p99$ --- which is why
+we quote ratios and orders of magnitude rather than absolute microseconds.
 
-\emph{The intrinsic cost.} For Chromobius the two measurements nearly coincide
-($\times\ColorCallOverheadRatio$ at $d=5$), so there the number is the decoder:
-\ColorLatMedianDFive{}~$\mu$s per call and \ColorLatBatchDFive{}~$\mu$s per batched shot at
-$d=\ColorLatMinD$, rising to \ColorLatMedianDEleven{}~$\mu$s and \ColorLatBatchDEleven{}~$\mu$s at
-$d=\ColorLatMaxD$ ($\times\ColorLatGrowth$). That is two to three orders of magnitude above a
-$\sim\!1~\mu$s syndrome cycle, on CPU.
+\emph{(ii) Fixed versus marginal cost.} A single Python call and an amortised shot are different
+quantities. We measure both endpoints instead of fitting ``$t(N)=a+bN$'', because one large-$N$
+point can dominate such a fit and produce a meaningless intercept (we tried; it did). At
+$d=\SurfLatMinD$ PyMatching costs \SurfLatMedianDThree{}~$\mu$s per call but \SurfLatBatchDThree{}~$\mu$s
+per shot in a large batch, a factor of \SurfLatRatioDThree; at $d=\SurfLatMaxD$ the same ratio is
+\SurfLatRatioDNine. So the surface-code single-call number is dominated by interpreter/API overhead
+at small distances and by matching work at large ones --- the crossover is visible in
+Figure~\ref{fig:batch}.
 
-The contrast already tells the engineering story. Batching makes the surface-code decoder look
-enormously faster than it is in a loop, which is exactly why quoting throughput alone misleads: a
-batching decoder is fine for offline Monte-Carlo sampling and useless for closed-loop control. And
-for the colour code --- the code family this project cares about --- the global decoder is so far
-from the budget at useful distances that the pre-decoder is not a nice-to-have optimisation but the
-only route to real time, which in turn means the pre-decoder's own forward pass must be
-hardware-accelerated. This is consistent with the vendor's own statement that CPU inference of the
-checkpoint is not representative of the decoder.
+\emph{(iii) What the number means.} For Chromobius the two endpoints do not separate at all:
+batching does not reduce the per-shot cost in our setup (the single-call-to-amortised ratio is
+\ColorCallOverheadRatio{} at $d=5$, i.e.\ amortising is if anything \emph{slower} with this batch
+API), so there the measurement is the decoder itself: \ColorLatMedianDFive{}~$\mu$s per call at
+$d=\ColorLatMinD$, rising to \ColorLatMedianDEleven{}~$\mu$s at $d=\ColorLatMaxD$
+($\times\ColorLatGrowth$). For MWPM the median grows from \SurfLatMedianDThree{}~$\mu$s to
+\SurfLatMedianDNine{}~$\mu$s across $d=\SurfLatMinD$--$\SurfLatMaxD$ ($\times\SurfLatGrowth$) while
+the amortised cost stays under a factor of \SurfLatRatioDNine{} below it. Two to three orders of
+magnitude separate the colour-code decoder from a $\sim\!1~\mu$s syndrome cycle on CPU.
+
+The engineering consequence follows. Batching makes the surface-code decoder look enormously faster
+than it is in a loop, which is why quoting throughput alone misleads: a batching decoder is fine for
+offline Monte-Carlo sampling and useless for closed-loop control. And for the colour code the global
+decoder is so far from the budget at useful distances that the pre-decoder is not an optimisation
+but the only route to real time --- which in turn means the pre-decoder's own forward pass must be
+hardware-accelerated. In the stand-in experiment of Section~\ref{sec:toy}, a small MLP already costs
+\ToyForwardFive{}~$\mu$s per shot batched, so a naive implementation of the AI side does not close
+the gap either; this is consistent with the vendor's statement that CPU inference of the checkpoint
+is not representative.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.48\linewidth]{fig_latency_surface.pdf}\hfill
 \includegraphics[width=0.48\linewidth]{fig_latency_color.pdf}
-\caption{Single-shot decode latency on one CPU core (batch size 1) versus code distance, with the
-amortised batched cost for reference and a $\sim\!1~\mu$s syndrome-cycle guide line. Left: surface
-code with PyMatching, where the single-shot curve is interpreter-bound and the batched curve shows
-the decoder. Right: colour code with Chromobius, where the two curves nearly coincide, so the cost
-is the decoder itself. Both families are far above the cycle budget, which is the gap AI
-pre-decoders are meant to close.}
+\caption{Single-shot decode latency on one CPU core (batch size 1) versus code distance. Markers
+are medians over independent timing repetitions with the observed range; the dashed curve is the
+amortised cost per shot at the largest batch, and the red line marks a $\sim\!1~\mu$s syndrome
+cycle. Left: surface code with PyMatching, where the gap between the two curves is the fixed
+per-call cost. Right: colour code with Chromobius, where the two nearly coincide, so the cost is
+the decoder itself.}
 \label{fig:latency}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\linewidth]{fig_batch_surface.pdf}\hfill
+\includegraphics[width=0.48\linewidth]{fig_batch_color.pdf}
+\caption{Measured time per batched decode call versus batch size, with the pure-decoding line
+(amortised cost times $N$) for reference. The vertical distance between the two is what batching
+removes; the annotation reports the measured endpoints. For the surface code at $d=5$ batching is
+worth more than an order of magnitude; for Chromobius at $d=7$ it barely helps, because the decoder
+work dominates.}
+\label{fig:batch}
 \end{figure}
 
 \input{generated/tab_latency_surface}
@@ -381,6 +448,43 @@ argument.
 
 \input{generated/tab_seeds}
 
+\subsection{Exercising the AI side: a public stand-in pre-decoder}
+\label{sec:toy}
+
+Everything above is classical. A reviewer may fairly ask whether this apparatus can measure the AI
+side at all, given that the vendor weights are inaccessible. We answer by running the complete
+pre-decoder $\rightarrow$ residual $\rightarrow$ global-decoder chain with a stand-in trained here
+on the same circuits (\path{scripts/toy_precoder.py}).
+
+The composition is exact rather than approximate, which is what makes the answer more than a demo.
+A correction is parametrised as a measurement-flip frame $P$; stim's measurement-to-detector
+converter is linear over GF(2), so $P$ induces a detector pattern $d_P$ and a logical flip $o_P$.
+Decoding the residual $d_{\text{true}}\oplus d_P$ with MWPM yields $o_{\text{res}}$, and the final
+answer is $o_P \oplus o_{\text{res}}$ --- algebraically identical to decoding the true error under
+the decomposition $E = P + R$. Setting $P=0$ reproduces plain MWPM exactly, so the comparison is
+apples-to-apples. Two checks make the claim falsifiable rather than assertive: an \emph{oracle}
+pre-decoder given the true frame must produce zero logical errors (it does, at every distance,
+Table~\ref{tab:toy}), and a \emph{partial oracle} that knows the frame on a random fraction $q$ of
+shots must interpolate monotonically between plain MWPM at $q=0$ and zero error at $q=1$ (it does,
+at every distance). A wiring error anywhere in the observable bookkeeping would break the first
+check or the second, and neither breaks.
+
+\input{generated/tab_toy}
+
+The stand-in itself --- an MLP of \ToyParamsThree{} parameters trained on $300\,000$ samples to
+predict the ancilla frame --- is deliberately weak, and we report what it gives: it is \emph{worse}
+than MWPM (\ToyLerThree{} versus \ToyMwpmThree{} at $d=3$, and increasingly so with distance), even
+though its residual is sparser at small $d$ (\ToyBaseDensityThree{} $\rightarrow$
+\ToyResidualThree{}). That negative result is informative in two directions. It shows that
+sparsifying a syndrome is not sufficient --- wrong predictions add high-weight errors that the
+global decoder must then absorb, which is precisely why the vendor's 3D CNN is trained against the
+residual objective rather than a per-bit loss. And it shows that the harness resolves pre-decoder
+quality across the relevant range: worse than MWPM, indistinguishable from it, and exact, are all
+distinguishable in our measurements. A checkpoint with the claimed $\ge 2\times$ improvement would
+therefore be visible if its weights were available. Its forward pass, \ToyForwardFive{}~$\mu$s per
+shot batched, also makes the point of Section~\ref{sec:latency} concrete: an unaccelerated AI stage
+does not fit a microsecond cycle either.
+
 \section{Related work}
 \label{sec:related}
 
@@ -397,7 +501,11 @@ could not reproduce) alongside the positive ones.
 \section{What this work does not reproduce}
 \label{sec:gaps}
 
-Table~\ref{tab:claims} separates vendor claims from our measurements. Three gaps are structural:
+Table~\ref{tab:claims} separates vendor claims from our measurements, and it uses three distinct
+status words on purpose: \emph{measured} (we ran it), \emph{trend reproduced} (we ran an
+independent implementation and it agrees in shape), and \emph{unverified by us} (we did not have
+access). The last is not a claim of error --- a gated checkpoint is an access barrier, and the
+vendor's numbers may well be correct. Three gaps are structural:
 
 \begin{enumerate}
 \item \textbf{Gated checkpoints.} All three Ising decoders require accepting terms on the model page
@@ -416,61 +524,73 @@ Table~\ref{tab:claims} separates vendor claims from our measurements. Three gaps
 Closing the first two gaps is mechanical and does not require new science: accept the terms, set
 \texttt{HF\_TOKEN}, follow \texttt{bench\_official/README\_RUN.md} on a Linux GPU host, and let
 \texttt{extract\_metrics.py} write the LER and speed-up rows into \texttt{results/}. Until that has
-happened, every AI-side number in circulation --- including the headline ``$>300\times$'' --- should
-be treated as the vendor's, not as a property of this or any other independent reproduction.
+happened, every AI-side number in circulation --- including the headline ``$>300\times$'' --- is the
+vendor's; the correct description is \emph{unverified by us}, neither confirmed nor refuted.
 
 \begin{table}[t]
 \centering\small
 \caption{Vendor claims versus this work's status. ``Measured'' means produced by code in this
-repository from the commands listed in Appendix~\ref{app:commands}.}
+repository from the commands in Appendix~\ref{app:commands}; ``unverified by us'' means access was
+missing, not that the claim is wrong.}
 \label{tab:claims}
-\begin{tabular}{p{0.34\linewidth}p{0.25\linewidth}p{0.31\linewidth}}
+\begin{tabular}{p{0.32\linewidth}p{0.29\linewidth}p{0.29\linewidth}}
 \toprule
 claim & status here & evidence \\
 \midrule
 Surface-code MWPM LER ladder and threshold & \textbf{measured} on CPU
   & Fig.~\ref{fig:surface}, Table~\ref{tab:surface} \\
-Colour-code Chromobius baseline (Si1000, superdense) & \textbf{measured}, trend reproduced,
-  absolute LER lower & Fig.~\ref{fig:color}, Table~\ref{tab:color} \\
-Single-shot decode latency, batch size 1 & \textbf{measured} on one CPU core
-  & Fig.~\ref{fig:latency}, Tables~\ref{tab:latency-surface}--\ref{tab:latency-color} \\
+Colour-code Chromobius baseline (Si1000, superdense) & \textbf{measured}; trend reproduced,
+  offset tested & Fig.~\ref{fig:color}, Tables~\ref{tab:color}--\ref{tab:fault} \\
+Pre-decoder $\rightarrow$ residual $\rightarrow$ decoder chain & \textbf{measured} with a public
+  stand-in & Table~\ref{tab:toy}, Sec.~\ref{sec:toy} \\
+Single-call and amortised decode latency & \textbf{measured} on one CPU core
+  & Fig.~\ref{fig:latency}--\ref{fig:batch}, Tables~\ref{tab:latency-surface}--\ref{tab:latency-color} \\
 Pre-decoder LER reduction ($\ge 2\times$ colour, $\ge 2$--$4\times$ surface)
-  & \textbf{not reproduced} & gated checkpoints; Sec.~\ref{sec:gaps} \\
-Up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$ (colour) & \textbf{vendor number only}
-  & model card \cite{nvidia_ising_decoder_colorcode} \\
-GPU decode latency / speed-up & \textbf{out of scope} & CPU-only hardware \\
+  & \textbf{unverified by us (gated)} & Sec.~\ref{sec:gaps} \\
+Up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$ (colour)
+  & \textbf{unverified by us (gated)} & model card \cite{nvidia_ising_decoder_colorcode} \\
+GPU decode latency / speed-up & \textbf{out of scope} (CPU only) & Section~\ref{sec:gaps} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Threats to validity}
 \begin{itemize}
-\item \textbf{Convention dependence of the surface-code threshold.} Our threshold
-  (\ThreshLow--\ThreshHigh) belongs to uniform circuit-level depolarising noise with
-  \texttt{rounds}$=d$. Other noise conventions move it; it must not be quoted as ``the'' surface-code
-  threshold without the convention.
+\item \textbf{Convention dependence of the surface-code threshold.} Our crossing
+  (\ThreshCrossing, \ThreshCrossLow--\ThreshCrossHigh) belongs to uniform circuit-level depolarising
+  noise with \texttt{rounds}$=d$. Other conventions move it; it must not be quoted as ``the''
+  surface-code threshold without the convention. The crossing is also a model-based interpolation
+  (quadratic in $\log p$), so its interval reflects statistical noise, not model misspecification.
 \item \textbf{Plot-extracted reference values.} The published colour-code comparison values were
   digitised from a figure, so they carry plot precision (two to three significant figures). Our
-  ratio estimates inherit that limitation, which is another reason we report the ratio as a
-  function of $p$ rather than as a single calibrated number.
-\item \textbf{One machine, one core.} Absolute latency numbers are properties of this CPU. The
-  \emph{scaling} with $d$ and the gap to the cycle budget are the transferable observations.
+  effective-$p$ shift inherits that limitation --- another reason we report both it and the
+  fault-injection magnitude rather than a single calibrated number.
+\item \textbf{One machine, one core, unstable clocks.} Absolute latency numbers are properties of
+  this machine and varied between runs (Section~\ref{sec:latency}); the \emph{scaling} with $d$, the
+  single-call/amortised ratio, and the gap to the cycle budget are the transferable observations.
 \item \textbf{Two code instances.} We study one surface-code convention and one colour-code circuit
-  family. Generality beyond that is not claimed.
+  family. Generality beyond that is not claimed. The colour-code fault test re-inserts one
+  documented channel; other differences in the vendor's noise model are not excluded.
 \item \textbf{No hardware noise.} All syndromes are synthetic and i.i.d.\ by construction; nothing
   here says how either decoder behaves on device data with drift and leakage.
 \end{itemize}
 
 \section{Conclusion}
 
-We measured, rather than quoted, the classical decoding baselines on which any AI pre-decoder claim
-rests: a threshold-crossing surface-code LER ladder with $\Lambda = \SurfLambda$ per two distance
-steps, a colour-code Chromobius baseline that reproduces the published trend and quantifies a
-$p$-dependent offset traceable to a documented circuit-model difference, and single-shot latency
-percentiles showing a gap of orders of magnitude to the syndrome cycle on commodity CPU hardware.
-We also stated, with the same precision, what we could not reproduce and exactly how to close the
-gap. For a field in which vendor numbers move faster than independent verification, that
-separation --- measurement, reproduction, and explicit non-measurement --- is the useful artifact.
+We set out to establish what an independent group can actually verify about AI-assisted QEC
+decoding on commodity hardware, and to attach a calibrated uncertainty to every statement. The
+measurable part is now concrete: a surface-code LER ladder whose threshold is fixed at
+\ThreshCrossing{} (\ThreshCrossLow--\ThreshCrossHigh) by fitted crossings with formal tests at the
+margins; a suppression factor $\Lambda=\SurfLambda$ with leave-one-out robustness; a colour-code
+Chromobius baseline whose offset from the published curve was not explained away but reproduced by
+fault injection (an \FaultDemRatio$\times$ error-budget increase and the documented Chromobius
+rejection) and independently cross-checked against an effective-$p$ shift of
+\EffKLow--\EffKHigh; a latency budget decomposed into fixed and marginal cost; and an exact
+pre-decoder chain exercised end-to-end with a public stand-in, including the negative result that a
+naive predictor is worse than MWPM. The unmeasurable part is named with the same precision: the
+gated checkpoints are unverified by us --- not refuted --- and the exact protocol to close that gap
+is written down. For a field in which vendor numbers move faster than independent verification,
+keeping measurement, reproduction and non-measurement visibly separate is the useful artifact.
 
 \appendix
 \section{Exact commands}
@@ -506,6 +626,15 @@ All raw rows (\texttt{results/*.jsonl}) include the environment fingerprint, so 
 paper can be traced to a seed, a shot count and a machine description. Figure and table files are
 regenerated by the two \texttt{make\_*} scripts, and the manuscript contains no hand-typed
 measurement: the prose refers to macros emitted by \texttt{scripts/make\_tables.py}.
+
+\paragraph{Provenance of the published comparison values.} The colour-code reference curve is not
+ours. The numbers are the marker values that NVIDIA's repository ships in
+\path{code/qec/color_code/reference_superdense_noise.py}
+(\texttt{PAPER\_SUPERDENSE\_SI1000\_}\allowbreak\texttt{ORACLE}), which that file documents as
+extracted from the paper's vector figure \texttt{superdensesi\_vs\_chromob.pgf} (X memory, logical
+error per round). We mirror them verbatim in \path{scripts/nvidia_oracle.py} with the same
+provenance comment, use them only for comparison, and never aggregate them into a result of this
+repository.
 
 \bibliographystyle{plain}
 \bibliography{refs}

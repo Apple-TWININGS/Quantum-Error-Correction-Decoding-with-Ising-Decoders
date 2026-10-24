@@ -83,21 +83,28 @@ def main() -> int:
                   "correctly (a larger distance can then appear *better*). Those rows are recorded "
                   "for completeness and excluded from every threshold statement.", ""]
 
-        # threshold crossing
-        cross = None
-        prev = None
-        for p in ps:
-            a, b = g[p].get(ds[0]), g[p].get(ds[-1])
-            if not a or not b:
-                continue
-            better = b["ler_per_round"] < a["ler_per_round"]
-            if prev and better != prev[0]:
-                cross = (prev[1], p)
-                break
-            prev = (better, p)
-        if cross:
-            headline.append(f"surface threshold (d={ds[0]} vs d={ds[-1]}): between "
-                            f"{100*cross[0]:.1f}% and {100*cross[1]:.1f}%")
+        # threshold crossing: use the fitted crossing when available
+        ts_path = RESULTS / "threshold_stats.json"
+        if ts_path.exists():
+            ts = json.loads(ts_path.read_text(encoding="utf-8"))
+            cross = ts.get("crossings", {}).get("3-9")
+            if cross and cross.get("point"):
+                headline.append(
+                    f"surface threshold (fitted crossing d=3 vs d=9): "
+                    f"{100*cross['point']:.2f}% "
+                    f"[{100*cross['ci95'][0]:.2f}%, {100*cross['ci95'][1]:.2f}%]")
+        else:
+            prev = None
+            for p in ps:
+                a, b = g[p].get(ds[0]), g[p].get(ds[-1])
+                if not a or not b:
+                    continue
+                better = b["ler_per_round"] < a["ler_per_round"]
+                if prev and better != prev[0]:
+                    headline.append(f"surface threshold (grid crossing): between "
+                                    f"{100*prev[1]:.1f}% and {100*p:.1f}%")
+                    break
+                prev = (better, p)
 
         for d in ds:
             p = 3e-3
@@ -136,6 +143,41 @@ def main() -> int:
                             f"mean {np.mean(ratios[p]):.2f} "
                             f"(min {np.min(ratios[p]):.2f}, max {np.max(ratios[p]):.2f})")
 
+    # ---------------- colour-code offset attribution ----------------
+    fault_path = RESULTS / "color_fault_test.json"
+    if fault_path.exists():
+        fault = json.loads(fault_path.read_text(encoding="utf-8"))
+        rows = fault.get("fault_injection", [])
+        if rows:
+            dem = np.mean([r["dem_total_ratio"] for r in rows if r.get("dem_total_ratio")])
+            dens = [r["density_ratio"] for r in rows if r.get("density_ratio")]
+            rejected = all(str(r["chromobius_on_faulted_dem"]).startswith("rejected") for r in rows)
+            lines += ["## Colour-code offset attribution (fault injection)", "",
+                      "Re-inserting the documented post-MR $2p$ fault:", "",
+                      f"- detector-error-model weight ratio: **{dem:.3f}x** (constant across cells)",
+                      f"- syndrome density ratio: **{min(dens):.3f}-{max(dens):.3f}**",
+                      f"- Chromobius on the faulted DEM: **{'rejected' if rejected else 'accepted'}**",
+                      ""]
+            headline.append(f"colour fault injection: DEM x{dem:.2f}, density "
+                            f"x{min(dens):.2f}-{max(dens):.2f}, chromobius "
+                            f"{'rejected' if rejected else 'accepted'}")
+        ks = [info["k_mean_interpolated"] for info in fault.get("effective_p_shift", {}).values()
+              if info.get("k_mean_interpolated")]
+        if ks:
+            headline.append(f"colour effective p shift: k = {min(ks):.2f}-{max(ks):.2f}")
+
+    # ---------------- toy pre-decoder ----------------
+    for d in (3, 5, 7):
+        toy_path = RESULTS / f"toy_precoder_d{d}.json"
+        if not toy_path.exists():
+            continue
+        payload = json.loads(toy_path.read_text(encoding="utf-8"))
+        headline.append(
+            f"toy pre-decoder d={d}: MWPM {sci(payload['plain_mwpm']['ler_per_round'])} vs "
+            f"toy+MWPM {sci(payload['toy_precoder_plus_mwpm']['ler_per_round'])}, "
+            f"residual density {payload['syndrome_density']['original']:.3f}->"
+            f"{payload['syndrome_density']['residual']:.3f}")
+
     # ---------------- latency ----------------
     for path in LATENCY:
         if not path.exists():
@@ -145,16 +187,22 @@ def main() -> int:
         if not rows:
             continue
         title = "Surface code / PyMatching" if "surface" in path.name else "Colour code / Chromobius"
-        lines += [f"## Latency — {title} (single-shot, batch size 1, one CPU core, p = 0.3%)", "",
-                  "| d | detectors | median (us) | p95 (us) | p99 (us) | batched (us/shot) |",
+        reps = payload.get("config", {}).get("reps", "?")
+        lines += [f"## Latency — {title} ({reps} timing repetitions, batch size 1, one CPU core, "
+                  f"p = 0.3%)", "",
+                  "| d | detectors | median us (range) | p99 us (range) | t(1) us | amortised us/shot |",
                   "|---|---|---|---|---|---|"]
         for r in rows:
             s = r["single_shot_ns"]
-            lines.append(f"| {r['distance']} | {r['num_detectors']} | {s['p50']/1000:.2f} | "
-                         f"{s['p95']/1000:.2f} | {s['p99']/1000:.2f} | "
-                         f"{r['batch_ns_per_shot']/1000:.2f} |")
-            headline.append(f"{title} d={r['distance']}: single-shot median "
-                            f"{s['p50']/1000:.2f} us, p99 {s['p99']/1000:.2f} us")
+            lines.append(
+                f"| {r['distance']} | {r['num_detectors']} | "
+                f"{s['p50_median']/1000:.2f} ({s['p50_min']/1000:.2f}-{s['p50_max']/1000:.2f}) | "
+                f"{s['p99_median']/1000:.2f} ({s['p99_min']/1000:.2f}-{s['p99_max']/1000:.2f}) | "
+                f"{r['call_cost_ns_t1']/1000:.2f} | {r['batch_ns_per_shot_at_largest']/1000:.2f} |")
+            headline.append(
+                f"{title} d={r['distance']}: median {s['p50_median']/1000:.2f} us "
+                f"(range {s['p50_min']/1000:.2f}-{s['p50_max']/1000:.2f}), "
+                f"amortised {r['batch_ns_per_shot_at_largest']/1000:.2f} us/shot")
         lines.append("")
 
     # ---------------- seeds ----------------

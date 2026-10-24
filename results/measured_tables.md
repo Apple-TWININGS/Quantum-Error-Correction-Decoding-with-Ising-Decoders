@@ -49,23 +49,31 @@ LER per round; bracket = 95% Wilson interval. Full grid:
 | 0.4% | 9 | 36 | 9165/20000 | 1.69e-2 | -- |
 | 0.4% | 11 | 44 | 9691/20000 | 1.49e-2 | 0.35 |
 
-## Latency — Surface code / PyMatching (single-shot, batch size 1, one CPU core, p = 0.3%)
+## Colour-code offset attribution (fault injection)
 
-| d | detectors | median (us) | p95 (us) | p99 (us) | batched (us/shot) |
+Re-inserting the documented post-MR $2p$ fault:
+
+- detector-error-model weight ratio: **1.112x** (constant across cells)
+- syndrome density ratio: **1.063-1.079**
+- Chromobius on the faulted DEM: **rejected**
+
+## Latency — Surface code / PyMatching (5 timing repetitions, batch size 1, one CPU core, p = 0.3%)
+
+| d | detectors | median us (range) | p99 us (range) | t(1) us | amortised us/shot |
 |---|---|---|---|---|---|
-| 3 | 24 | 17.85 | 27.60 | 38.01 | 0.62 |
-| 5 | 120 | 19.50 | 35.10 | 45.91 | 3.35 |
-| 7 | 336 | 27.40 | 50.81 | 65.51 | 10.89 |
-| 9 | 720 | 42.10 | 65.20 | 87.42 | 22.76 |
+| 3 | 24 | 4.60 (4.60-4.70) | 7.30 (7.20-12.70) | 3.94 | 0.33 |
+| 5 | 120 | 6.10 (6.00-6.30) | 17.20 (12.20-19.70) | 5.90 | 1.79 |
+| 7 | 336 | 10.10 (9.70-10.30) | 24.81 (24.30-25.20) | 8.07 | 4.99 |
+| 9 | 720 | 16.90 (16.80-17.60) | 41.71 (39.40-44.82) | 12.75 | 11.77 |
 
-## Latency — Colour code / Chromobius (single-shot, batch size 1, one CPU core, p = 0.3%)
+## Latency — Colour code / Chromobius (3 timing repetitions, batch size 1, one CPU core, p = 0.3%)
 
-| d | detectors | median (us) | p95 (us) | p99 (us) | batched (us/shot) |
+| d | detectors | median us (range) | p99 us (range) | t(1) us | amortised us/shot |
 |---|---|---|---|---|---|
-| 5 | 360 | 180.55 | 356.62 | 460.60 | 171.07 |
-| 7 | 1008 | 542.40 | 882.01 | 1073.25 | 558.95 |
-| 9 | 2160 | 1507.70 | 2467.67 | 3376.85 | 1627.54 |
-| 11 | 3960 | 3540.90 | 5589.52 | 6822.94 | 3707.58 |
+| 5 | 360 | 157.70 (145.50-160.95) | 346.64 (338.06-382.45) | 102.45 | 223.25 |
+| 7 | 1008 | 623.50 (588.50-647.75) | 1608.46 (1311.30-2002.30) | 689.06 | 579.45 |
+| 9 | 2160 | 1511.15 (1489.40-2355.65) | 2616.86 (2543.28-5849.65) | 1140.85 | 1444.25 |
+| 11 | 3960 | 3548.05 (3356.10-3577.90) | 6228.92 (5916.11-6426.67) | 4083.53 | 4079.55 |
 
 ## Seed-to-seed stability (seeds 1, 2, 3; 20 000 shots each)
 

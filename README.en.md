@@ -10,23 +10,28 @@
 >
 > **Chinese version:** see [README.md](README.md).
 >
-> **Paper (English, 13 pages, all figures generated from measurements):**
+> **Paper (English, 16 pages, all figures generated from measurements):**
 > [`paper/main.pdf`](paper/main.pdf) &nbsp;|&nbsp; source [`paper/main.tex`](paper/main.tex)
 >
 > **Measured in this repository (CPU, reproducible):**
-> - **Surface-code threshold 1.2%–1.5%** (uniform circuit-level depolarising, rounds = d);
->   at p = 0.3% the LER per round is **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5** (d = 3/5/7/9),
->   with a suppression factor **Λ = 3.0** per two units of distance;
+> - **Surface-code threshold 1.27%** (95% CI **1.23%–1.32%**), from fitted curve crossings with a
+>   bootstrap interval and formal per-round tests at the margins (p = 1.6e-1 at 1.2%, p = 7.6e-9 at
+>   1.5%); at p = 0.3% the LER per round is **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5** (d = 3/5/7/9),
+>   with **Λ = 3.0** per two units of distance;
 > - **Triangular colour code + Chromobius** (driving NVIDIA's own superdense Si1000 circuit):
->   the published trend is reproduced, the absolute LER is systematically lower
->   (ratio **0.80 → 0.49** from p = 0.1% to 0.4%), and **the offset is traced and quantified**
->   (the public generator omits the post-`MR` reset fault);
-> - **Single-shot decode latency** (one CPU core, batch = 1): PyMatching **17.85 → 42.10 µs**
->   (d = 3 → 9), Chromobius **180.55 → 3540.90 µs** (d = 5 → 11) — one to three orders of
->   magnitude above a ~1 µs syndrome cycle.
+>   the published trend is reproduced while the absolute LER is lower (ratio **0.80 → 0.49**),
+>   which corresponds to an effective **p shift of k = 1.10–1.18**. The attribution is *tested*:
+>   re-inserting the omitted post-`MR` fault raises the DEM weight by **1.11×** and is **rejected by
+>   Chromobius** for exactly the documented reason;
+> - **Decode latency** (one CPU core, repeated timings + fixed/marginal decomposition):
+>   PyMatching **4.60 → 16.90 µs** (d = 3 → 9), Chromobius **157.70 → 3548.05 µs** (d = 5 → 11);
+> - **Full pre-decoder chain** exercised with a public stand-in: the oracle unit test gives exactly
+>   zero error and a partial oracle interpolates monotonically, while the weak stand-in is *worse*
+>   than MWPM (reported as a negative result).
 >
-> Numbers and commands: [`results/RESULTS.md`](results/RESULTS.md). The **AI pre-decoder side is
-> still not measured** (gated checkpoints); see [What is not measured](#what-is-not-measured).
+> Numbers and commands: [`results/RESULTS.md`](results/RESULTS.md). The **vendor checkpoints are
+> unverified by us** (gated) — which is an access limitation, not a refutation; see
+> [What is not measured](#what-is-not-measured).
 
 ---
 
@@ -34,7 +39,7 @@
 
 | File | Purpose |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (13 pages, English) |
+| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (16 pages, English) |
 | [`paper/main.tex`](paper/main.tex) | LaTeX source; **every measured number is a macro from `paper/generated/macros.tex`, none is typed by hand** |
 | [`paper/generated/`](paper/generated/) | Macros + tables generated from `results/*.jsonl` by `scripts/make_tables.py` |
 | [`paper/figures/`](paper/figures/) | Vector figures generated from the measurement rows by `scripts/make_figures.py` |
@@ -86,35 +91,45 @@ performance against traditional decoders.
 I built a deterministic measurement harness and drove the baselines myself instead of quoting the
 vendor's numbers:
 
-1. **Harness**: `scripts/sweep_bench.py` (p × d sweeps), `scripts/bench_latency.py`
-   (single-shot latency percentiles), `scripts/qec_metrics.py` (Wilson intervals, per-round
-   conversion, environment fingerprint). Every row carries its `seed`, `shots`, library versions
-   and machine description, and an interrupted sweep resumes instead of mixing rows.
-2. **Surface-code baseline + threshold**: 32 cells below threshold plus 20 above it, crossing
-   located between **1.2% and 1.5%**, with **Λ = 3.0** at p = 0.3%. The sweep also exposed a
-   **saturation trap**: at p ≥ 2% the per-round conversion `1-(1-p)^(1/r)` mis-ranks distances and
-   makes the largest distance look *better*; the script warns, the figures and the paper exclude
-   those points, and the raw rows are kept for inspection.
-3. **Colour-code baseline + cell-by-cell comparison with the published curve**: driven through
-   NVIDIA's own generator (stim's native colour-code circuit is **not** usable — it lacks the
-   fourth, colour-tagging detector coordinate Chromobius requires; measured and documented), 16
-   Chromobius cells compared against the vendor's PGF-extracted `PAPER_SUPERDENSE_SI1000_ORACLE`.
-   **No forced "reproduced!" claim**: the ratio drifts 0.80 → 0.49 as p grows, and the cause is the
-   post-`MR` reset fault the public generator deliberately omits (its own comments explain why:
-   Chromobius cannot represent those same-basis hyperedges). Our circuit is therefore quieter than
-   the paper's model, increasingly so at larger p.
-4. **Latency**: single-call percentiles plus amortised batch cost, separating two numbers that are
-   usually conflated — PyMatching's single-shot time is **dominated by interpreter overhead**
-   (0.62 µs/shot batched vs 17.85 µs per call at d = 3), whereas Chromobius' single-shot and
-   batched numbers nearly coincide, so there the cost is the decoder itself.
+1. **Harness**: `scripts/sweep_bench.py` (p × d sweeps), `scripts/bench_latency.py` (latency with
+   repeated timings), `scripts/qec_metrics.py` (Wilson intervals, per-round conversion, environment
+   fingerprint). Every row carries its `seed`, `shots`, library versions and machine description, and
+   an interrupted sweep resumes instead of mixing rows.
+2. **Surface-code baseline + threshold, with statistics**: 52 cells. Per-round two-proportion tests
+   (delta-method standard errors, Holm correction) show the d=3 and d=9 curves are compatible at
+   p = 1.2% (p = 1.6e-1) and significantly reversed at p = 1.5% (p = 7.6e-9); fitting each curve and
+   solving for the crossing with a bootstrap gives a threshold of **1.27% (1.23–1.32%)**. The
+   suppression factor is **Λ = 3.0** at p = 0.3% (leave-one-distance-out range 2.87–3.51). The sweep
+   also exposed a **saturation trap** (at p ≥ 2% the per-round conversion mis-ranks distances); the
+   script warns, the tables flag those rows with a dagger, and the raw rows are kept.
+3. **Colour-code baseline + an experimental test of the offset attribution**: 16 Chromobius cells
+   driven through NVIDIA's own generator, compared cell-by-cell with the vendor's PGF-extracted
+   curve. The ratio drifts 0.80 → 0.49, and rather than calling that "consistent with" the omitted
+   fault we test it: re-inserting the documented post-`MR` 2p fault raises the DEM weight by
+   **1.11×**, the syndrome density by 6–8%, and Chromobius **rejects** the resulting model for
+   exactly the documented reason (same-basis hyperedges). Independently, solving the LER comparison
+   for an effective p shift gives k = 1.10–1.18 — the same magnitude. Because the faulted model
+   cannot be decoded, the loop is *not* closed, and the paper says so.
+4. **Latency, measured twice over**: absolute latencies on a laptop moved by several factors between
+   runs, so every row is the median over independent repetitions with the observed range, and the
+   fixed cost is measured as the endpoint `t(1)` rather than extrapolated from a fit. PyMatching at
+   d = 3 costs 4.60 µs per call but 0.33 µs/shot amortised (13.8×), while Chromobius' amortised cost
+   is *not* lower than a single call — batching does not help there.
+5. **The AI side, exercised end-to-end with a public stand-in**: pre-decoder → residual → MWPM, with
+   an exact logical-error-rate accounting. An oracle pre-decoder given the true frame must give zero
+   error (it does, at every distance) and a partial oracle interpolates monotonically between MWPM
+   and zero. The weak stand-in is *worse* than MWPM — reported as a negative result — which also
+   shows the apparatus can resolve pre-decoder quality, so the missing piece is the gated weight,
+   not the measurement.
 
 <a id="what-is-not-measured"></a>
-**What is not measured (stated just as clearly):** the AI pre-decoder side. All three official
-checkpoints are gated on Hugging Face; the official pipeline generates syndromes in memory through
-its own datapipe and needs an augmented-DEM precompute step for colour codes. Reimplementing that
-would almost certainly diverge from the published protocol, so this repository drives the official
-repo instead ([`bench_official/README_RUN.md`](bench_official/README_RUN.md)) and offers no
-"look-alike" substitute.
+**What is not measured (stated just as clearly):** the vendor checkpoints. All three are gated on
+Hugging Face; the official pipeline generates syndromes in memory through its own datapipe and needs
+an augmented-DEM precompute step for colour codes. Reimplementing that would almost certainly
+diverge from the published protocol, so this repository drives the official repo instead
+([`bench_official/README_RUN.md`](bench_official/README_RUN.md)) and offers no "look-alike"
+substitute. The right phrase is **unverified by us**, not "unsupported": an access barrier is not
+evidence that the vendor is wrong.
 
 ---
 
@@ -143,7 +158,10 @@ Ising-Decoding/
 ├── scripts/               # Measurement / inference / reporting scripts
 │   ├── qec_metrics.py     #  Wilson intervals, per-round conversion, fingerprints (shared)
 │   ├── sweep_bench.py     #  (p, d) sweep: surface+MWPM / colour+Chromobius
-│   ├── bench_latency.py   #  single-call latency percentiles (batch = 1)
+│   ├── bench_latency.py   #  latency with repeated timings + fixed/marginal endpoints
+│   ├── threshold_stats.py #  per-round z-tests, crossing bootstrap, Lambda leave-one-out
+│   ├── color_fault_test.py#  fault injection + effective p shift (offset attribution)
+│   ├── toy_precoder.py    #  full pre-decoder chain with a public stand-in + oracle unit test
 │   ├── quantum_bench.py   #  single-cell CLI (thin wrapper; `--decoder ising` refuses to fake a number)
 │   ├── nvidia_oracle.py   #  vendor's published values, for comparison only
 │   ├── make_figures.py    #  results/*.jsonl -> paper/figures/*.pdf
@@ -180,17 +198,22 @@ compare against a classical global decoder.
 - [x] Implement the measurement harness (`scripts/sweep_bench.py` + `scripts/qec_metrics.py`:
       deterministic, resumable, every row carries seed/shots/environment fingerprint);
 - [x] Measure **surface code + PyMatching**: d = 3/5/7/9 × p = 0.1%–3%, 52 cells, 20 000 shots each.
-      Threshold crossing located between **1.2% and 1.5%**; **Λ = 3.0** at p = 0.3%; LER per round
-      at p = 0.3% is **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5** for d = 3/5/7/9.
-      See `results/RESULTS.md` and `results/sweep_surface_code_pymatching*.jsonl`.
+      Threshold **1.27% (95% CI 1.23–1.32)** from fitted crossings, with formal per-round tests at the
+      margins; **Λ = 3.0** at p = 0.3%; LER per round at p = 0.3% is
+      **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5** for d = 3/5/7/9. See
+      `results/RESULTS.md` and `results/sweep_surface_code_pymatching*.jsonl`.
 - [x] Measure the **triangular colour code + Chromobius** (driving NVIDIA's superdense Si1000
       generator): d = 5/7/9/11 × p = 0.1%–0.4%, 16 cells, compared cell-by-cell with the vendor's
-      plot-extracted curve. Trend reproduced; absolute LER lower (0.80 → 0.49); the offset is
-      attributed to the omitted post-`MR` reset fault.
-- [x] Measure **single-shot decode latency percentiles** (batch = 1, one CPU core):
-      PyMatching 17.85 → 42.10 µs, Chromobius 180.55 → 3540.90 µs, separating interpreter overhead
-      from the decoder's own cost.
-- [ ] Drive the **Ising pre-decoder** and quantify the improvement (**not measured yet**):
+      plot-extracted curve. Trend reproduced; absolute LER lower (0.80 → 0.49 ⇒ effective p shift
+      k = 1.10–1.18); the attribution is **tested** by re-inserting the omitted post-`MR` fault
+      (DEM weight ×1.11, Chromobius rejects the faulted model for the documented reason).
+- [x] Measure **decode latency** with repeated timings (one CPU core): PyMatching 4.60 → 16.90 µs,
+      Chromobius 157.70 → 3548.05 µs, reporting the between-repetition range and measuring the
+      fixed (`t(1)`) versus amortised cost instead of fitting an unreliable affine model.
+- [x] Exercise the **pre-decoder chain** with a public stand-in (`scripts/toy_precoder.py`): the
+      oracle unit test gives exactly zero error, a partial oracle interpolates monotonically, and the
+      weak stand-in is worse than MWPM (a reported negative result).
+- [ ] Drive the **Ising pre-decoder** and quantify the improvement (**unverified by us**):
 
   The three public checkpoints are **gated** on HuggingFace — you must accept
   the terms on each model page and authenticate with `HF_TOKEN` (this machine's
@@ -306,14 +329,17 @@ pip install stim pymatching chromobius matplotlib
 ## Roadmap Checklist
 
 - [x] Phase 1a: deterministic measurement harness + **surface-code baseline**
-      (d = 3/5/7/9 × p = 0.1%–3%; threshold **1.2%–1.5%**; **Λ = 3.0** at p = 0.3%) —
-      see `results/RESULTS.md`
+      (d = 3/5/7/9 × p = 0.1%–3%; threshold **1.27% [1.23–1.32]** from fitted crossings with formal
+      per-round tests; **Λ = 3.0** at p = 0.3%) — see `results/RESULTS.md`
 - [x] Phase 1a′: **colour code + Chromobius** (16 cells) compared cell-by-cell with the vendor's
-      PGF-extracted curve (ratio 0.80 → 0.49; offset attributed to the omitted post-`MR` fault)
-- [x] Phase 1a″: **single-shot latency percentiles** (batch = 1): PyMatching 17.85 → 42.10 µs,
-      Chromobius 180.55 → 3540.90 µs
-- [x] Paper draft: `paper/main.pdf` (13 pages; every number generated from measurements, with an
-      explicit "not reproduced" section)
+      PGF-extracted curve (ratio 0.80 → 0.49, i.e. an effective p shift k = 1.10–1.18), with the
+      attribution *tested* by fault injection (DEM weight ×1.11, Chromobius rejects the faulted model)
+- [x] Phase 1a″: **decode latency** with repeated timings and a measured fixed/marginal split:
+      PyMatching 4.60 → 16.90 µs, Chromobius 157.70 → 3548.05 µs
+- [x] Phase 1a‴: **full pre-decoder chain** with a public stand-in (`scripts/toy_precoder.py`):
+      oracle unit test exact, partial oracle monotone, weak stand-in worse than MWPM (negative result)
+- [x] Paper: `paper/main.pdf` (16 pages; every number generated from measurements, with an explicit
+      "unverified by us" section)
 - [ ] Phase 1b: drive the **Ising pre-decoder** (gated checkpoints; drive the
       official repo, see `bench_official/README_RUN.md`) and quantify
       throughput / LER improvement

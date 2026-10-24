@@ -1,0 +1,358 @@
+{
+  "description": "color_fault_test.py — quantitative test of the colour-code offset attribution.\n\nThe paper attributes the systematically lower colour-code LER to one documented\nmodelling difference: the public generator omits the post-``MR`` reset fault,\nbecause adding it would create same-basis hyperedges that Chromobius cannot\nrepresent on this detector layout. A reviewer is right to ask whether that is\n*tested* or merely *consistent with the trend*. This script makes it testable in\ntwo independent ways.\n\nTest 1 — magnitude (fault injection)\n    Build the same circuit twice: as published by the generator, and with the\n    documented 2p post-``MR`` basis flip re-inserted (X after ``MR``, Z after\n    ``MRX``). Measure the resulting detector density and the total detector\n    error model weight. Their ratio is an *independent* estimate of how much\n    quieter our circuit is. Then check whether Chromobius can still compile the\n    modified model — the documented reason for the omission predicts that it\n    cannot.\n\nTest 2 — consistency (effective p shift from the LER comparison)\n    From this repository's Chromobius LER grid and NVIDIA's plot-extracted\n    published curve, solve for the multiplicative factor k such that our LER at\n    ``p*k`` matches the published LER at ``p``. A missing noise channel implies\n    ``k > 1``; the question is whether a *single* k explains all cells, and\n    whether that k agrees with the magnitude measured in Test 1.\n\nWhat this does and does not establish\n    If k from Test 2 is close to the density ratio from Test 1, the attribution\n    is quantitatively supported: re-inserting exactly the documented channel\n    would restore the published noise level. It is still an attribution to a\n    documented difference rather than a bit-exact reproduction of NVIDIA's\n    internal model, because the decoder cannot be run on the modified circuit.\n    The script therefore reports the numbers, and the paper words the claim\n    accordingly.\n\nUsage\n-----\n    python scripts/color_fault_test.py --nvidia-code-dir /path/to/ising-decoding/code\n",
+  "fault_injection": [
+    {
+      "distance": 5,
+      "p": 0.001,
+      "num_resets": 360,
+      "density_base": 0.045018194444444444,
+      "density_fault_injected": 0.04855625,
+      "density_ratio": 1.0785916805242326,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 14119,
+        "total_probability": 6.003159779416811
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 13108,
+        "total_probability": 6.682724876473465
+      },
+      "dem_total_ratio": 1.113201234354397,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    },
+    {
+      "distance": 5,
+      "p": 0.002,
+      "num_resets": 360,
+      "density_base": 0.08574013888888889,
+      "density_fault_injected": 0.09250819444444444,
+      "density_ratio": 1.078936839189476,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 14119,
+        "total_probability": 11.997114120803493
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 13108,
+        "total_probability": 13.347396148791258
+      },
+      "dem_total_ratio": 1.1125505696112634,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    },
+    {
+      "distance": 5,
+      "p": 0.003,
+      "num_resets": 360,
+      "density_base": 0.12291458333333333,
+      "density_fault_injected": 0.13195888888888888,
+      "density_ratio": 1.0735820381136403,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 14119,
+        "total_probability": 17.98188592579442
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 13108,
+        "total_probability": 19.994069101521227
+      },
+      "dem_total_ratio": 1.1119005639358661,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    },
+    {
+      "distance": 5,
+      "p": 0.004,
+      "num_resets": 360,
+      "density_base": 0.15709583333333332,
+      "density_fault_injected": 0.16746583333333334,
+      "density_ratio": 1.0660106622815162,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 14119,
+        "total_probability": 23.957491313844837
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 13108,
+        "total_probability": 26.622792145768795
+      },
+      "dem_total_ratio": 1.1112512490146955,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    },
+    {
+      "distance": 7,
+      "p": 0.001,
+      "num_resets": 1008,
+      "density_base": 0.048906845238095235,
+      "density_fault_injected": 0.052682738095238095,
+      "density_ratio": 1.0772058152342585,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 43491,
+        "total_probability": 17.08548528082043
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 40638,
+        "total_probability": 19.017553543865215
+      },
+      "dem_total_ratio": 1.11308243408302,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    },
+    {
+      "distance": 7,
+      "p": 0.002,
+      "num_resets": 1008,
+      "density_base": 0.09273308531746031,
+      "density_fault_injected": 0.09977519841269841,
+      "density_ratio": 1.0759395966512955,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 43491,
+        "total_probability": 34.14695480729535
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 40638,
+        "total_probability": 37.98727995255528
+      },
+      "dem_total_ratio": 1.1124646448543474,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    },
+    {
+      "distance": 7,
+      "p": 0.003,
+      "num_resets": 1008,
+      "density_base": 0.13258377976190477,
+      "density_fault_injected": 0.14194816468253968,
+      "density_ratio": 1.0706299438547577,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 43491,
+        "total_probability": 51.18446206244727
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 40638,
+        "total_probability": 56.90931068856801
+      },
+      "dem_total_ratio": 1.111847392654751,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    },
+    {
+      "distance": 7,
+      "p": 0.004,
+      "num_resets": 1008,
+      "density_base": 0.16831904761904762,
+      "density_fault_injected": 0.17946507936507936,
+      "density_ratio": 1.0662196697503796,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 43491,
+        "total_probability": 68.19803910822058
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 40638,
+        "total_probability": 75.78375561649091
+      },
+      "dem_total_ratio": 1.111230712898253,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    },
+    {
+      "distance": 11,
+      "p": 0.001,
+      "num_resets": 3960,
+      "density_base": 0.052804886363636366,
+      "density_fault_injected": 0.05683114898989899,
+      "density_ratio": 1.0762479176365631,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 186064,
+        "total_probability": 68.3794430412811
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 174685,
+        "total_probability": 76.07328647404597
+      },
+      "dem_total_ratio": 1.1125169069908927,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    },
+    {
+      "distance": 11,
+      "p": 0.002,
+      "num_resets": 3960,
+      "density_base": 0.10000123737373737,
+      "density_fault_injected": 0.10718940656565656,
+      "density_ratio": 1.0718808024850197,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 186064,
+        "total_probability": 136.66906994850373
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 174685,
+        "total_probability": 151.96463091667138
+      },
+      "dem_total_ratio": 1.1119167707362825,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    },
+    {
+      "distance": 11,
+      "p": 0.003,
+      "num_resets": 3960,
+      "density_base": 0.1422991792929293,
+      "density_fault_injected": 0.15178286616161615,
+      "density_ratio": 1.0666461107914351,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 186064,
+        "total_probability": 204.86907158027083
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 174685,
+        "total_probability": 227.67450451651362
+      },
+      "dem_total_ratio": 1.1113171098025272,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    },
+    {
+      "distance": 11,
+      "p": 0.004,
+      "num_resets": 3960,
+      "density_base": 0.17994050505050505,
+      "density_fault_injected": 0.1912644696969697,
+      "density_ratio": 1.0629317153649551,
+      "dem_base": {
+        "ok": true,
+        "mechanisms": 186064,
+        "total_probability": 272.9795450874587
+      },
+      "dem_fault_injected": {
+        "ok": true,
+        "mechanisms": 174685,
+        "total_probability": 303.20328422231677
+      },
+      "dem_total_ratio": 1.110717962861191,
+      "chromobius_on_faulted_dem": "rejected (ValueError)"
+    }
+  ],
+  "effective_p_shift": {
+    "5": {
+      "cells": [
+        {
+          "published_p": 0.0005,
+          "our_p_that_matches": 0.0006344650526237557,
+          "k": 1.2689301052475113,
+          "extrapolated": true
+        },
+        {
+          "published_p": 0.001,
+          "our_p_that_matches": 0.0011147570416667318,
+          "k": 1.1147570416667318,
+          "extrapolated": false
+        },
+        {
+          "published_p": 0.002,
+          "our_p_that_matches": 0.002303053710400088,
+          "k": 1.151526855200044,
+          "extrapolated": false
+        },
+        {
+          "published_p": 0.003,
+          "our_p_that_matches": 0.003831732637790726,
+          "k": 1.2772442125969086,
+          "extrapolated": false
+        },
+        {
+          "published_p": 0.004,
+          "our_p_that_matches": 0.0054534927943823,
+          "k": 1.363373198595575,
+          "extrapolated": true
+        }
+      ],
+      "k_mean_interpolated": 1.181176036487895,
+      "k_min": 1.1147570416667318,
+      "k_max": 1.2772442125969086,
+      "n_interpolated": 3
+    },
+    "7": {
+      "cells": [
+        {
+          "published_p": 0.0005,
+          "our_p_that_matches": 0.0005789926956757181,
+          "k": 1.1579853913514362,
+          "extrapolated": true
+        },
+        {
+          "published_p": 0.001,
+          "our_p_that_matches": 0.0010157152863201134,
+          "k": 1.0157152863201133,
+          "extrapolated": false
+        },
+        {
+          "published_p": 0.002,
+          "our_p_that_matches": 0.0021272259274209065,
+          "k": 1.0636129637104532,
+          "extrapolated": false
+        },
+        {
+          "published_p": 0.003,
+          "our_p_that_matches": 0.003638007939294188,
+          "k": 1.2126693130980626,
+          "extrapolated": false
+        },
+        {
+          "published_p": 0.004,
+          "our_p_that_matches": 0.005886197481806267,
+          "k": 1.4715493704515668,
+          "extrapolated": true
+        }
+      ],
+      "k_mean_interpolated": 1.0973325210428764,
+      "k_min": 1.0157152863201133,
+      "k_max": 1.2126693130980626,
+      "n_interpolated": 3
+    },
+    "11": {
+      "cells": [
+        {
+          "published_p": 0.0005,
+          "our_p_that_matches": 0.0006605336425501046,
+          "k": 1.3210672851002092,
+          "extrapolated": true
+        },
+        {
+          "published_p": 0.001,
+          "our_p_that_matches": 0.0010712226862005906,
+          "k": 1.0712226862005907,
+          "extrapolated": false
+        },
+        {
+          "published_p": 0.002,
+          "our_p_that_matches": 0.00204599541933084,
+          "k": 1.0229977096654201,
+          "extrapolated": false
+        },
+        {
+          "published_p": 0.003,
+          "our_p_that_matches": 0.0036957508970603026,
+          "k": 1.2319169656867675,
+          "extrapolated": false
+        }
+      ],
+      "k_mean_interpolated": 1.108712453850926,
+      "k_min": 1.0229977096654201,
+      "k_max": 1.2319169656867675,
+      "n_interpolated": 3
+    }
+  },
+  "oracle_source": "NVIDIA/Ising-Decoding code/qec/color_code/reference_superdense_noise.py (PGF-extracted from arXiv:2508.15743v1, superdensesi_vs_chromob.pgf)",
+  "shots": 20000,
+  "seed": 42
+}
