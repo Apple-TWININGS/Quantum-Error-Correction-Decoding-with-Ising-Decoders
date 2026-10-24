@@ -43,7 +43,7 @@ python scripts/sweep_bench.py --code surface_code --decoder pymatching \
   这是「均匀电路级去极化」口径，阈值与口径强相关，不要拿它和别的口径的阈值直接比。
 - 解码器：PyMatching（稀疏 Blossom MWPM），DEM 用 `decompose_errors=True`。
 - 每格 20 000 shots、seed 42；95% 区间用 **Wilson score**，不是 bootstrap。
-- 全表见 [`measured_tables.md`](measured_tables.md#surface-code-pymatching-memory-z-rounds--d-20-000-shots-seed-42)。
+- 全表见 [`measured_tables.md`](measured_tables.md)（第一张表即 surface code 全网格）。
 
 **观察**
 
