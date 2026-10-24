@@ -1,4 +1,4 @@
-# Quantum Error-Correction Decoding with Ising Decoders (Triangular Color Code)
+﻿# Quantum Error-Correction Decoding with Ising Decoders (Triangular Color Code)
 
 > Using NVIDIA's **Ising Decoding** (AI quantum error-correction predecoders) for
 > **real-time quantum error correction**, with the goal of re-activating the
@@ -10,7 +10,7 @@
 >
 > **Chinese version:** see [README.md](README.md).
 >
-> **Paper (English, 16 pages, all figures generated from measurements):**
+> **Paper (English, 15 pages, all figures generated from measurements):**
 > [`paper/main.pdf`](paper/main.pdf) &nbsp;|&nbsp; source [`paper/main.tex`](paper/main.tex)
 >
 > **Measured in this repository (CPU, reproducible):**
@@ -39,7 +39,7 @@
 
 | File | Purpose |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (16 pages, English) |
+| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (15 pages, English) |
 | [`paper/main.tex`](paper/main.tex) | LaTeX source; **every measured number is a macro from `paper/generated/macros.tex`, none is typed by hand** |
 | [`paper/generated/`](paper/generated/) | Macros + tables generated from `results/*.jsonl` by `scripts/make_tables.py` |
 | [`paper/figures/`](paper/figures/) | Vector figures generated from the measurement rows by `scripts/make_figures.py` |
@@ -338,7 +338,7 @@ pip install stim pymatching chromobius matplotlib
       PyMatching 4.60 → 16.90 µs, Chromobius 157.70 → 3548.05 µs
 - [x] Phase 1a‴: **full pre-decoder chain** with a public stand-in (`scripts/toy_precoder.py`):
       oracle unit test exact, partial oracle monotone, weak stand-in worse than MWPM (negative result)
-- [x] Paper: `paper/main.pdf` (16 pages; every number generated from measurements, with an explicit
+- [x] Paper: `paper/main.pdf` (15 pages; every number generated from measurements, with an explicit
       "unverified by us" section)
 - [ ] Phase 1b: drive the **Ising pre-decoder** (gated checkpoints; drive the
       official repo, see `bench_official/README_RUN.md`) and quantify

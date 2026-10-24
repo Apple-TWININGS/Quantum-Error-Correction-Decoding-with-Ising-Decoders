@@ -1,11 +1,11 @@
-# 量子纠错解码（Ising Decoding）
+﻿# 量子纠错解码（Ising Decoding）
 
 > 用 NVIDIA 的 **Ising Decoding**（AI 量子纠错预解码器）做**实时量子纠错**，目标：激活因缺乏快速解码器而被"雪藏"的**三角形颜色代码（Triangular Color Code）**。
 >
 > 从复现官方基准（对比全局解码器）到硬件集成（延迟预算权衡），再到探索性微调，逐步推进实时量子纠错的工程化。
 >
 > **English version:** see [README.en.md](README.en.md).
-> **论文（英文，16 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
+> **论文（英文，15 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
 >
 > **本仓库实测（CPU，可复现）**：
 > - **Surface code 阈值 1.27%**（95% 区间 **1.23%–1.32%**，由曲线拟合求交 + bootstrap 给出；
@@ -28,7 +28,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（16 页，英文） |
+| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（15 页，英文） |
 | [`paper/main.tex`](paper/main.tex) | LaTeX 源码；**正文数字全部来自 `paper/generated/macros.tex` 的宏，没有手抄数字** |
 | [`paper/generated/`](paper/generated/) | 由 `scripts/make_tables.py` 从 `results/*.jsonl` 自动生成的宏与表格（勿手改） |
 | [`paper/figures/`](paper/figures/) | 由 `scripts/make_figures.py` 从实测行生成的矢量图（PDF + PNG） |
@@ -275,7 +275,7 @@ export NV_ISING_CODECODE_DIR="$(pwd)/ising-decoding/code"   # 或运行时传 --
       Chromobius 157.70→3548.05 µs，并报告重复间范围
 - [x] 第一阶段 a‴：**预解码器全链路**（`toy_precoder.py`，公开 stand-in）：
       oracle 单测 LER 精确 0、部分 oracle 单调、弱 MLP 比 MWPM 更差（负结果）
-- [x] 论文：`paper/main.pdf`（英文 16 页；数字全部由实测数据生成；含"未被本仓库验证"清单）
+- [x] 论文：`paper/main.pdf`（英文 15 页；数字全部由实测数据生成；含"未被本仓库验证"清单）
 - [ ] 第一阶段 b：驱动 **Ising 预解码器**（gated checkpoint，需按 `bench_official/README_RUN.md`
       在 GPU 机器上跑官方仓库）并量化速度 / LER 提升（速度 ≥2.5× / 精度 ≥3×）
 - [ ] 第二阶段：解码服务 + 延迟预算权衡（0.91M vs 1.79M，**surface code** checkpoint；
