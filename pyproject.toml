@@ -19,7 +19,8 @@ dependencies = [
   "torch>=2.0",
   "huggingface-hub>=0.20",   # download_models.py：从 HF 拉官方预训练解码器
   "stim>=1.13",              # 量子纠错电路模拟（生成颜色代码 benchmark 电路）
-  "pymatching>=2.1",         # 行业标准匹配解码器（对比基线）
+  "pymatching>=2.1",         # surface code 的匹配解码器（对比基线）
+  "chromobius>=1.0",         # colour code 的全局解码器（色彩码基线，不能换成 pymatching）
 ]
 
 [project.optional-dependencies]

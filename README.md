@@ -2,9 +2,70 @@
 
 > 用 NVIDIA 的 **Ising Decoding**（AI 量子纠错预解码器）做**实时量子纠错**，目标：激活因缺乏快速解码器而被"雪藏"的**三角形颜色代码（Triangular Color Code）**。
 >
-> 从复现官方基准（对比 pyMatching）到硬件集成（延迟预算权衡），再到探索性微调，逐步推进实时量子纠错的工程化。
+> 从复现官方基准（对比全局解码器）到硬件集成（延迟预算权衡），再到探索性微调，逐步推进实时量子纠错的工程化。
 >
 > **English version:** see [README.en.md](README.en.md).
+>
+> **论文（英文，13 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
+>
+> **本仓库实测（CPU，可复现）**：
+> - **Surface code 阈值 1.2%–1.5%**（uniform circuit-level depolarizing，rounds = d），
+>   p=0.3% 下 LER/round = **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5**（d=3/5/7/9），每两个码距 **Λ=3.0**；
+> - **三角色彩码 + Chromobius**（驱动 NVIDIA 自己的 superdense Si1000 电路）：趋势复现官方曲线，
+>   绝对值系统性偏低（比值 **0.80 → 0.49**，p=0.1%→0.4%），**偏差来源已查清并量化**（官方生成器省略 post-`MR` reset fault）；
+> - **单次解码延迟**（单核 CPU，batch=1）：PyMatching **17.85→42.10 µs**（d=3→9）、
+>   Chromobius **180.55→3540.90 µs**（d=5→11）—— 比 ~1 µs 纠错周期高 1–3 个数量级。
+>
+> 数字与命令见 [`results/RESULTS.md`](results/RESULTS.md)；**AI 预解码器那一侧仍未实测**（checkpoint gated），见下文"还没测的部分"。
+
+---
+
+## 论文
+
+| 文件 | 说明 |
+|---|---|
+| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（13 页，英文） |
+| [`paper/main.tex`](paper/main.tex) | LaTeX 源码；**正文数字全部来自 `paper/generated/macros.tex` 的宏，没有手抄数字** |
+| [`paper/generated/`](paper/generated/) | 由 `scripts/make_tables.py` 从 `results/*.jsonl` 自动生成的宏与表格（勿手改） |
+| [`paper/figures/`](paper/figures/) | 由 `scripts/make_figures.py` 从实测行生成的矢量图（PDF + PNG） |
+| [`paper/refs.bib`](paper/refs.bib) | 参考文献（arXiv/期刊信息已核对） |
+
+重建：
+
+```bash
+python scripts/make_figures.py && python scripts/make_tables.py
+cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+```
+
+论文的立场是"测到的照实写，没测到的也照实写"：它报的是**基线**（MWPM / Chromobius）、**阈值**、
+**方差与置信区间**、**单次延迟**，以及**明确的不复现清单**（gated checkpoint / GPU 延迟 / 356×）。
+
+---
+
+## 我做了什么、测到了什么
+
+我实现了确定性、可复现的测量装置，并**自己把基线跑了一遍**，而不是引用官方数字：
+
+1. **测量装置**：`scripts/sweep_bench.py`（p×d 扫描）、`scripts/bench_latency.py`（单次延迟分位）、
+   `scripts/qec_metrics.py`（Wilson 区间、per-round 换算、环境指纹）。每一行结果都带
+   `seed`、`shots`、版本与机器描述，中断可续跑。
+2. **Surface code 基线 + 阈值**：32 格 + 20 格（阈值以上），定位到 **1.2%–1.5%** 交叉，
+   并拟合出 Λ=3.0（p=0.3%）。同时发现并标注了一个**饱和陷阱**：p ≥ 2% 时 per-round 换算失真，
+   会让"码距越大越好"这种伪影出现 —— 脚本会告警，图表与论文一律排除这些点，原始行保留可复查。
+3. **色彩码基线 + 与官方曲线的逐格对照**：用 NVIDIA 自己的生成器（stim 原生色彩码电路**不可用**，
+   因为缺少 Chromobius 需要的第四条颜色坐标，已实测确认），得到 16 格 Chromobius 结果，
+   并与官方仓库里 PGF 提取的 `PAPER_SUPERDENSE_SI1000_ORACLE` 逐格比较。
+   **没有硬凑"复现成功"**：比值 0.80→0.49 随 p 增大，原因锁定为官方生成器有意省略的
+   post-`MR` reset 翻转（其注释写明原因：会让 Chromobius 遇到无法表示的同基超边），
+   所以本仓库电路比论文口径"更安静"，且 p 越大差越多。
+4. **延迟**：单次调用（batch=1）分位 + 批量摊薄，并拆开了两个常被混淆的数字 ——
+   PyMatching 的单次耗时**被解释器开销支配**（d=3：0.62 µs/shot 批量 vs 17.85 µs 单次），
+   而 Chromobius 的单次/批量几乎一致，说明那就是解码器本身的成本。
+
+**还没测的部分（同样明确写下来）**：AI 预解码器那一侧。三个官方 checkpoint 在 HF 上都是
+gated；官方管线用自家 datapipe 在内存生成数据，色彩码还需 augmented-DEM 预计算；
+自己复刻预处理极易与官方数字不一致。正确做法是驱动官方仓库（见
+[`bench_official/README_RUN.md`](bench_official/README_RUN.md)），本仓库不提供"看起来对"的替代实现。
 
 ---
 
@@ -12,7 +73,13 @@
 
 **量子比特极其脆弱**，纠错是迈向实用化必须攻克的难关。但传统解码算法（如匹配算法）速度跟不上实时需求。
 
-**Ising Decoding** 是 NVIDIA 开源的一系列基于 **3D 卷积神经网络**的**预解码器**，专门用来加速这一过程。官方数据显示：在特定颜色代码和噪声模型下，可将逻辑错误率降低超过 **300 倍**（官方实测 **347×**）。
+**Ising Decoding** 是 NVIDIA 开源的一系列基于 **3D 卷积神经网络**的**预解码器**，专门用来加速这一过程。官方数据显示：在特定颜色代码和噪声模型下，可将逻辑错误率降低超过 **300 倍**。
+
+> 引用这些数字必须带上出处与适用条件，否则就是误引：
+> - 官方 blog / 媒体报道：**>300×**（常被转述为 **347×**）；
+> - 色彩码**模型卡**：至少 **2×**，最高 **~356×**，条件是 **d=31、p=0.2%、X 基**，在 GB300 上测得；
+> - 两者都是相对 **Chromobius**（**不是** pyMatching）的提升，且都是**官方**结果 —— **不是本仓库的数字**，
+>   不得当作本项目指标引用。本仓库对 AI 侧唯一的结论是：**尚未实测**（见下文）。
 
 **本项目切入点**：针对**三角形颜色代码**训练一个轻量级 AI 预解码器——这是一种公认高效、但因缺乏快速解码器而被"雪藏"的纠错方案。目标是重新激活它，并量化相对传统解码器的性能提升。
 
@@ -34,12 +101,29 @@
 
 ```
 量子纠错解码（Ising Decoding）/
-├── README.md              # 本文件（研究计划 + 路线图）
-├── docs/                  # 技术笔记、调研、benchmark 报告
+├── README.md              # 本文件（研究计划 + 路线图 + 实测摘要）
+├── README.en.md           # 英文版（与本文件互为对应）
+├── pyproject.toml         # 打包与依赖声明
+├── paper/                 # 论文（英文）：main.tex + main.pdf + refs.bib
+│   ├── figures/           #   实测生成的矢量图（PDF/PNG，勿手改）
+│   └── generated/         #   实测生成的 LaTeX 宏与表格（勿手改）
+├── docs/                  # 技术笔记、调研（含 docs/installation.md）
 ├── data/                  # 训练数据、噪声模型配置
-├── models/                # 下载/训练的预解码器权重
-├── scripts/               # 训练 / 推理 / 对比脚本
-└── results/               # 输出结果（json + 图表 + 报告）
+├── models/                # 下载/训练的预解码器权重（已 gitignore）
+├── scripts/               # 训练 / 推理 / 测量脚本
+│   ├── qec_metrics.py     #   Wilson 区间、per-round 换算、环境指纹（共用）
+│   ├── sweep_bench.py     #   (p, d) 扫描：surface+MWPM / colour+Chromobius
+│   ├── bench_latency.py   #   单次调用延迟分位（batch=1）
+│   ├── quantum_bench.py   #   单格 CLI（薄封装；--decoder ising 明确拒绝给假数字）
+│   ├── nvidia_oracle.py   #   官方公开数字（仅用于对照，标注为"非本仓库结果"）
+│   ├── make_figures.py    #   results/*.jsonl → paper/figures/*.pdf
+│   ├── make_tables.py     #   results/*.jsonl → paper/generated/*.tex + 论文宏
+│   ├── make_report.py     #   results/*.jsonl → results/measured_tables.md
+│   └── download_models.py #   下载官方 Ising 预解码器（HF，gated）
+├── bench_official/        # 驱动官方仓库的 benchmark（见 bench_official/README_RUN.md）
+├── results/               # 实测结果：JSONL 原始行 + RESULTS.md + 自动生成的表格
+└── octree_qubo_keyframe/  # 与本项目**无关**的另一个子项目（八叉树 QUBO 关键帧），
+                           #   仅随本仓库一同存放，不代表本仓库的结构
 ```
 
 ---
@@ -48,24 +132,77 @@
 
 ### 第一阶段：复现与基准测试
 
-**目标**：在标准噪声模型下，复现 Ising 对颜色代码的解码，对比行业标准 **pyMatching**。
+**目标**：在标准噪声模型下，复现 Ising 对颜色代码的解码，对比行业标准全局解码器。
 
-- [ ] 跑通官方 Ising 训练脚本，生成针对**三角形颜色代码**的训练数据；
-- [ ] 实现性能对比脚本 `scripts/quantum_bench.py`（采用通用的确定性/可复现/落盘 benchmark 结构），
-      把"对比 pyMatching"当成另一种"量化对比"；
-- [ ] 量化提升：
-  - **速度**：目标 ≥ 2.5×；
-  - **精度**：目标 ≥ 3×（逻辑错误率降低）。
+> **码族与解码器配对（已更正）**：全局解码器随码族不同，这个区分很重要：
+>
+> - **Surface code** → **PyMatching**
+> - **Color code** → **Chromobius**
+>
+> 本路线图早期版本把**颜色代码**与 **pyMatching** 对比，那不是 NVIDIA 官方管线使用的配对。
 
-**方法**：基准测试采用通用的"确定性、可复现、结果落盘"做法（脚本见 `scripts/quantum_bench.py`）。
+- [x] 实现测量装置 `scripts/sweep_bench.py` + `scripts/qec_metrics.py`（确定性、可复现、每行带
+      seed/shots/环境指纹、中断可续跑）；
+- [x] 实测 **surface code + PyMatching**：d = 3/5/7/9 × p = 0.1%–3%，共 52 格、每格 20 000 shots；
+      定位**阈值交叉在 1.2%–1.5%**，拟合 **Λ = 3.0**（p=0.3%）；
+      p=0.3% 下 LER/round = **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5**；
+      产物见 [`results/RESULTS.md`](results/RESULTS.md) 与 `results/sweep_surface_code_pymatching*.jsonl`；
+- [x] 实测**三角色彩码 + Chromobius**（驱动 NVIDIA 自己的 superdense Si1000 电路），
+      d = 5/7/9/11 × p = 0.1%–0.4% 共 16 格，并与官方 PGF 提取曲线**逐格对照**：
+      趋势复现、绝对值偏低（0.80→0.49），**偏差归因已查清**（省略的 post-`MR` reset fault）；
+- [x] 实测**单次解码延迟分位**（batch=1，单核 CPU）：PyMatching 17.85→42.10 µs、
+      Chromobius 180.55→3540.90 µs，并拆开"解释器开销 vs 解码器本身"；
+- [ ] 驱动 **Ising 预解码器**并量化提升（**尚未实测**）：
+
+  三个公开 checkpoint 在 HuggingFace 上都是 **gated** 的——需要先在模型页接受条款，再用
+  `HF_TOKEN` 认证（本机缓存里只有模型卡 README，没有权重）。
+
+  **不要**在 `quantum_bench.py` 里手工复刻预处理/后处理。官方管线用自家 datapipe 在内存中生成
+  syndrome，color code 还需要 augmented-DEM 预计算步骤，最后接 Chromobius / PyMatching。
+  自己重写既工作量大，也很可能与官方数字不一致。**正确做法是驱动官方仓库**
+  （**Do not** hand-roll the pre/post-processing inside `quantum_bench.py` … Drive the official
+  repo instead），见 `bench_official/README_RUN.md`。`--decoder ising` 现在会直接打印这套流程并
+  以退出码 2 结束，**不会**给出任何编造数字。
+
+- [ ] 目标（**尚未实测**）：**速度** ≥ 2.5×；**精度** ≥ 3×（逻辑错误率降低）。
+
+**预训练模型规格（已更正）**
+
+| 模型 | 参数量 | 感受野 | 全局解码器 |
+|---|---|---|---|
+| `Ising-Decoder-SurfaceCode-1-Fast` | 0.91M | R=9 | PyMatching |
+| `Ising-Decoder-SurfaceCode-1-Accurate` | 1.79M | R=13 | PyMatching |
+| `Ising-Decoder-ColorCode-1-Fast` | **2.94M** | R=13 | Chromobius |
+
+> `Ising-Decoder-ColorCode-1-Accurate` **不存在**（HF 返回 404）。
+> 本文早前的版本把 "0.9M / 1.8M" 写成颜色代码的 fast/accurate 一对——那两个是 **surface code** 的模型。
+
+**方法**：测量装置采用通用的"确定性、可复现、结果落盘"做法，统计口径统一为
+Wilson 95% 区间 + per-round 换算（`scripts/qec_metrics.py`），并强制记录环境指纹。
+论文中的每个数字都由 `scripts/make_tables.py` 从 `results/*.jsonl` 生成宏后引用，
+**不存在手工抄写的测量值**。
 
 ### 第二阶段：硬核系统集成
 
 **目标**：将预解码器嵌入一个模拟的**量子控制环路**，研究**延迟预算**下的权衡。
 
 - [ ] 新建 `quantum_control/` 目录，写一个模拟解码服务（可用 C++/Go 或 Python 异步 I/O 实现）；
-- [ ] 对比**速度优化版（0.9M 参数）**和**精度优化版（1.8M 参数）**
+- [ ] 对比 **速度优化版（0.91M 参数、R=9）**和**精度优化版（1.79M 参数、R=13）**
       在不同延迟要求（如 <1ms, <10ms）下的表现；
+
+      > 更正前的写法是"速度优化版（0.9M 参数）vs 精度优化版（1.8M 参数）"——那对模型是
+      > **surface code** 的（0.91M / R=9 与 1.79M / R=13），不是颜色代码的；颜色代码的 public
+      > checkpoint 是 **2.94M / R=13**，没有可配对的 "accurate" 模型。这一版保留旧写法作为历史记录。
+      > 注意：这个配对**只适用于 surface code**。颜色代码只有一个公开 checkpoint
+      > （`ColorCode-1-Fast`，2.94M，R=13），没有可对比的 color-code "accurate" 模型。
+      > 且 `Ising-Decoder-ColorCode-1-Accurate` **不存在**（HF 返回 404）——已更正如下表。
+
+      | 模型 | 参数量 | 感受野 | 全局解码器 |
+      |---|---|---|---|
+      | `Ising-Decoder-SurfaceCode-1-Fast` | 0.91M | R=9 | PyMatching |
+      | `Ising-Decoder-SurfaceCode-1-Accurate` | 1.79M | R=13 | PyMatching |
+      | `Ising-Decoder-ColorCode-1-Fast` | **2.94M** | R=13 | Chromobius |
+
 - [ ] 批量推理与并发解码请求的调度，参考通用的 continuous-batch server 思路（如 vLLM 的 continuous batching）处理。
 
 **延迟预算**：系统容许的解码最大耗时。在预算约束下，权衡速度与精度。
@@ -86,8 +223,10 @@
 - **颜色代码（Color Code）**：一种量子纠错码，高效但历史上缺乏快速解码器；
 - **三角形颜色代码（Triangular Color Code）**：本项目重点目标；
 - **Ising Decoding**：基于 3D CNN 的预解码器，加速量子纠错；
-- **pyMatching**：行业标准的匹配解码器（对比基线）；
-- **逻辑错误率（Logical Error Rate）**：衡量纠错效果的核心指标。
+- **PyMatching**：surface code 的行业标准匹配解码器（对比基线）；
+- **Chromobius**：colour code 的行业标准解码器（也能吃超边）；**色彩码拿 PyMatching 当基线是错配对**；
+- **逻辑错误率（Logical Error Rate）**：衡量纠错效果的核心指标；本仓库一律报 **per-round** 值并附 95% 区间；
+- **Λ**：每两个码距的逻辑错误抑制因子（Λ=3 表示 d 每 +2，LER 约降 3 倍）。
 
 ---
 
@@ -96,11 +235,19 @@
 > 具体安装步骤需参考 [NVIDIA/ising-decoding](https://github.com/NVIDIA/ising-decoding) 官方 README（依赖 CUDA/PyTorch、stim、pyMatching 等）。**详见 `docs/installation.md`（完整安装清单，含 CUDA 版 torch）**。
 
 ```bash
+pip install -e .          # 安装项目依赖（见 pyproject.toml）
+
 # 关键依赖
-# - CUDA + PyTorch（GPU 机器请装 CUDA 匹配版）
+# - CUDA + PyTorch（GPU 机器先装 CUDA 匹配版：
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121）
 # - stim（量子电路模拟）
-# - pymatching（对比基线）
-# - NVIDIA ising-decoding（官方 recipes，color_code 电路用它生成）
+# - pymatching（surface code 基线）
+# - chromobius（colour code 基线，本仓库的色彩码实测需要）
+# - matplotlib（出图）
+pip install stim pymatching chromobius matplotlib
+
+# 色彩码电路必须来自官方生成器（stim 原生色彩码电路缺 Chromobius 需要的颜色坐标）
+git clone https://github.com/NVIDIA/ising-decoding.git
 export NV_ISING_CODECODE_DIR="$(pwd)/ising-decoding/code"   # 或运行时传 --nvidia-code-dir <repo>/code
 ```
 
@@ -108,10 +255,19 @@ export NV_ISING_CODECODE_DIR="$(pwd)/ising-decoding/code"   # 或运行时传 --
 
 ## Roadmap
 
-- [ ] 第一阶段：复现 + 对比 pyMatching（速度 ≥2.5× / 精度 ≥3×）
-- [ ] 第二阶段：解码服务 + 延迟预算权衡（0.9M vs 1.8M 参数）
+- [x] 第一阶段 a：确定性测量装置（`sweep_bench.py`/`qec_metrics.py`）+ **surface code 基线**：
+      d=3/5/7/9 × p=0.1%–3%，阈值定位 **1.2%–1.5%**，**Λ=3.0** @ p=0.3% —— 见 `results/RESULTS.md`
+- [x] 第一阶段 a′：**色彩码 + Chromobius** 实测 16 格，并与官方 PGF 曲线逐格对照（比值 0.80→0.49，
+      偏差归因：官方生成器省略的 post-`MR` reset fault）
+- [x] 第一阶段 a″：**单次解码延迟分位**（batch=1）：PyMatching 17.85→42.10 µs、
+      Chromobius 180.55→3540.90 µs —— 量化了预解码器必须挤进去的预算
+- [x] 论文初稿：`paper/main.pdf`（英文 13 页，数字全部由实测数据生成，含"不复现清单"）
+- [ ] 第一阶段 b：驱动 **Ising 预解码器**（gated checkpoint，需按 `bench_official/README_RUN.md`
+      在 GPU 机器上跑官方仓库）并量化速度 / LER 提升（速度 ≥2.5× / 精度 ≥3×）
+- [ ] 第二阶段：解码服务 + 延迟预算权衡（0.91M vs 1.79M，**surface code** checkpoint；
+      旧写法为 "0.9M vs 1.8M 参数"，那对模型属于 surface code，不是颜色代码）
 - [ ] 第三阶段：硬件微调 / CUDA-Q 集成 / 晶格手术（探索性）
-- [ ] 全程：以 `docs/` 沉淀可复现的实验记录
+- [ ] 全程：以 `docs/` 与 `results/` 沉淀可复现的实验记录
 
 ---
 

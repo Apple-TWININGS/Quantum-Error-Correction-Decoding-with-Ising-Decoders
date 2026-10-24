@@ -29,3 +29,18 @@ venv/
 # 外部克隆的官方仓库
 NVIDIA/
 ising-decoding/
+
+# LaTeX 构建中间产物（paper/main.pdf 与 paper/figures/* 需入库）
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/_pkgtest.*
+
+# 与本项目无关的临时压缩包（八叉树 QUBO 关键帧），不随本仓库分发
+octree_qubo_keyframe.zip

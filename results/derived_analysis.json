@@ -1,0 +1,346 @@
+{
+  "source_files": [
+    "results\\sweep_surface_code_pymatching.jsonl",
+    "results\\sweep_surface_code_pymatching_highp.jsonl",
+    "results\\sweep_surface_code_pymatching_x.jsonl",
+    "results\\sweep_color_code_chromobius.jsonl",
+    "results\\sweep_color_code_chromobius_z.jsonl"
+  ],
+  "surface_threshold": {
+    "3": [
+      {
+        "p": 0.001,
+        "ler_per_round": 0.00018336695471832254
+      },
+      {
+        "p": 0.002,
+        "ler_per_round": 0.0010010016700073843
+      },
+      {
+        "p": 0.003,
+        "ler_per_round": 0.0018534330919129927
+      },
+      {
+        "p": 0.004,
+        "ler_per_round": 0.003932107873603985
+      },
+      {
+        "p": 0.005,
+        "ler_per_round": 0.00559794518268375
+      },
+      {
+        "p": 0.006,
+        "ler_per_round": 0.007353947982408515
+      },
+      {
+        "p": 0.008,
+        "ler_per_round": 0.013960659708548095
+      },
+      {
+        "p": 0.01,
+        "ler_per_round": 0.02041389128443849
+      },
+      {
+        "p": 0.012,
+        "ler_per_round": 0.027146955124782934
+      },
+      {
+        "p": 0.015,
+        "ler_per_round": 0.03921794051482619
+      }
+    ],
+    "5": [
+      {
+        "p": 0.001,
+        "ler_per_round": 3.000180016199394e-05
+      },
+      {
+        "p": 0.002,
+        "ler_per_round": 0.00021008825560686617
+      },
+      {
+        "p": 0.003,
+        "ler_per_round": 0.0006408207763958229
+      },
+      {
+        "p": 0.004,
+        "ler_per_round": 0.0016957413332649995
+      },
+      {
+        "p": 0.005,
+        "ler_per_round": 0.0029675606426949885
+      },
+      {
+        "p": 0.006,
+        "ler_per_round": 0.004765198337701726
+      },
+      {
+        "p": 0.008,
+        "ler_per_round": 0.010404256300394876
+      },
+      {
+        "p": 0.01,
+        "ler_per_round": 0.017308915079608633
+      },
+      {
+        "p": 0.012,
+        "ler_per_round": 0.02693213296039798
+      },
+      {
+        "p": 0.015,
+        "ler_per_round": 0.04206282450221788
+      }
+    ],
+    "7": [
+      {
+        "p": 0.001,
+        "ler_per_round": 0.0
+      },
+      {
+        "p": 0.002,
+        "ler_per_round": 5.000750162542644e-05
+      },
+      {
+        "p": 0.003,
+        "ler_per_round": 0.00015006754390789467
+      },
+      {
+        "p": 0.004,
+        "ler_per_round": 0.0005365772591501283
+      },
+      {
+        "p": 0.005,
+        "ler_per_round": 0.0016293715327121427
+      },
+      {
+        "p": 0.006,
+        "ler_per_round": 0.0028674056464443876
+      },
+      {
+        "p": 0.008,
+        "ler_per_round": 0.0078016709310694266
+      },
+      {
+        "p": 0.01,
+        "ler_per_round": 0.015306649877026679
+      },
+      {
+        "p": 0.012,
+        "ler_per_round": 0.02582383836981017
+      },
+      {
+        "p": 0.015,
+        "ler_per_round": 0.04546682228174059
+      }
+    ],
+    "9": [
+      {
+        "p": 0.001,
+        "ler_per_round": 0.0
+      },
+      {
+        "p": 0.002,
+        "ler_per_round": 5.55567901627807e-06
+      },
+      {
+        "p": 0.003,
+        "ler_per_round": 7.780198597884258e-05
+      },
+      {
+        "p": 0.004,
+        "ler_per_round": 0.00023355139949921
+      },
+      {
+        "p": 0.005,
+        "ler_per_round": 0.0007746180214756038
+      },
+      {
+        "p": 0.006,
+        "ler_per_round": 0.0017623728781397396
+      },
+      {
+        "p": 0.008,
+        "ler_per_round": 0.0064120189757691515
+      },
+      {
+        "p": 0.01,
+        "ler_per_round": 0.01483369093410869
+      },
+      {
+        "p": 0.012,
+        "ler_per_round": 0.026050179727607037
+      },
+      {
+        "p": 0.015,
+        "ler_per_round": 0.045086690227672976
+      }
+    ]
+  },
+  "lambda": {
+    "Surface code (PyMatching)": {
+      "0.002": {
+        "slope_per_distance": -0.8508581035588043,
+        "lambda_per_2_distance": 0.18237027016964472,
+        "r_squared": 0.9903843125746573,
+        "distances": [
+          3,
+          5,
+          7,
+          9
+        ]
+      },
+      "0.003": {
+        "slope_per_distance": -0.5481774115358472,
+        "lambda_per_2_distance": 0.33408667186345165,
+        "r_squared": 0.9818386837181782,
+        "distances": [
+          3,
+          5,
+          7,
+          9
+        ]
+      },
+      "0.005": {
+        "slope_per_distance": -0.3266450220679914,
+        "lambda_per_2_distance": 0.5203310454320889,
+        "r_squared": 0.9978627207240072,
+        "distances": [
+          3,
+          5,
+          7,
+          9
+        ]
+      }
+    },
+    "Color code (Chromobius)": {
+      "0.001": {
+        "slope_per_distance": -0.5616741431034881,
+        "lambda_per_2_distance": 0.3251891434122336,
+        "r_squared": 0.9976454933285634,
+        "distances": [
+          5,
+          7,
+          9,
+          11
+        ]
+      },
+      "0.002": {
+        "slope_per_distance": -0.20051039465122245,
+        "lambda_per_2_distance": 0.6696361396249921,
+        "r_squared": 0.9990556630111809,
+        "distances": [
+          5,
+          7,
+          9,
+          11
+        ]
+      },
+      "0.003": {
+        "slope_per_distance": -0.062296778673686076,
+        "lambda_per_2_distance": 0.8828556598688101,
+        "r_squared": 0.9720563115566883,
+        "distances": [
+          5,
+          7,
+          9,
+          11
+        ]
+      },
+      "0.004": {
+        "slope_per_distance": -0.05838432552730166,
+        "lambda_per_2_distance": 0.8897910215678643,
+        "r_squared": 0.9994316936391239,
+        "distances": [
+          5,
+          7,
+          9,
+          11
+        ]
+      }
+    }
+  },
+  "color_vs_published": {
+    "5": {
+      "mean_ratio_ours_over_published": 0.700824384954559,
+      "min_ratio": 0.5970865085882993,
+      "max_ratio": 0.7889861451447565
+    },
+    "7": {
+      "mean_ratio_ours_over_published": 0.7552546512409379,
+      "min_ratio": 0.5284421679439296,
+      "max_ratio": 0.9543992737857881
+    },
+    "11": {
+      "mean_ratio_ours_over_published": 0.6322506099635141,
+      "min_ratio": 0.3543009731926243,
+      "max_ratio": 0.8362816946184481
+    }
+  },
+  "latency": {
+    "latency_surface_code": {
+      "distances": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "single_shot_median_us": [
+        17.85,
+        19.5,
+        27.4,
+        42.1
+      ],
+      "single_shot_p95_us": [
+        27.6,
+        35.1,
+        50.81499999999998,
+        65.205
+      ],
+      "single_shot_p99_us": [
+        38.00599999999999,
+        45.90699999999999,
+        65.511,
+        87.42499999999997
+      ],
+      "batched_us_per_shot": [
+        0.62219996470958,
+        3.349200007505715,
+        10.89419994968921,
+        22.764399996958673
+      ]
+    },
+    "latency_color_code": {
+      "distances": [
+        5,
+        7,
+        9,
+        11
+      ],
+      "single_shot_median_us": [
+        180.55,
+        542.4,
+        1507.7,
+        3540.9
+      ],
+      "single_shot_p95_us": [
+        356.625,
+        882.0099999999996,
+        2467.6749999999997,
+        5589.525
+      ],
+      "single_shot_p99_us": [
+        460.60399999999987,
+        1073.2509999999995,
+        3376.849999999999,
+        6822.935999999999
+      ],
+      "batched_us_per_shot": [
+        171.06580000836402,
+        558.9499999769032,
+        1627.5351999793202,
+        3707.577000022866
+      ]
+    }
+  },
+  "oracle_source": "NVIDIA/Ising-Decoding code/qec/color_code/reference_superdense_noise.py (PGF-extracted from arXiv:2508.15743v1, superdensesi_vs_chromob.pgf)"
+}

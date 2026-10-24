@@ -1,0 +1,116 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-10-24T17:39:25Z",
+    "python": "3.14.4",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count": 16,
+    "stim": "1.16.0",
+    "pymatching": "2.4.0",
+    "chromobius": "1.1.1",
+    "numpy": "2.4.4",
+    "torch": "2.11.0+cpu",
+    "cuda_available": false,
+    "device": "cpu"
+  },
+  "config": {
+    "code": "color_code",
+    "p": 0.003,
+    "shots": 1000,
+    "seed": 42,
+    "basis": "X",
+    "rounds_mult": 4,
+    "timing": "perf_counter_ns around individual decode calls, batch size 1"
+  },
+  "rows": [
+    {
+      "code": "color_code",
+      "decoder": "chromobius",
+      "distance": 5,
+      "p": 0.003,
+      "n_rounds": 20,
+      "basis": "X",
+      "shots": 1000,
+      "num_detectors": 360,
+      "num_errors": 237,
+      "single_shot_ns": {
+        "p50": 180550.0,
+        "p90": 300900.0,
+        "p95": 356625.0,
+        "p99": 460603.9999999999,
+        "p99.9": 609711.300000001,
+        "mean": 196968.1
+      },
+      "batch_ns_per_shot": 171065.80000836402,
+      "batch_decodes_per_s": 5845.703816608033,
+      "batch_shots": 1000
+    },
+    {
+      "code": "color_code",
+      "decoder": "chromobius",
+      "distance": 7,
+      "p": 0.003,
+      "n_rounds": 28,
+      "basis": "X",
+      "shots": 1000,
+      "num_detectors": 1008,
+      "num_errors": 272,
+      "single_shot_ns": {
+        "p50": 542400.0,
+        "p90": 781650.0,
+        "p95": 882009.9999999997,
+        "p99": 1073250.9999999995,
+        "p99.9": 1437425.9000000113,
+        "mean": 569721.3
+      },
+      "batch_ns_per_shot": 558949.9999769032,
+      "batch_decodes_per_s": 1789.0687897688913,
+      "batch_shots": 1000
+    },
+    {
+      "code": "color_code",
+      "decoder": "chromobius",
+      "distance": 9,
+      "p": 0.003,
+      "n_rounds": 36,
+      "basis": "X",
+      "shots": 1000,
+      "num_detectors": 2160,
+      "num_errors": 308,
+      "single_shot_ns": {
+        "p50": 1507700.0,
+        "p90": 2167020.0,
+        "p95": 2467674.9999999995,
+        "p99": 3376849.999999999,
+        "p99.9": 4024557.700000041,
+        "mean": 1578784.2
+      },
+      "batch_ns_per_shot": 1627535.1999793202,
+      "batch_decodes_per_s": 614.4260351559255,
+      "batch_shots": 1000
+    },
+    {
+      "code": "color_code",
+      "decoder": "chromobius",
+      "distance": 11,
+      "p": 0.003,
+      "n_rounds": 44,
+      "basis": "X",
+      "shots": 1000,
+      "num_detectors": 3960,
+      "num_errors": 338,
+      "single_shot_ns": {
+        "p50": 3540900.0,
+        "p90": 5028110.0,
+        "p95": 5589525.0,
+        "p99": 6822935.999999999,
+        "p99.9": 8916355.50000033,
+        "mean": 3729205.2
+      },
+      "batch_ns_per_shot": 3707577.000022866,
+      "batch_decodes_per_s": 269.7179316825605,
+      "batch_shots": 1000
+    }
+  ]
+}

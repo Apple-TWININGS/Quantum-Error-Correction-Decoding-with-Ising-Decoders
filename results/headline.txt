@@ -1,0 +1,21 @@
+surface threshold (d=3 vs d=9): between 1.2% and 1.5%
+surface LER/round at p=0.3%, d=3: 1.85e-3 [1.54e-3, 2.23e-3]
+surface LER/round at p=0.3%, d=5: 6.41e-4 [5.02e-4, 8.18e-4]
+surface LER/round at p=0.3%, d=7: 1.50e-4 [9.82e-5, 2.29e-4]
+surface LER/round at p=0.3%, d=9: 7.78e-5 [4.63e-5, 1.31e-4]
+colour ours/published at p=0.1%: mean 0.80 (min 0.66, max 0.95)
+colour ours/published at p=0.2%: mean 0.81 (min 0.75, max 0.84)
+colour ours/published at p=0.3%: mean 0.69 (min 0.67, max 0.71)
+colour ours/published at p=0.4%: mean 0.49 (min 0.35, max 0.60)
+Surface code / PyMatching d=3: single-shot median 17.85 us, p99 38.01 us
+Surface code / PyMatching d=5: single-shot median 19.50 us, p99 45.91 us
+Surface code / PyMatching d=7: single-shot median 27.40 us, p99 65.51 us
+Surface code / PyMatching d=9: single-shot median 42.10 us, p99 87.42 us
+Colour code / Chromobius d=5: single-shot median 180.55 us, p99 460.60 us
+Colour code / Chromobius d=7: single-shot median 542.40 us, p99 1073.25 us
+Colour code / Chromobius d=9: single-shot median 1507.70 us, p99 3376.85 us
+Colour code / Chromobius d=11: single-shot median 3540.90 us, p99 6822.94 us
+color_code d=5 p=0.3%: LER/round 1.36e-2 +- 1.0% over 3 seeds
+color_code d=7 p=0.3%: LER/round 1.13e-2 +- 0.3% over 3 seeds
+surface_code d=5 p=0.3%: LER/round 6.44e-4 +- 1.8% over 3 seeds
+surface_code d=7 p=0.3%: LER/round 2.03e-4 +- 25.1% over 3 seeds

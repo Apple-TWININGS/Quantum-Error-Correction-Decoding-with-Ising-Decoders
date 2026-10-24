@@ -1,0 +1,116 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-10-24T17:39:02Z",
+    "python": "3.14.4",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count": 16,
+    "stim": "1.16.0",
+    "pymatching": "2.4.0",
+    "chromobius": "1.1.1",
+    "numpy": "2.4.4",
+    "torch": "2.11.0+cpu",
+    "cuda_available": false,
+    "device": "cpu"
+  },
+  "config": {
+    "code": "surface_code",
+    "p": 0.003,
+    "shots": 1000,
+    "seed": 42,
+    "basis": "Z",
+    "rounds_mult": 1,
+    "timing": "perf_counter_ns around individual decode calls, batch size 1"
+  },
+  "rows": [
+    {
+      "code": "surface_code",
+      "decoder": "pymatching",
+      "distance": 3,
+      "p": 0.003,
+      "n_rounds": 3,
+      "basis": "Z",
+      "shots": 1000,
+      "num_detectors": 24,
+      "num_errors": 2,
+      "single_shot_ns": {
+        "p50": 17850.0,
+        "p90": 25900.0,
+        "p95": 27600.0,
+        "p99": 38005.99999999999,
+        "p99.9": 89010.10000000091,
+        "mean": 19964.1
+      },
+      "batch_ns_per_shot": 622.19996470958,
+      "batch_decodes_per_s": 1607200.3483104715,
+      "batch_shots": 1000
+    },
+    {
+      "code": "surface_code",
+      "decoder": "pymatching",
+      "distance": 5,
+      "p": 0.003,
+      "n_rounds": 5,
+      "basis": "Z",
+      "shots": 1000,
+      "num_detectors": 120,
+      "num_errors": 3,
+      "single_shot_ns": {
+        "p50": 19500.0,
+        "p90": 27810.000000000004,
+        "p95": 35100.0,
+        "p99": 45906.99999999999,
+        "p99.9": 67462.3000000056,
+        "mean": 21528.1
+      },
+      "batch_ns_per_shot": 3349.200007505715,
+      "batch_decodes_per_s": 298578.76440909854,
+      "batch_shots": 1000
+    },
+    {
+      "code": "surface_code",
+      "decoder": "pymatching",
+      "distance": 7,
+      "p": 0.003,
+      "n_rounds": 7,
+      "basis": "Z",
+      "shots": 1000,
+      "num_detectors": 336,
+      "num_errors": 0,
+      "single_shot_ns": {
+        "p50": 27400.0,
+        "p90": 42700.0,
+        "p95": 50814.999999999985,
+        "p99": 65510.99999999999,
+        "p99.9": 128002.40000000021,
+        "mean": 30528.1
+      },
+      "batch_ns_per_shot": 10894.19994968921,
+      "batch_decodes_per_s": 91791.96311965323,
+      "batch_shots": 1000
+    },
+    {
+      "code": "surface_code",
+      "decoder": "pymatching",
+      "distance": 9,
+      "p": 0.003,
+      "n_rounds": 9,
+      "basis": "Z",
+      "shots": 1000,
+      "num_detectors": 720,
+      "num_errors": 1,
+      "single_shot_ns": {
+        "p50": 42100.0,
+        "p90": 58200.0,
+        "p95": 65204.99999999999,
+        "p99": 87424.99999999997,
+        "p99.9": 121425.4000000023,
+        "mean": 44439.6
+      },
+      "batch_ns_per_shot": 22764.399996958673,
+      "batch_decodes_per_s": 43928.23883491768,
+      "batch_shots": 1000
+    }
+  ]
+}
