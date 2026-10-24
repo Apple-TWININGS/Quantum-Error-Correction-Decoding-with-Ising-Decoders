@@ -173,21 +173,48 @@ python scripts/toy_precoder.py --distance 5 --train-shots 300000 --epochs 10 --s
 
 ---
 
-## 5. ⛔ 未被本仓库验证：Ising 3D-CNN 预解码器
+## 5. AI 侧：权重已取得，已用官方管线跑通（成败都要说清）
 
-`--decoder ising` **不会产出任何 LER**（宁可不给数字，也不给假数字）。原因：
+**先纠正此前的说法**：权重不是"拿不到"。三个 checkpoint 公开、开放许可（NVIDIA Open Model
+License / OpenMDW-1.1）、文件仅 1.83 / 3.60 / 5.90 MB，在 HuggingFace 上是 **auto-gated**：
+登录 + 一次性同意条款后**自动批准**。GitHub release 里没有权重资产（3 个 release、0 asset）。
+本项目已下载权重并用**官方推理代码**跑通（见 [`nv_ai_side.md`](nv_ai_side.md)）：
 
-1. **权重是 auto-gated（不是不可得）**：三个 checkpoint 公开、开放许可（NVIDIA Open Model License /
-   OpenMDW-1.1），文件仅 1.83 / 3.60 / 5.90 MB；在模型页同意条款后**自动批准**，再 `export HF_TOKEN=...`
-   即可下载。本仓库做这些测量时环境里没有 token，所以缓存中只有模型卡 README，没有权重。
-   GitHub release 里没有权重资产（NVIDIA/Ising-Decoding：3 个 release、0 个 asset）。
-2. **管线不可"喂张量"**：官方 datapipe 在内存生成 syndrome，色彩码还需
-   `qec/precompute_dem.py --code color` 预计算 augmented DEM，最后接 Chromobius/PyMatching
-   → 正确做法是驱动官方仓库，见 [`../bench_official/README_RUN.md`](../bench_official/README_RUN.md)。
-3. **GPU 延迟**：CPU 时序不能与官方 GB300 数字比较（模型卡明确说明）。
+```bash
+hf auth login                                   # 一次性
+python scripts/nv_make_samples.py --nvidia-code-dir <repo>/code \
+    --distance 9 --rounds 9 --basis X --shots 2000 --twenty-five-param --out test_data/d9_T9
+python scripts/nv_run_inference.py --nvidia-repo <repo> --distance 9 --rounds 9 \
+    --samples-dir test_data/d9_T9 --decode-mode pymatching_only --num-samples 2000
+python scripts/nv_run_inference.py --nvidia-repo <repo> --distance 9 --rounds 9 \
+    --samples-dir test_data/d9_T9 --decode-mode ising_decoding_pymatching --num-samples 2000 \
+    --checkpoint models/SurfaceCode-1-Fast/*_fp16.safetensors
+```
 
-补齐是机械工作（接条款 → 设 token → 在 Linux GPU 机器跑 `run_bench.sh all`），不需要新科学。
-**在那之前，所有 AI 侧数字（包括 ">300×"）都是"厂商的、未被本仓库验证"，既未确认也未否定。**
+| 运行 | d | shots/基 | baseline | 加预解码器 | 比值 | 结论 |
+|---|---|---|---|---|---|---|
+| `d9-fast`（原生码距，训练 d=T=9） | 9 | 2 000 | 7.50e-4 | 7.50e-4 | 1.00 | 95% 区间重叠 → **无法分辨** |
+| `d5-fast-sanity`（低于感受野 R=9） | 5 | 2 000 | 5.75e-3 | 4.75e-3 | 1.21 | 区间重叠；厂商对该区间不作承诺 |
+
+**两个必须先成立的检查**（否则数字没有意义）：
+1. **baseline 列复现了我们独立算出的 PyMatching 数值**（d=9、20 000 shots：X 0.00125 / Z 0.00085）
+   → 证明官方管线读的是**我们的**样本文件，而不是偷偷自己重新生成；
+2. checkpoint 是按其 safetensors metadata 加载的（`model_id=1`、R=9、912 772 参数），不是猜的。
+
+**为什么"无法分辨"**：不是方法问题，是算力问题。实测（本机 CPU）：
+
+| 量 | 数值 |
+|---|---|
+| Surface Fast 前向（d=9） | **16.05 ms/shot** |
+| 完整管线（前向 + 同调等价后处理 + 残差匹配） | **0.66 s/shot**（≈41× 前向） |
+| Color Fast 前向（d=13） | **150.76 ms/shot** |
+
+即：d=9 要做统计上决定性的 2 万 shots × 2 基，约需 **7 CPU 小时**后处理；色彩码光前向就要
+~100 分钟。**色彩码因此没有在这里跑——这是算力限制，不是方法限制。** 论文对应状态词是
+**"not resolved"（未分辨）**，而不是"不复现"或"厂商错了"。
+
+**剩下没做的**：色彩码 checkpoint（算力）、GPU 延迟（无 GPU）、d=31 等大码距（厂商增益主要在那里）。
+补齐只需 GPU 节点 + 已有脚本，不需要新方法。
 
 ### 关于 347× / 356×
 

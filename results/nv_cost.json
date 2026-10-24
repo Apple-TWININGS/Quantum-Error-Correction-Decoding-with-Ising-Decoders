@@ -1,0 +1,19 @@
+{
+  "note": "CPU cost of the vendor pipeline, measured on this machine (12th Gen i7-1260P, 16 logical cores, torch 2.11.0+cpu). 'network_ms_per_shot' is a micro-benchmark of the checkpoint forward only (scripts/_bench_forward.py, batch 16, 3 repetitions); 'pipeline_s_per_shot_d9' is the end-to-end official pipeline incl. homological-equivalence post-processing and PyMatching on the residual, derived from 2000 shots x 2 bases taking about 22 minutes per basis at d=9.",
+  "network_ms_per_shot": {
+    "SurfaceCode-1-Fast@d9": 16.05,
+    "ColorCode-1-Fast@d13": 150.76
+  },
+  "pipeline": {
+    "surface_fast_d9": {
+      "shots_per_basis": 2000,
+      "wall_minutes_per_basis": 22.0,
+      "seconds_per_shot": 0.66,
+      "ratio_pipeline_over_network": 41.1
+    }
+  },
+  "source_logs": [
+    "results/nv_inference_d9_small.log",
+    "results/nv_inference_d5_baseline.log"
+  ]
+}

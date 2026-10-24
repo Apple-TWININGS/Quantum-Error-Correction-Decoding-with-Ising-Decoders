@@ -5,7 +5,7 @@
 > 从复现官方基准（对比全局解码器）到硬件集成（延迟预算权衡），再到探索性微调，逐步推进实时量子纠错的工程化。
 >
 > **English version:** see [README.en.md](README.en.md).
-> **论文（英文，16 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
+> **论文（英文，18 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
 >
 > **本仓库实测（CPU，可复现）**：
 > - **Surface code 阈值 1.27%**（95% 区间 **1.23%–1.32%**，由曲线拟合求交 + bootstrap 给出；
@@ -19,8 +19,10 @@
 > - **预解码器全链路**（公开 stand-in）：oracle 单元测试 **LER 精确为 0**，部分 oracle 单调插值；
 >   弱 MLP stand-in **比 MWPM 更差**（负结果），但证明测量装置能分辨预解码器质量。
 >
-> 数字与命令见 [`results/RESULTS.md`](results/RESULTS.md)；**AI 预解码器的官方权重仍未被本仓库验证**（auto-gated：登录 + 一次性同意条款，自动批准），
-> 注意区分「未被验证」与「不可复现/厂商错了」。
+> 数字与命令见 [`results/RESULTS.md`](results/RESULTS.md)。**AI 侧已经用官方权重 + 官方管线实测**
+> （[`results/nv_ai_side.md`](results/nv_ai_side.md)）：权重公开、开放许可、auto-gated（1.8–5.9 MB），
+> 已下载并跑通；在 CPU 可负担的 shot 数下，官方 checkpoint 的增益**无法分辨**（95% 区间重叠）——
+> 这是算力限制，不是方法限制，论文对应状态词是 **"not resolved"**。
 
 ---
 
@@ -28,7 +30,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（16 页，英文） |
+| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（18 页，英文） |
 | [`paper/main.tex`](paper/main.tex) | LaTeX 源码；**正文数字全部来自 `paper/generated/macros.tex` 的宏，没有手抄数字** |
 | [`paper/generated/`](paper/generated/) | 由 `scripts/make_tables.py` 从 `results/*.jsonl` 自动生成的宏与表格（勿手改） |
 | [`paper/figures/`](paper/figures/) | 由 `scripts/make_figures.py` 从实测行生成的矢量图（PDF + PNG） |
@@ -66,13 +68,17 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
    报告重复间范围，并说明 Chromobius 批量反而更慢、PyMatching 在 d=3 时单次成本被解释器支配。
 5. **预解码器全链路（负结果）**：用公开 stand-in 跑通 pre-decoder → residual → MWPM，
    oracle 单元测试 LER **精确为 0**、部分 oracle 单调插值（两者任一记账错误都会失败）；
-   弱 MLP 比 MWPM 更差 —— 证明测量装置能分辨预解码器质量，缺的只是 auto-gated 权重。
+   弱 MLP 比 MWPM 更差 —— 证明测量装置能分辨预解码器质量，缺的从来不是方法。
+6. **官方权重 + 官方管线（已跑通）**：下载三个 checkpoint（1.8–5.9 MB，开放许可、auto-gated），
+   用 NVIDIA 自己的代码（`evaluation.inference.run_inference`）在 CPU 上跑通；
+   baseline 列复现了我们独立算出的 PyMatching 数值，证明管线读的是我们的样本。
+   在 CPU 可负担的 2 000 shots 下，官方 checkpoint 的增益**无法分辨**（95% 区间重叠）——
+   **算力限制，不是方法限制**（见 [`results/nv_ai_side.md`](results/nv_ai_side.md)）。
 
-**还没测的部分（同样明确写下来）**：官方 Ising 预解码器权重。三个 checkpoint 在 HF 上都是
-auto-gated（登录 + 一次性同意，自动批准；开放许可、1.8–5.9 MB）；官方管线用自家 datapipe 在内存生成数据，色彩码还需 augmented-DEM 预计算；
-自己复刻预处理极易与官方数字不一致。正确做法是驱动官方仓库（见
-[`bench_official/README_RUN.md`](bench_official/README_RUN.md)），本仓库不提供"看起来对"的替代实现。
-**注意措辞**：这是"**未被本仓库验证**（access barrier）"，不是"厂商错了"——两者不能混用。
+**还没能分辨的部分（同样明确写下来）**：AI 侧的**增益大小**。权重已取得、管线已跑通，
+但 d=9 完整管线实测 **0.66 s/shot**（含同调等价后处理），要做统计决定性的 shot 数需要 GPU；
+色彩码光前向就 151 ms/shot，因此没有在本机跑。**注意措辞**：论文与本文档的状态词是
+**"not resolved"（未分辨）**，既不是"不复现"，也不是"厂商错了"。
 
 ---
 
@@ -121,6 +127,9 @@ auto-gated（登录 + 一次性同意，自动批准；开放许可、1.8–5.9 
 │   ├── qec_metrics.py     #   Wilson 区间、per-round 换算、环境指纹（共用）
 │   ├── sweep_bench.py     #   (p, d) 扫描：surface+MWPM / colour+Chromobius
 │   ├── bench_latency.py   #   单次调用延迟（多次重复 + 固定/边际成本端点）
+│   ├── nv_make_samples.py #   按官方格式生成样本（官方电路 + 25 参数噪声）
+│   ├── nv_run_inference.py#   驱动官方 inference 管线（CPU 可用；启动脚本只挡 GPU）
+│   ├── nv_parse_log.py    #   官方管线日志 → results/nv_ai_side.json
 │   ├── threshold_stats.py #   per-round 两比例检验、交叉点 bootstrap、Λ 留一稳健性
 │   ├── color_fault_test.py#   故障注入 + 有效 p 偏移（色彩码偏差归因实验）
 │   ├── toy_precoder.py    #   预解码器全链路（公开 stand-in + oracle 单测）
@@ -278,9 +287,11 @@ export NV_ISING_CODECODE_DIR="$(pwd)/ising-decoding/code"   # 或运行时传 --
       Chromobius 157.70→3548.05 µs，并报告重复间范围
 - [x] 第一阶段 a‴：**预解码器全链路**（`toy_precoder.py`，公开 stand-in）：
       oracle 单测 LER 精确 0、部分 oracle 单调、弱 MLP 比 MWPM 更差（负结果）
-- [x] 论文：`paper/main.pdf`（英文 16 页；数字全部由实测数据生成；含"未被本仓库验证"清单）
-- [ ] 第一阶段 b：驱动 **Ising 预解码器**（auto-gated checkpoint，需按 `bench_official/README_RUN.md`
-      在 GPU 机器上跑官方仓库）并量化速度 / LER 提升（速度 ≥2.5× / 精度 ≥3×）
+- [x] 论文：`paper/main.pdf`（英文 18 页；数字全部由实测数据生成；含"not resolved"清单）
+- [x] 第一阶段 b（部分）：**已取得官方权重并跑通官方管线**（baseline 精确复现我们独立算出的
+      PyMatching 数值；CPU 可负担 shot 数下增益 **not resolved**）——见 `results/nv_ai_side.md`
+- [ ] 第一阶段 b（续）：在 GPU 机器上补足 shot 数以分辨增益（速度 ≥2.5× / 精度 ≥3×），
+      脚本与样本格式已就绪，见 `bench_official/README_RUN.md`
 - [ ] 第二阶段：解码服务 + 延迟预算权衡（0.91M vs 1.79M，**surface code** checkpoint；
       旧写法为 "0.9M vs 1.8M 参数"，那对模型属于 surface code，不是颜色代码）
 - [ ] 第三阶段：硬件微调 / CUDA-Q 集成 / 晶格手术（探索性）

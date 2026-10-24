@@ -44,3 +44,6 @@ paper/_pkgtest.*
 
 # 与本项目无关的临时压缩包（八叉树 QUBO 关键帧），不随本仓库分发
 octree_qubo_keyframe.zip
+
+# 官方格式的样本数据（可由 scripts/nv_make_samples.py 重新生成）
+test_data/

@@ -10,7 +10,7 @@
 >
 > **Chinese version:** see [README.md](README.md).
 >
-> **Paper (English, 16 pages, all figures generated from measurements):**
+> **Paper (English, 18 pages, all figures generated from measurements):**
 > [`paper/main.pdf`](paper/main.pdf) &nbsp;|&nbsp; source [`paper/main.tex`](paper/main.tex)
 >
 > **Measured in this repository (CPU, reproducible):**
@@ -39,7 +39,7 @@
 
 | File | Purpose |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (16 pages, English) |
+| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (18 pages, English) |
 | [`paper/main.tex`](paper/main.tex) | LaTeX source; **every measured number is a macro from `paper/generated/macros.tex`, none is typed by hand** |
 | [`paper/generated/`](paper/generated/) | Macros + tables generated from `results/*.jsonl` by `scripts/make_tables.py` |
 | [`paper/figures/`](paper/figures/) | Vector figures generated from the measurement rows by `scripts/make_figures.py` |
@@ -123,16 +123,16 @@ vendor's numbers:
    not the measurement.
 
 <a id="what-is-not-measured"></a>
-**What is not measured (stated just as clearly):** the vendor checkpoints. They are **auto-gated**
-on Hugging Face: openly licensed (NVIDIA Open Model License / OpenMDW-1.1), 1.8–5.9 MB, and
-downloaded after a login plus a one-time terms acceptance that is granted automatically — the GitHub
-releases carry no weight assets. This machine had no token, so the weights were not available here.
-The official pipeline also generates syndromes in memory through its own datapipe and needs
-an augmented-DEM precompute step for colour codes. Reimplementing that would almost certainly
-diverge from the published protocol, so this repository drives the official repo instead
-([`bench_official/README_RUN.md`](bench_official/README_RUN.md)) and offers no "look-alike"
-substitute. The right phrase is **unverified by us**, not "unsupported": a click-through gate is not
-evidence that the vendor is wrong.
+**What is not resolved (stated just as clearly):** the AI side's *gain*. The checkpoints are openly
+licensed (NVIDIA Open Model License / OpenMDW-1.1), 1.8–5.9 MB, and **auto-gated** on Hugging Face
+(one login and a one-time terms acceptance, granted automatically; the GitHub releases carry no
+weight assets). They have been downloaded and run through NVIDIA's own inference code
+([`results/nv_ai_side.md`](results/nv_ai_side.md)): the baseline column reproduces this
+repository's independently computed PyMatching rates exactly, so the pipeline really reads our
+samples, and at the shot count this CPU can afford the pre-decoder's gain is **not distinguishable**
+from the baseline (95% intervals overlap). That is a compute limit, not a method limit — the full
+pipeline costs 0.66 s/shot at d = 9 on CPU, and the colour checkpoint's forward pass alone costs
+151 ms/shot. The status word is **"not resolved"**: neither a reproduction nor a refutation.
 
 ---
 
@@ -162,6 +162,9 @@ Ising-Decoding/
 │   ├── qec_metrics.py     #  Wilson intervals, per-round conversion, fingerprints (shared)
 │   ├── sweep_bench.py     #  (p, d) sweep: surface+MWPM / colour+Chromobius
 │   ├── bench_latency.py   #  latency with repeated timings + fixed/marginal endpoints
+│   ├── nv_make_samples.py #  samples in the official format (their circuit, 25-param noise)
+│   ├── nv_run_inference.py#  drive NVIDIA's inference pipeline (CPU-capable; launcher is GPU-gated)
+│   ├── nv_parse_log.py    #  official log -> results/nv_ai_side.json
 │   ├── threshold_stats.py #  per-round z-tests, crossing bootstrap, Lambda leave-one-out
 │   ├── color_fault_test.py#  fault injection + effective p shift (offset attribution)
 │   ├── toy_precoder.py    #  full pre-decoder chain with a public stand-in + oracle unit test
@@ -216,7 +219,8 @@ compare against a classical global decoder.
 - [x] Exercise the **pre-decoder chain** with a public stand-in (`scripts/toy_precoder.py`): the
       oracle unit test gives exactly zero error, a partial oracle interpolates monotonically, and the
       weak stand-in is worse than MWPM (a reported negative result).
-- [ ] Drive the **Ising pre-decoder** and quantify the improvement (**unverified by us**):
+- [x] Obtain the **vendor weights** and drive NVIDIA's own inference pipeline on CPU (baseline reproduces our independent PyMatching numbers exactly; the pre-decoder's gain is **not resolved** at affordable shot counts) — see `results/nv_ai_side.md`.
+- [ ] Quantify the improvement at a GPU-affordable shot count:
 
   The three public checkpoints are **auto-gated** on Hugging Face: accepting the terms on each
   model page is granted automatically, after which `HF_TOKEN` authorises the download (this
@@ -341,9 +345,10 @@ pip install stim pymatching chromobius matplotlib
       PyMatching 4.60 → 16.90 µs, Chromobius 157.70 → 3548.05 µs
 - [x] Phase 1a‴: **full pre-decoder chain** with a public stand-in (`scripts/toy_precoder.py`):
       oracle unit test exact, partial oracle monotone, weak stand-in worse than MWPM (negative result)
-- [x] Paper: `paper/main.pdf` (16 pages; every number generated from measurements, with an explicit
+- [x] Paper: `paper/main.pdf` (18 pages; every number generated from measurements, with an explicit
       "unverified by us" section)
-- [ ] Phase 1b: drive the **Ising pre-decoder** (auto-gated checkpoints; drive the
+- [x] Phase 1b (partial): vendor weights obtained, vendor pipeline run on CPU; gain **not resolved** at affordable shot counts
+- [ ] Phase 1b (rest): run at a GPU-affordable shot count (scripts ready; see the
       official repo, see `bench_official/README_RUN.md`) and quantify
       throughput / LER improvement
 - [ ] Phase 2: decoder service + latency-budget trade-off (0.91M vs 1.79M

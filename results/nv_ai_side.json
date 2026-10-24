@@ -1,0 +1,126 @@
+[
+  {
+    "label": "d9-fast",
+    "checkpoint": "SurfaceCode-1-Fast r9 v1.0.77",
+    "decode_mode": "ising_decoding_pymatching",
+    "distance": 9,
+    "rounds": 9,
+    "shots_per_basis": 2000,
+    "model_id_reported_by_pipeline": "1",
+    "parameters_reported_by_pipeline": 912772,
+    "notes": "native distance (trained d=T=9); shot count limited by CPU post-processing cost (~0.66 s/shot)",
+    "basis": {
+      "X": {
+        "ler_baseline": 0.0015,
+        "ler_predecoded": 0.0005,
+        "errors_baseline": 3,
+        "errors_predecoded": 1,
+        "base_ci95": [
+          0.0005102543486519297,
+          0.004401111899059467
+        ],
+        "after_ci95": [
+          8.826546015058292e-05,
+          0.0028269350227618393
+        ],
+        "ratio_baseline_over_predecoded": 3.0,
+        "ci_overlap": true
+      },
+      "Z": {
+        "ler_baseline": 0.0,
+        "ler_predecoded": 0.001,
+        "errors_baseline": 0,
+        "errors_predecoded": 2,
+        "base_ci95": [
+          0.0,
+          0.0019171176005129348
+        ],
+        "after_ci95": [
+          0.000274273176083379,
+          0.0036390101892285302
+        ],
+        "ratio_baseline_over_predecoded": 0.0,
+        "ci_overlap": true
+      },
+      "Avg": {
+        "ler_baseline": 0.00075,
+        "ler_predecoded": 0.00075,
+        "errors_baseline": 2,
+        "errors_predecoded": 2,
+        "base_ci95": [
+          0.000274273176083379,
+          0.0036390101892285302
+        ],
+        "after_ci95": [
+          0.000274273176083379,
+          0.0036390101892285302
+        ],
+        "ratio_baseline_over_predecoded": 1.0,
+        "ci_overlap": true
+      }
+    },
+    "source_log": "results\\nv_inference_d9_small.log"
+  },
+  {
+    "label": "d5-fast-sanity",
+    "checkpoint": "SurfaceCode-1-Fast r9 v1.0.77",
+    "decode_mode": "ising_decoding_pymatching",
+    "distance": 5,
+    "rounds": 5,
+    "shots_per_basis": 2000,
+    "model_id_reported_by_pipeline": "1",
+    "parameters_reported_by_pipeline": 912772,
+    "notes": "below the checkpoint receptive field R=9: sanity check only, no vendor claim",
+    "basis": {
+      "X": {
+        "ler_baseline": 0.0045,
+        "ler_predecoded": 0.004,
+        "errors_baseline": 9,
+        "errors_predecoded": 8,
+        "base_ci95": [
+          0.002369253608610716,
+          0.008530609933497604
+        ],
+        "after_ci95": [
+          0.002028222209821939,
+          0.007873558449886893
+        ],
+        "ratio_baseline_over_predecoded": 1.125,
+        "ci_overlap": true
+      },
+      "Z": {
+        "ler_baseline": 0.007,
+        "ler_predecoded": 0.0055,
+        "errors_baseline": 14,
+        "errors_predecoded": 11,
+        "base_ci95": [
+          0.004174307221708975,
+          0.011715970732396778
+        ],
+        "after_ci95": [
+          0.003073865015608807,
+          0.009822164291298487
+        ],
+        "ratio_baseline_over_predecoded": 1.272727272727273,
+        "ci_overlap": true
+      },
+      "Avg": {
+        "ler_baseline": 0.00575,
+        "ler_predecoded": 0.00475,
+        "errors_baseline": 12,
+        "errors_predecoded": 10,
+        "base_ci95": [
+          0.0034355600294584893,
+          0.01045855215984829
+        ],
+        "after_ci95": [
+          0.0027181513013266943,
+          0.009179795123181112
+        ],
+        "ratio_baseline_over_predecoded": 1.2105263157894737,
+        "ci_overlap": true
+      }
+    },
+    "source_log": "results\\nv_inference_d5_fast.log"
+  }
+]

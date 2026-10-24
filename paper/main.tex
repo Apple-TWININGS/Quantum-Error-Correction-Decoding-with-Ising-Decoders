@@ -50,8 +50,9 @@ remaining offset by re-inserting the documented missing fault: it makes the erro
 (iii) separate fixed per-call cost from marginal decoding cost in the latency budget, where
 Chromobius needs \ColorLatMedianDEleven{}~$\mu$s at $d=11$ on one CPU core; and (iv) exercise the
 full pre-decoder $\rightarrow$ residual $\rightarrow$ global-decoder chain with a public stand-in
-decoder whose logical-error-rate bookkeeping we validate exactly. The vendor checkpoints remain
-unverified by us, which is a statement about access, not about their correctness.
+decoder whose logical-error-rate bookkeeping we validate exactly, and (v) run the vendor's own
+surface-code checkpoint through the vendor's own pipeline, where the claimed gain is not resolved
+at the shot counts this CPU can afford --- a statement about compute, not about correctness.
 \end{abstract}
 
 \noindent\textbf{Keywords:} quantum error correction, surface code, triangular colour code,
@@ -488,6 +489,45 @@ therefore be visible if its weights were available. Its forward pass, \ToyForwar
 shot batched, also makes the point of Section~\ref{sec:latency} concrete: an unaccelerated AI stage
 does not fit a microsecond cycle either.
 
+\subsection{The vendor checkpoint, run through the vendor pipeline}
+\label{sec:vendor}
+
+The weights turned out to be obtainable: the three checkpoints are openly licensed and only
+\emph{auto-gated} on Hugging Face (one login, one terms acceptance, granted automatically; the
+weight files are 1.83, 3.60 and 5.90\,MB), and there are no weight assets in the GitHub releases.
+We downloaded them and ran the surface-code checkpoint through NVIDIA's own inference code
+(\path{scripts/nv_run_inference.py} composes their config, their validator, their model and their
+\path{run_inference}; \path{scripts/nv_make_samples.py} produces samples with their circuit
+generator and their 25-parameter noise model). The only reason the shell launcher is bypassed is
+that it hard-requires \path{nvidia-smi}; the Python path itself falls back to CPU.
+
+Two things were verified before the numbers mean anything. First, the baseline column
+(\path{pymatching_only}, i.e.\ the same pipeline with the neural stage disabled) reproduces the
+PyMatching rates computed independently in this repository exactly --- $0.00125$ (X) and $0.00085$
+(Z) per shot at $d=9$ --- which proves the pipeline is reading our sample files rather than
+silently regenerating its own. Second, the checkpoint is loaded from its own metadata
+(\path{model_id}=1, $R=9$, 912\,772 parameters), not from a guess.
+
+Table~\ref{tab:nv} reports what the run gives. At $d=5$ --- below the checkpoint's receptive field,
+where its model card explicitly claims nothing --- the pre-decoder moves the rate from
+\NvDFiveFastSanityBaseline{} to \NvDFiveFastSanityAfter{} with overlapping intervals. At its native
+distance \NvDNineFastDistance{} with \NvDNineFastShots{} shots per basis, the average is unchanged
+(\NvDNineFastBaseline{} versus \NvDNineFastAfter, ratio \NvDNineFastRatio) and the intervals overlap again:
+one or two logical errors per basis cannot resolve anything. The reason is not the method but the
+hardware --- the network itself costs \NvNetDnineMs{}~ms per shot on this CPU, and the full
+pipeline (homological-equivalence post-processing plus matching on the residual) costs
+\NvPipeSecPerShot{}~s per shot, i.e.\ \NvPipeOverNet$\times$ the network time. A decisive run at
+$d=9$ would therefore need hours per basis here, and the colour checkpoint
+(\NvNetColorMs{}~ms per shot for the network alone) needs more still.
+
+We report this as a measurement, not as a negative result about the checkpoint: the honest
+statement is that \emph{access is verified and the measurement is compute-bound}, so the vendor's
+claimed gain is neither reproduced nor refuted here. What this section does establish is that the
+apparatus is no longer the obstacle: with the vendor's code and a GPU, the remaining step is a shot
+count, and Appendix~\ref{app:commands} gives the commands.
+
+\input{generated/tab_nv}
+
 \section{Related work}
 \label{sec:related}
 
@@ -505,36 +545,30 @@ could not reproduce) alongside the positive ones.
 \label{sec:gaps}
 
 Table~\ref{tab:claims} separates vendor claims from our measurements, and it uses three distinct
-status words on purpose: \emph{measured} (we ran it), \emph{trend reproduced} (we ran an
-independent implementation and it agrees in shape), and \emph{unverified by us} (we did not have
-access). The last is not a claim of error --- a gated checkpoint is an access barrier, and the
-vendor's numbers may well be correct. Three gaps are structural:
+status words on purpose: \emph{measured} (we ran it), \emph{reproduced in trend} (we ran an
+independent implementation and it agrees in shape), and \emph{not resolved} (we ran it, but the
+shot count affordable here cannot distinguish the claim from the baseline). The last is not a
+claim of error: an underpowered measurement is not evidence against the vendor, and
+Section~\ref{sec:vendor} gives the interval rather than pointing at it. Two gaps remain:
 
 \begin{enumerate}
-\item \textbf{Click-through-gated checkpoints.} The three checkpoints are publicly listed and openly
-  licensed (NVIDIA Open Model License for the surface-code pair, OpenMDW-1.1 for the colour-code
-  model), with weight files of 1.83, 3.60 and 5.90\,MB. They are \emph{auto-gated}: access requires
-  a Hugging Face login and a one-time acceptance of the terms, after which the download is granted
-  automatically --- there is no manual approval and no possibility of refusal beyond that click. We
-  did not have a token in the environment in which these measurements were produced, so the weights
-  remained unverified here. We state this plainly because the barrier is a login, not a scientific
-  limitation: the sentence to write is ``we have not done this yet'', not ``this cannot be
-  reproduced''. The code to do it properly is in \path{bench_official/README_RUN.md}.
-\item \textbf{In-memory pipeline.} The official inference path generates syndromes through its own
-  datapipe and, for colour codes, requires a precomputed augmented detector-error-model bundle
-  (\texttt{qec/precompute\_dem.py --code color}). Re-implementing that in a benchmark script would
-  almost certainly produce numbers that are \emph{not} the published protocol; we therefore refuse
-  to wire a ``look-alike'' path and instead document the correct driver
-  (\texttt{bench\_official/README\_RUN.md}).
-\item \textbf{GPU-only latency claims.} Even with weights in hand, CPU timings cannot be compared
-  with the vendor's GB300 numbers, and the model cards say so explicitly.
+\item \textbf{Compute, not access.} We obtained the weights and ran the surface-code checkpoint
+  through the vendor's pipeline (Section~\ref{sec:vendor}). At $d=9$ that pipeline costs
+  \NvPipeSecPerShot{}~s per shot on CPU, so a statistically decisive run needs a GPU; the colour
+  checkpoint's network alone costs \NvNetColorMs{}~ms per shot. The commands are in
+  Appendix~\ref{app:commands}, and \path{results/nv_ai_side.md} records exactly what was run.
+\item \textbf{In-memory pipeline and GPU-only latency.} The official inference path generates
+  syndromes through its own datapipe and, for colour codes, requires a precomputed augmented
+  detector-error-model bundle (\path{qec/precompute_dem.py --code color}); re-implementing that in a
+  benchmark script would almost certainly produce numbers that are \emph{not} the published
+  protocol, which is why we drove their code instead. And even with weights in hand, CPU timings
+  cannot be compared with the vendor's GB300 numbers, as the model cards say explicitly.
 \end{enumerate}
 
-Closing the first two gaps is mechanical and does not require new science: accept the terms, set
-\texttt{HF\_TOKEN}, follow \texttt{bench\_official/README\_RUN.md} on a Linux GPU host, and let
-\texttt{extract\_metrics.py} write the LER and speed-up rows into \texttt{results/}. Until that has
-happened, every AI-side number in circulation --- including the headline ``$>300\times$'' --- is the
-vendor's; the correct description is \emph{unverified by us}, neither confirmed nor refuted.
+Closing these gaps requires a GPU node rather than new science: the driver, the sample format and
+the parsing are already in this repository. Until then, every AI-side \emph{gain} number in
+circulation --- including the headline ``$>300\times$'' --- is the vendor's; our own run is
+\emph{not resolved} at the affordable shot count, neither confirmed nor refuted.
 
 \begin{table}[t]
 \centering\small
@@ -552,12 +586,14 @@ Colour-code Chromobius baseline (Si1000, superdense) & \textbf{measured}; trend 
   offset tested & Fig.~\ref{fig:color}, Tables~\ref{tab:fault}--\ref{tab:color} \\
 Pre-decoder $\rightarrow$ residual $\rightarrow$ decoder chain & \textbf{measured} with a public
   stand-in & Table~\ref{tab:toy}, Sec.~\ref{sec:toy} \\
+Vendor checkpoint through the vendor pipeline & \textbf{run} (weights obtained);
+  gain \textbf{not resolved} on CPU & Table~\ref{tab:nv}, Sec.~\ref{sec:vendor} \\
 Single-call and amortised decode latency & \textbf{measured} on one CPU core
   & Fig.~\ref{fig:latency}--\ref{fig:batch}, Tables~\ref{tab:latency-surface}--\ref{tab:latency-color} \\
 Pre-decoder LER reduction ($\ge 2\times$ colour, $\ge 2$--$4\times$ surface)
-  & \textbf{unverified by us (click-through gate)} & Sec.~\ref{sec:gaps} \\
+  & \textbf{not resolved} (compute-bound here) & Sec.~\ref{sec:vendor} \\
 Up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$ (colour)
-  & \textbf{unverified by us (click-through gate)} & model card \cite{nvidia_ising_decoder_colorcode} \\
+  & \textbf{not attempted} (GPU + colour pipeline) & model card \cite{nvidia_ising_decoder_colorcode} \\
 GPU decode latency / speed-up & \textbf{out of scope} (CPU only) & Section~\ref{sec:gaps} \\
 \bottomrule
 \end{tabular}
@@ -624,6 +660,22 @@ python scripts/sweep_bench.py --code color_code --decoder chromobius \
 # latency percentile ladder
 python scripts/bench_latency.py --distances 3 5 7 9
 python scripts/bench_latency.py --code color_code --distances 5 7 9 11
+
+# vendor checkpoint through the vendor pipeline (Section 4.6)
+#   once: hf auth login, after accepting the terms on the model pages
+python scripts/nv_make_samples.py --nvidia-code-dir <repo>/code \
+    --distance 9 --rounds 9 --basis X --shots 20000 \
+    --twenty-five-param --out test_data/d9_T9
+#   (repeat with --basis Z; then, with the weights downloaded:)
+python scripts/nv_run_inference.py --nvidia-repo <repo> \
+    --distance 9 --rounds 9 --samples-dir test_data/d9_T9 \
+    --decode-mode pymatching_only --num-samples 20000
+python scripts/nv_run_inference.py --nvidia-repo <repo> \
+    --distance 9 --rounds 9 --samples-dir test_data/d9_T9 \
+    --decode-mode ising_decoding_pymatching --num-samples 20000 \
+    --checkpoint <weights>/surface_code_1_fast*.safetensors
+python scripts/nv_parse_log.py --log results/nv_inference_d9_small.log \
+    --out results/nv_ai_side.json --label d9-fast --shots 2000
 
 # figures and LaTeX tables are generated from the raw rows
 python scripts/make_figures.py
