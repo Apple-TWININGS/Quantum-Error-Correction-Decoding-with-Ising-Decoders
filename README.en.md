@@ -1,4 +1,4 @@
-﻿# Quantum Error-Correction Decoding with Ising Decoders (Triangular Color Code)
+# Quantum Error-Correction Decoding with Ising Decoders (Triangular Color Code)
 
 > Using NVIDIA's **Ising Decoding** (AI quantum error-correction predecoders) for
 > **real-time quantum error correction**, with the goal of re-activating the
@@ -10,7 +10,7 @@
 >
 > **Chinese version:** see [README.md](README.md).
 >
-> **Paper (English, 15 pages, all figures generated from measurements):**
+> **Paper (English, 16 pages, all figures generated from measurements):**
 > [`paper/main.pdf`](paper/main.pdf) &nbsp;|&nbsp; source [`paper/main.tex`](paper/main.tex)
 >
 > **Measured in this repository (CPU, reproducible):**
@@ -30,7 +30,7 @@
 >   than MWPM (reported as a negative result).
 >
 > Numbers and commands: [`results/RESULTS.md`](results/RESULTS.md). The **vendor checkpoints are
-> unverified by us** (gated) — which is an access limitation, not a refutation; see
+> unverified by us** (auto-gated click-through) — which is an access step, not a refutation; see
 > [What is not measured](#what-is-not-measured).
 
 ---
@@ -39,7 +39,7 @@
 
 | File | Purpose |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (15 pages, English) |
+| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (16 pages, English) |
 | [`paper/main.tex`](paper/main.tex) | LaTeX source; **every measured number is a macro from `paper/generated/macros.tex`, none is typed by hand** |
 | [`paper/generated/`](paper/generated/) | Macros + tables generated from `results/*.jsonl` by `scripts/make_tables.py` |
 | [`paper/figures/`](paper/figures/) | Vector figures generated from the measurement rows by `scripts/make_figures.py` |
@@ -54,7 +54,7 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 
 The paper's stance is "write down what was measured, and write down what was not": baselines
 (MWPM / Chromobius), threshold, intervals and seed spread, single-shot latency — plus an explicit
-list of what is **not** reproduced (gated checkpoints, GPU latency, the ~356× headline).
+list of what is **not** reproduced (auto-gated checkpoints, GPU latency, the ~356× headline).
 
 ---
 
@@ -119,16 +119,19 @@ vendor's numbers:
    an exact logical-error-rate accounting. An oracle pre-decoder given the true frame must give zero
    error (it does, at every distance) and a partial oracle interpolates monotonically between MWPM
    and zero. The weak stand-in is *worse* than MWPM — reported as a negative result — which also
-   shows the apparatus can resolve pre-decoder quality, so the missing piece is the gated weight,
+   shows the apparatus can resolve pre-decoder quality, so the missing piece is the auto-gated weight,
    not the measurement.
 
 <a id="what-is-not-measured"></a>
-**What is not measured (stated just as clearly):** the vendor checkpoints. All three are gated on
-Hugging Face; the official pipeline generates syndromes in memory through its own datapipe and needs
+**What is not measured (stated just as clearly):** the vendor checkpoints. They are **auto-gated**
+on Hugging Face: openly licensed (NVIDIA Open Model License / OpenMDW-1.1), 1.8–5.9 MB, and
+downloaded after a login plus a one-time terms acceptance that is granted automatically — the GitHub
+releases carry no weight assets. This machine had no token, so the weights were not available here.
+The official pipeline also generates syndromes in memory through its own datapipe and needs
 an augmented-DEM precompute step for colour codes. Reimplementing that would almost certainly
 diverge from the published protocol, so this repository drives the official repo instead
 ([`bench_official/README_RUN.md`](bench_official/README_RUN.md)) and offers no "look-alike"
-substitute. The right phrase is **unverified by us**, not "unsupported": an access barrier is not
+substitute. The right phrase is **unverified by us**, not "unsupported": a click-through gate is not
 evidence that the vendor is wrong.
 
 ---
@@ -167,7 +170,7 @@ Ising-Decoding/
 │   ├── make_figures.py    #  results/*.jsonl -> paper/figures/*.pdf
 │   ├── make_tables.py     #  results/*.jsonl -> paper/generated/*.tex + paper macros
 │   ├── make_report.py     #  results/*.jsonl -> results/measured_tables.md
-│   └── download_models.py #  download official Ising decoders (HF, gated)
+│   └── download_models.py #  download official Ising decoders (HF, auto-gated)
 ├── bench_official/        # Driving the official repo (see bench_official/README_RUN.md)
 ├── data/                  # Training data, noise-model configs
 ├── models/                # Downloaded / trained predecoder weights (gitignored)
@@ -215,9 +218,9 @@ compare against a classical global decoder.
       weak stand-in is worse than MWPM (a reported negative result).
 - [ ] Drive the **Ising pre-decoder** and quantify the improvement (**unverified by us**):
 
-  The three public checkpoints are **gated** on HuggingFace — you must accept
-  the terms on each model page and authenticate with `HF_TOKEN` (this machine's
-  cache contains only the model-card READMEs, not the weights).
+  The three public checkpoints are **auto-gated** on Hugging Face: accepting the terms on each
+  model page is granted automatically, after which `HF_TOKEN` authorises the download (this
+  machine had no token, so its cache contains only the model-card READMEs, not the weights).
 
   **Do not** hand-roll the pre/post-processing inside `quantum_bench.py`.
   The official pipeline generates syndromes in-memory via its own datapipes,
@@ -338,9 +341,9 @@ pip install stim pymatching chromobius matplotlib
       PyMatching 4.60 → 16.90 µs, Chromobius 157.70 → 3548.05 µs
 - [x] Phase 1a‴: **full pre-decoder chain** with a public stand-in (`scripts/toy_precoder.py`):
       oracle unit test exact, partial oracle monotone, weak stand-in worse than MWPM (negative result)
-- [x] Paper: `paper/main.pdf` (15 pages; every number generated from measurements, with an explicit
+- [x] Paper: `paper/main.pdf` (16 pages; every number generated from measurements, with an explicit
       "unverified by us" section)
-- [ ] Phase 1b: drive the **Ising pre-decoder** (gated checkpoints; drive the
+- [ ] Phase 1b: drive the **Ising pre-decoder** (auto-gated checkpoints; drive the
       official repo, see `bench_official/README_RUN.md`) and quantify
       throughput / LER improvement
 - [ ] Phase 2: decoder service + latency-budget trade-off (0.91M vs 1.79M

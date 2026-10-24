@@ -23,10 +23,10 @@
 | 单次解码延迟（CPU 单核，5/3 次重复） | PyMatching **4.60→16.90 µs**（d=3→9）；Chromobius **157.70→3548.05 µs**（d=5→11） | ✅ 实测 |
 | 预解码器全链路（公开 stand-in） | oracle 单元测试 **LER=0**（精确）；MLP stand-in 比 MWPM **更差**（d=3：3.39e-3 vs 2.29e-3） | ✅ 实测（负结果） |
 | 种子稳定性（seeds 1/2/3） | d=5 p=0.3%：surface ±1.8%，colour ±1.0% | ✅ 实测 |
-| Ising 3D-CNN 预解码器 LER / 加速比 | **无**（checkpoint gated，未取权重） | ⛔ 未被本仓库验证 |
+| Ising 3D-CNN 预解码器 LER / 加速比 | **无**（auto-gated，未取权重） | ⛔ 未被本仓库验证 |
 | GPU 延迟 / 356× 级提升 | **无**（本仓库全 CPU） | ⛔ 不适用 |
 
-> 措辞纪律：**「未被本仓库验证（gated）」≠「厂商错了」**。checkpoint 拿不到是访问门槛，
+> 措辞纪律：**「未被本仓库验证（auto-gated）」≠「厂商错了」**。
 > 不是证伪；论文与本文档都不把两者混用。
 
 硬件：Windows / 12th Gen Intel i7-1260P（16 逻辑核）、无 GPU；`stim 1.16.0`、`pymatching 2.4.0`、`chromobius 1.1.1`、`numpy 2.4.4`。
@@ -169,7 +169,7 @@ python scripts/toy_precoder.py --distance 5 --train-shots 300000 --epochs 10 --s
 反而加重全局解码器负担 —— 这正是厂商要用残差目标训练 3D CNN 的原因。
 同时它证明**测量装置能分辨预解码器质量**：比 MWPM 更差、与 MWPM 无差别、精确零错误，
 在我们的测量里是三个可区分的结论；如果真权重可用，≥2× 的提升能被看见。
-缺的是 gated 权重，不是测量能力。
+缺的是 auto-gated 权重，不是测量能力。
 
 ---
 
@@ -177,8 +177,10 @@ python scripts/toy_precoder.py --distance 5 --train-shots 300000 --epochs 10 --s
 
 `--decoder ising` **不会产出任何 LER**（宁可不给数字，也不给假数字）。原因：
 
-1. **权重受访问控制**：三个公开 checkpoint 都是 gated，需接受条款并 `export HF_TOKEN=...`；
-   本机缓存里只有模型卡 README，没有权重。
+1. **权重是 auto-gated（不是不可得）**：三个 checkpoint 公开、开放许可（NVIDIA Open Model License /
+   OpenMDW-1.1），文件仅 1.83 / 3.60 / 5.90 MB；在模型页同意条款后**自动批准**，再 `export HF_TOKEN=...`
+   即可下载。本仓库做这些测量时环境里没有 token，所以缓存中只有模型卡 README，没有权重。
+   GitHub release 里没有权重资产（NVIDIA/Ising-Decoding：3 个 release、0 个 asset）。
 2. **管线不可"喂张量"**：官方 datapipe 在内存生成 syndrome，色彩码还需
    `qec/precompute_dem.py --code color` 预计算 augmented DEM，最后接 Chromobius/PyMatching
    → 正确做法是驱动官方仓库，见 [`../bench_official/README_RUN.md`](../bench_official/README_RUN.md)。

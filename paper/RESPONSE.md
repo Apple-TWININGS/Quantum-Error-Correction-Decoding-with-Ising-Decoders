@@ -91,8 +91,20 @@ verified".
 
 ## What is still not done, and why
 
-The vendor checkpoints remain unverified: they are gated, and the official pipeline generates
-syndromes in memory through its own datapipe (plus an augmented-DEM precompute for colour codes).
-Re-implementing that would produce numbers that are not the published protocol, which is the failure
-mode this paper exists to avoid. The exact commands to close the gap, and the reason each step is
-required, are in `bench_official/README_RUN.md` and Appendix A.
+**Correction after the first revision:** an earlier draft described the checkpoints as "gated" in a
+way that implied inaccessibility. They are not: the three weight files are publicly listed, openly
+licensed (NVIDIA Open Model License for the surface-code pair, OpenMDW-1.1 for the colour-code
+model) and only **auto-gated** on Hugging Face — one login plus a one-time terms acceptance, after
+which the download is granted automatically, with no manual approval step. The weight files are 1.83,
+3.60 and 5.90 MB. There are no weight assets in the GitHub releases (three releases, zero assets).
+The manuscript now says this explicitly, because the honest sentence is "we have not run this yet",
+not "this cannot be reproduced".
+
+What actually blocks a same-day number is the *pipeline*, not the licence: the official inference
+path consumes syndromes from its own in-memory datapipe and, for colour codes, requires a
+precomputed augmented-DEM bundle, so the correct route is to drive the official repository rather
+than to hand-roll a tensor interface. The commands are in `bench_official/README_RUN.md`, and the
+harness in `scripts/toy_precoder.py` shows exactly how the residual chain is validated once a
+checkpoint is available. Running the real checkpoint on CPU and reporting its LER (with CPU latency
+explicitly labelled as not comparable to the vendor's GPU numbers) is the next step, and it is a
+matter of credentials and compute, not of missing method.

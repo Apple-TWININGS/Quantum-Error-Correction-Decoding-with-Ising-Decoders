@@ -3,7 +3,7 @@
 **Reproducible Baselines for AI-Assisted Real-Time Quantum Error Correction:
 Surface Codes and Triangular Colour Codes, Measured Rather than Quoted**
 
-- Read: [`main.pdf`](main.pdf) (15 pages)
+- Read: [`main.pdf`](main.pdf) (16 pages)
 - Source: [`main.tex`](main.tex), references [`refs.bib`](refs.bib)
 - Figures: [`figures/`](figures/) — generated, not drawn by hand
 - Tables and macros: [`generated/`](generated/) — generated, **do not edit**

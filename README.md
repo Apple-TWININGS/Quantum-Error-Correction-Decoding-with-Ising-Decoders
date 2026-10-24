@@ -1,11 +1,11 @@
-﻿# 量子纠错解码（Ising Decoding）
+# 量子纠错解码（Ising Decoding）
 
 > 用 NVIDIA 的 **Ising Decoding**（AI 量子纠错预解码器）做**实时量子纠错**，目标：激活因缺乏快速解码器而被"雪藏"的**三角形颜色代码（Triangular Color Code）**。
 >
 > 从复现官方基准（对比全局解码器）到硬件集成（延迟预算权衡），再到探索性微调，逐步推进实时量子纠错的工程化。
 >
 > **English version:** see [README.en.md](README.en.md).
-> **论文（英文，15 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
+> **论文（英文，16 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
 >
 > **本仓库实测（CPU，可复现）**：
 > - **Surface code 阈值 1.27%**（95% 区间 **1.23%–1.32%**，由曲线拟合求交 + bootstrap 给出；
@@ -19,7 +19,7 @@
 > - **预解码器全链路**（公开 stand-in）：oracle 单元测试 **LER 精确为 0**，部分 oracle 单调插值；
 >   弱 MLP stand-in **比 MWPM 更差**（负结果），但证明测量装置能分辨预解码器质量。
 >
-> 数字与命令见 [`results/RESULTS.md`](results/RESULTS.md)；**AI 预解码器的官方权重仍未被本仓库验证**（gated），
+> 数字与命令见 [`results/RESULTS.md`](results/RESULTS.md)；**AI 预解码器的官方权重仍未被本仓库验证**（auto-gated：登录 + 一次性同意条款，自动批准），
 > 注意区分「未被验证」与「不可复现/厂商错了」。
 
 ---
@@ -28,7 +28,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（15 页，英文） |
+| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（16 页，英文） |
 | [`paper/main.tex`](paper/main.tex) | LaTeX 源码；**正文数字全部来自 `paper/generated/macros.tex` 的宏，没有手抄数字** |
 | [`paper/generated/`](paper/generated/) | 由 `scripts/make_tables.py` 从 `results/*.jsonl` 自动生成的宏与表格（勿手改） |
 | [`paper/figures/`](paper/figures/) | 由 `scripts/make_figures.py` 从实测行生成的矢量图（PDF + PNG） |
@@ -42,7 +42,7 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
 论文的立场是"测到的照实写，没测到的也照实写"：它报的是**基线**（MWPM / Chromobius）、**阈值**、
-**方差与置信区间**、**单次延迟**，以及**明确的不复现清单**（gated checkpoint / GPU 延迟 / 356×）。
+**方差与置信区间**、**单次延迟**，以及**明确的不复现清单**（auto-gated checkpoint / GPU 延迟 / 356×）。
 
 ---
 
@@ -66,10 +66,10 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
    报告重复间范围，并说明 Chromobius 批量反而更慢、PyMatching 在 d=3 时单次成本被解释器支配。
 5. **预解码器全链路（负结果）**：用公开 stand-in 跑通 pre-decoder → residual → MWPM，
    oracle 单元测试 LER **精确为 0**、部分 oracle 单调插值（两者任一记账错误都会失败）；
-   弱 MLP 比 MWPM 更差 —— 证明测量装置能分辨预解码器质量，缺的只是 gated 权重。
+   弱 MLP 比 MWPM 更差 —— 证明测量装置能分辨预解码器质量，缺的只是 auto-gated 权重。
 
 **还没测的部分（同样明确写下来）**：官方 Ising 预解码器权重。三个 checkpoint 在 HF 上都是
-gated；官方管线用自家 datapipe 在内存生成数据，色彩码还需 augmented-DEM 预计算；
+auto-gated（登录 + 一次性同意，自动批准；开放许可、1.8–5.9 MB）；官方管线用自家 datapipe 在内存生成数据，色彩码还需 augmented-DEM 预计算；
 自己复刻预处理极易与官方数字不一致。正确做法是驱动官方仓库（见
 [`bench_official/README_RUN.md`](bench_official/README_RUN.md)），本仓库不提供"看起来对"的替代实现。
 **注意措辞**：这是"**未被本仓库验证**（access barrier）"，不是"厂商错了"——两者不能混用。
@@ -129,7 +129,7 @@ gated；官方管线用自家 datapipe 在内存生成数据，色彩码还需 a
 │   ├── make_figures.py    #   results/*.jsonl → paper/figures/*.pdf
 │   ├── make_tables.py     #   results/*.jsonl → paper/generated/*.tex + 论文宏
 │   ├── make_report.py     #   results/*.jsonl → results/measured_tables.md
-│   └── download_models.py #   下载官方 Ising 预解码器（HF，gated）
+│   └── download_models.py #   下载官方 Ising 预解码器（HF，auto-gated）
 ├── bench_official/        # 驱动官方仓库的 benchmark（见 bench_official/README_RUN.md）
 ├── results/               # 实测结果：JSONL 原始行 + RESULTS.md + 自动生成的表格
 └── octree_qubo_keyframe/  # 与本项目**无关**的另一个子项目（八叉树 QUBO 关键帧），
@@ -164,8 +164,11 @@ gated；官方管线用自家 datapipe 在内存生成数据，色彩码还需 a
       Chromobius 180.55→3540.90 µs，并拆开"解释器开销 vs 解码器本身"；
 - [ ] 驱动 **Ising 预解码器**并量化提升（**尚未实测**）：
 
-  三个公开 checkpoint 在 HuggingFace 上都是 **gated** 的——需要先在模型页接受条款，再用
-  `HF_TOKEN` 认证（本机缓存里只有模型卡 README，没有权重）。
+  三个公开 checkpoint 在 HuggingFace 上都是 **auto-gated** 的：在模型页同意条款后**自动批准**
+   （无人工审核、不存在被拒绝），随后 `HF_TOKEN` 即可下载。权重本身公开、开放许可
+   （NVIDIA Open Model License / OpenMDW-1.1），文件仅 1.83 / 3.60 / 5.90 MB；
+   GitHub release 里**没有**权重资产（3 个 release、0 个 asset）。
+   本仓库做这些测量时环境里没有 token，所以缓存中只有模型卡 README。
 
   **不要**在 `quantum_bench.py` 里手工复刻预处理/后处理。官方管线用自家 datapipe 在内存中生成
   syndrome，color code 还需要 augmented-DEM 预计算步骤，最后接 Chromobius / PyMatching。
@@ -275,8 +278,8 @@ export NV_ISING_CODECODE_DIR="$(pwd)/ising-decoding/code"   # 或运行时传 --
       Chromobius 157.70→3548.05 µs，并报告重复间范围
 - [x] 第一阶段 a‴：**预解码器全链路**（`toy_precoder.py`，公开 stand-in）：
       oracle 单测 LER 精确 0、部分 oracle 单调、弱 MLP 比 MWPM 更差（负结果）
-- [x] 论文：`paper/main.pdf`（英文 15 页；数字全部由实测数据生成；含"未被本仓库验证"清单）
-- [ ] 第一阶段 b：驱动 **Ising 预解码器**（gated checkpoint，需按 `bench_official/README_RUN.md`
+- [x] 论文：`paper/main.pdf`（英文 16 页；数字全部由实测数据生成；含"未被本仓库验证"清单）
+- [ ] 第一阶段 b：驱动 **Ising 预解码器**（auto-gated checkpoint，需按 `bench_official/README_RUN.md`
       在 GPU 机器上跑官方仓库）并量化速度 / LER 提升（速度 ≥2.5× / 精度 ≥3×）
 - [ ] 第二阶段：解码服务 + 延迟预算权衡（0.91M vs 1.79M，**surface code** checkpoint；
       旧写法为 "0.9M vs 1.8M 参数"，那对模型属于 surface code，不是颜色代码）

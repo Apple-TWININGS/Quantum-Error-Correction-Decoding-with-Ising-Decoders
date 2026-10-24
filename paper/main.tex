@@ -75,9 +75,10 @@ code model card quoting up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$
 \cite{nvidia_ising_decoder_colorcode}. Press coverage of the vendor blog circulates a
 ``$>300\times$'' figure (often repeated as $347\times$).
 
-Those numbers are not reproducible from a laptop, and the reasons are structural rather than
-sloppy: (i) the three public checkpoints are \emph{gated} on Hugging Face, so the weights require
-an account, accepted terms and a token; (ii) the official pipeline does not accept a tensor of
+Those numbers are not reproducible from a laptop without doing some work, and the reasons are
+structural rather than sloppy: (i) the three public checkpoints are openly licensed but
+\emph{auto-gated} on Hugging Face, so the weights require an account, a one-time terms acceptance
+and a token; (ii) the official pipeline does not accept a tensor of
 syndromes but generates data in memory through its own datapipe, so the pre/post-processing cannot
 be re-implemented in an afternoon without diverging from the published protocol
 \cite{nvidia_ising_decoding}; (iii) latency figures are measured on data-centre GPUs, and CPU
@@ -165,10 +166,11 @@ Table~\ref{tab:models} summarises the public checkpoints.
 
 \begin{table}[t]
 \centering\small
-\caption{Public Ising checkpoints as documented on their model cards. All three are gated on
-Hugging Face. The parameter counts, receptive fields and training distances in this table are
-\emph{as documented, not independently verified}: none of these weights is used in this work
-(Section~\ref{sec:gaps}).}
+\caption{Public Ising checkpoints as documented on their model cards. All three are openly licensed
+and \emph{auto-gated} on Hugging Face: one login and a one-time terms acceptance, after which access
+is granted automatically. The parameter counts, receptive fields and training distances in this
+table are \emph{as documented, not independently verified}: none of these weights is used in this
+work (Section~\ref{sec:gaps}).}
 \label{tab:models}
 \begin{tabular}{lrrll}
 \toprule
@@ -295,8 +297,9 @@ suppression; the fitted $\Lambda$ values are reported in the text.}
 \subsection{Colour code: reproducing the shape, quantifying the offset}
 \label{sec:color}
 
-Because the colour-code checkpoints are gated, the only meaningful independent statement about the
-AI-assisted colour-code pipeline is about its \emph{baseline}: Chromobius alone. We therefore
+Because the colour-code weights require a Hugging Face login (auto-gated, openly licensed) and the
+official pipeline is not a tensor interface, the only fully independent statement we can make here is
+about its \emph{baseline}: Chromobius alone. We therefore
 measured it on the vendor's own circuit generator and compared cell-by-cell with the published
 curve that ship inside their repository
 (\texttt{PAPER\_SUPERDENSE\_SI1000\_ORACLE}, digitised from the paper's vector figure).
@@ -508,9 +511,15 @@ access). The last is not a claim of error --- a gated checkpoint is an access ba
 vendor's numbers may well be correct. Three gaps are structural:
 
 \begin{enumerate}
-\item \textbf{Gated checkpoints.} All three Ising decoders require accepting terms on the model page
-  and authenticating with a token; without it, Hugging Face returns 401/403. We deliberately do
-  not vendor the weights.
+\item \textbf{Click-through-gated checkpoints.} The three checkpoints are publicly listed and openly
+  licensed (NVIDIA Open Model License for the surface-code pair, OpenMDW-1.1 for the colour-code
+  model), with weight files of 1.83, 3.60 and 5.90\,MB. They are \emph{auto-gated}: access requires
+  a Hugging Face login and a one-time acceptance of the terms, after which the download is granted
+  automatically --- there is no manual approval and no possibility of refusal beyond that click. We
+  did not have a token in the environment in which these measurements were produced, so the weights
+  remained unverified here. We state this plainly because the barrier is a login, not a scientific
+  limitation: the sentence to write is ``we have not done this yet'', not ``this cannot be
+  reproduced''. The code to do it properly is in \path{bench_official/README_RUN.md}.
 \item \textbf{In-memory pipeline.} The official inference path generates syndromes through its own
   datapipe and, for colour codes, requires a precomputed augmented detector-error-model bundle
   (\texttt{qec/precompute\_dem.py --code color}). Re-implementing that in a benchmark script would
@@ -546,9 +555,9 @@ Pre-decoder $\rightarrow$ residual $\rightarrow$ decoder chain & \textbf{measure
 Single-call and amortised decode latency & \textbf{measured} on one CPU core
   & Fig.~\ref{fig:latency}--\ref{fig:batch}, Tables~\ref{tab:latency-surface}--\ref{tab:latency-color} \\
 Pre-decoder LER reduction ($\ge 2\times$ colour, $\ge 2$--$4\times$ surface)
-  & \textbf{unverified by us (gated)} & Sec.~\ref{sec:gaps} \\
+  & \textbf{unverified by us (click-through gate)} & Sec.~\ref{sec:gaps} \\
 Up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$ (colour)
-  & \textbf{unverified by us (gated)} & model card \cite{nvidia_ising_decoder_colorcode} \\
+  & \textbf{unverified by us (click-through gate)} & model card \cite{nvidia_ising_decoder_colorcode} \\
 GPU decode latency / speed-up & \textbf{out of scope} (CPU only) & Section~\ref{sec:gaps} \\
 \bottomrule
 \end{tabular}
