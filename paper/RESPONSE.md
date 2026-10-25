@@ -2,7 +2,7 @@
 
 > Each round below describes the state of the manuscript *at that time*; later rounds supersede the
 > status words quoted in earlier ones (the current vocabulary is measured / reproduced in trend /
-> below the stated claim / not attempted, and the paper is 19 pages).
+> below the stated claim / not attempted, and the paper is 20 pages).
 
 Point-by-point mapping from the review to what changed in this revision. Every "measured" claim below
 is reproducible from the commands in `paper/main.tex` Appendix A and in `results/RESULTS.md`; the
@@ -131,7 +131,7 @@ measured; full pipeline not run at d = 31)"**, and the three status words
 | **N9** abstract length | cut to **187 words**; the former (v) is merged into (iv). |
 | **N10** appendix oracle pointer | the `--compare-oracle` line now has a comment pointing at `scripts/nvidia_oracle.py` and the Data-availability section. |
 
-The paper is 19 pages; the build is warning-clean apart from harmless MiKTeX update messages, and
+The paper is 20 pages; the build is warning-clean apart from harmless MiKTeX update messages, and
 re-running the generators leaves `git status` empty.
 
 ## Round 3 (after the GPU run) — the AI side is now measured, not promised
