@@ -556,10 +556,24 @@ gave 25 X-basis failures where this GPU box gave 30 on the ``same'' seed and sho
 cross-machine bit-reproducibility is not something we claim --- the plumbing check above is
 within-machine by construction.
 
-We therefore report a measured, statistically significant $\approx 1.6\times$ LER reduction at
-$d=13$ and no measurable reduction at $d=9$, under our conditions. That is neither the vendor's
-headline nor a refutation of it: it is what an independent run of their own code on their own data
-generator gives at the distances we can afford.
+\emph{The colour checkpoint is a different story, and it meets the claim.} The colour path is not
+the surface path: Chromobius decodes the residual on an in-memory torch datapipe fed by an
+augmented-DEM bundle that we precomputed with the vendor's own
+\path{qec/precompute_dem.py --code color} (\path{scripts/nv_run_color.py} drives it). At $d=9$ with
+\NvColorDNineLargeShots{} shots per basis, Chromobius alone gives \NvColorDNineLargeBaseline{} and
+the pre-decoded pipeline \NvColorDNineLargeAfter{} --- \NvColorDNineLargeErrorsBase{} to
+\NvColorDNineLargeErrorsAfter{} logical failures in \NvColorDNineLargeTotalShots{} shots, a
+\textbf{\NvColorDNineLargeRatio$\times$} reduction that is \NvColorDNineLargeSignificance{} --- with a
+\NvColorDNineLargeDensity\,\% smaller syndrome and a \NvColorDNineLargeDecodeSpeedup$\times$ decode-time
+speedup on the same runs. That is above the colour model card's ``at least $2\times$''. It also
+matters methodologically: the same apparatus, protocol and filing steps fail to reach the surface
+model's claim while reproducing the colour one, so the discrepancy in Section~\ref{sec:vendor} is
+about the checkpoint, not about hostility in our setup.
+
+We therefore report a measured, statistically significant $\approx 1.6\times$ LER reduction for the
+surface checkpoint at $d=13$, none at $d=9$, and $\NvColorDNineLargeRatio\times$ for the colour
+checkpoint at $d=9$ --- under our conditions, which is neither the vendor's headline taken on faith
+nor a blanket refutation of it.
 
 \input{generated/tab_nv}
 
@@ -626,11 +640,13 @@ Vendor checkpoint through the vendor pipeline & \textbf{measured} on an A800
   & Table~\ref{tab:nv}, Sec.~\ref{sec:vendor} \\
 Single-call and amortised decode latency & \textbf{measured} on one CPU core
   & Fig.~\ref{fig:latency}--\ref{fig:batch}, Tables~\ref{tab:latency-surface}--\ref{tab:latency-color} \\
-Pre-decoder LER reduction ($\ge 2\times$ colour, $\ge 2$--$4\times$ surface)
+Pre-decoder LER reduction: colour ($\ge 2\times$)
+  & \textbf{measured and met}: \NvColorDNineLargeRatio$\times$ at $d=9$ & Sec.~\ref{sec:vendor} \\
+Pre-decoder LER reduction: surface ($\ge 2$--$4\times$)
   & \textbf{below the stated claim} at $d\le13$: \NvDThirteenAccLargeRatio$\times$ at $d=13$,
   none at $d=9$ & Sec.~\ref{sec:vendor} \\
 Up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$ (colour)
-  & \textbf{not attempted} (colour pipeline; $d>13$ out of scope here)
+  & \textbf{not attempted} ($d=31$ out of scope here)
   & model card \cite{nvidia_ising_decoder_colorcode} \\
 GPU decode latency / speed-up & \textbf{out of scope} (CPU only) & Section~\ref{sec:gaps} \\
 \bottomrule

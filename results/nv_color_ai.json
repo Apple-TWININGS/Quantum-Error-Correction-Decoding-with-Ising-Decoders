@@ -1,0 +1,79 @@
+[
+  {
+    "label": "color-d9-200k-gpu",
+    "code": "color",
+    "distance": 9,
+    "shots_per_basis": 200000,
+    "checkpoint": "ColorCode-1-Fast (model B, R=13)",
+    "notes": "GPU A800, vendor colour pipeline (Chromobius on the residual), p=0.003, augmented-DEM bundles from qec/precompute_dem.py",
+    "basis": {
+      "X": {
+        "shots": 200000,
+        "errors_predecoded": 3969,
+        "errors_baseline": 9912,
+        "ler_predecoded": 0.019845,
+        "ler_baseline": 0.04956,
+        "ratio_baseline_over_predecoded": 2.497354497354497,
+        "base_ci95": [
+          0.04861742773195939,
+          0.05051987603870978
+        ],
+        "after_ci95": [
+          0.01924291578678646,
+          0.020465529493396598
+        ],
+        "density_reduction_pct": 88.41339912511329,
+        "decode_speedup": 4.195907057602834,
+        "single_shot_speedup": 4.013812061698964,
+        "baseline_us_per_round": 18.86288569619258,
+        "predecoder_us_per_round": 4.495544214215544
+      },
+      "Z": {
+        "shots": 200000,
+        "errors_predecoded": 4631,
+        "errors_baseline": 10410,
+        "ler_predecoded": 0.023155,
+        "ler_baseline": 0.05205,
+        "ratio_baseline_over_predecoded": 2.2478946231915353,
+        "base_ci95": [
+          0.051085057005337234,
+          0.05303215111132925
+        ],
+        "after_ci95": [
+          0.022504963843706604,
+          0.023823354281958833
+        ],
+        "density_reduction_pct": 88.14870642000302,
+        "decode_speedup": 4.496847809813289,
+        "single_shot_speedup": 4.4013150171186926,
+        "baseline_us_per_round": 18.641222322152718,
+        "predecoder_us_per_round": 4.145397645317845
+      }
+    },
+    "aggregate": {
+      "bases": [
+        "X",
+        "Z"
+      ],
+      "shots_total": 400000,
+      "errors_baseline": 20322,
+      "errors_predecoded": 8600,
+      "ler_baseline": 0.050805,
+      "ler_predecoded": 0.0215,
+      "ratio_baseline_over_predecoded": 2.3630232558139537,
+      "base_ci95": [
+        0.0501287583446681,
+        0.051489869710028065
+      ],
+      "after_ci95": [
+        0.021055078252278463,
+        0.021954112687451757
+      ],
+      "z": 70.20748139293534,
+      "p_value": 0.0,
+      "significant_at_5pct": true
+    },
+    "source_json": "results\\gpu\\color_d9_200k.json",
+    "macro_key": "ColorDNineLarge"
+  }
+]

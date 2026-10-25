@@ -58,7 +58,9 @@ def main() -> int:
     ap.add_argument("--distance", type=int, default=5)
     ap.add_argument("--rounds", type=int, default=None)
     ap.add_argument("--model-id", default=None, help="registry id; auto-detected from checkpoint metadata by default")
-    ap.add_argument("--samples-dir", required=True)
+    ap.add_argument("--samples-dir", default=None,
+                    help="directory with samples_{X,Z}.dets + metadata (required for surface; "
+                         "the colour path samples in memory)")
     ap.add_argument("--decode-mode", required=True,
                     choices=["pymatching_only", "ising_decoding_pymatching", "ising_decoding_chromobius"])
     ap.add_argument("--checkpoint", default=None, help="safetensors path (required unless pymatching_only)")
@@ -74,9 +76,14 @@ def main() -> int:
     repo = Path(args.nvidia_repo).resolve()
     if not (repo / "code" / "workflows" / "run.py").is_file():
         raise SystemExit(f"not an NVIDIA/Ising-Decoding checkout: {repo}")
-    samples_dir = Path(args.samples_dir).resolve()
-    if not samples_dir.is_dir():
+    samples_dir = Path(args.samples_dir).resolve() if args.samples_dir else None
+    # Surface codes read our `.dets`; the colour path samples in memory through the official
+    # torch generator (their README: "the color-code inference pipeline ... Chromobius rather
+    # than reading .dets files"), so no samples directory is required for `--code color`.
+    if samples_dir is not None and not samples_dir.is_dir():
         raise SystemExit(f"samples dir not found: {samples_dir}")
+    if samples_dir is None and args.code == "surface":
+        raise SystemExit("--samples-dir is required for code=surface")
     rounds = args.rounds or args.distance
     # Resolve every user path *before* chdir: the official code runs from the repo root.
     checkpoint = Path(args.checkpoint).resolve() if args.checkpoint else None
@@ -88,7 +95,8 @@ def main() -> int:
     os.chdir(repo)  # hydra config paths and relative outputs are repo-relative
 
     # --- environment contract of the official pipeline ---
-    os.environ["PREDECODER_STIM_SAMPLES_DIR"] = str(samples_dir)
+    if samples_dir is not None:
+        os.environ["PREDECODER_STIM_SAMPLES_DIR"] = str(samples_dir)
     os.environ["PREDECODER_DECODE_MODE"] = args.decode_mode
     os.environ["PREDECODER_INFERENCE_NUM_WORKERS"] = os.environ.get("PREDECODER_INFERENCE_NUM_WORKERS", "0")
     os.environ["TORCH_COMPILE"] = os.environ.get("TORCH_COMPILE", "0")

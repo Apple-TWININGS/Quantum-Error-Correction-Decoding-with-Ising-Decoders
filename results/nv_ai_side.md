@@ -65,6 +65,33 @@ measure 1.58× at d=13 and none at d=9, under the public configuration.
   the same seed and shot count), so the plumbing check is within-machine by construction;
 - no correlated matching, and no comparison against the vendor's GB300 latency numbers.
 
+## Colour code: a different path, and a claim that *is* met
+
+The colour pipeline is not the surface one: it decodes the residual with **Chromobius** on an
+in-memory torch datapipe fed by an **augmented-DEM bundle**, so it reads no `.dets` files. The
+bundle is built once per `(distance, rounds, basis)` with the vendor's own script:
+
+```bash
+cd <repo>   # frames_data must live at the repo root; the public validator points there
+PYTHONPATH=code python code/qec/precompute_dem.py --code color \
+    --distance 9 --n_rounds 9 --basis X --dem_output_dir frames_data   # and --basis Z
+python scripts/nv_run_color.py --nvidia-repo <repo> --code color ... # driver in this repo
+```
+
+Result (A800, model **B** cascade, R=13, p=0.003, `results/gpu/color_d9_200k.json`):
+
+| basis | Chromobius | + pre-decoder | ratio |
+|---|---|---|---|
+| X | 4.956e-2 (9912/200000) | 1.985e-2 (3969/200000) | **2.50×** |
+| Z | 5.205e-2 (10410/200000) | 2.315e-2 (4631/200000) | **2.25×** |
+| pooled | 5.081e-2 (20322/400000) | 2.150e-2 (8600/400000) | **2.36×**, z = 70 |
+
+Syndrome density falls by **88.3 %**, and the decode time by **4.3×** (18.8 → 4.4 µs per round) on the
+same runs. So the colour model card's "at least 2×" **is met at d = 9**, while the surface model
+stays below its own "at least 2×" at d ≤ 13 — under one protocol, one machine and one filing
+convention. That asymmetry is the honest summary: the apparatus reproduces what holds and declines
+to reproduce what does not.
+
 ## Cost (measured, CPU vs GPU)
 
 | quantity | value |
@@ -72,10 +99,10 @@ measure 1.58× at d=13 and none at d=9, under the public configuration.
 | Surface Fast forward, d=9, CPU | 16.05 ms/shot |
 | Full pipeline, d=9, **CPU** | **0.66 s/shot** (~41× the network) |
 | Full pipeline, d=13, **A800** | ~2–4 s per 1 000 shots (400 k-shot runs finish in minutes) |
+| Colour forward, d=13, **CPU** | 151 ms/shot (hence the GPU) |
 
 The CPU path is why the first attempt could only afford 2 000 shots; on the GPU the same 400 000-shot
-runs take minutes. Colour is still unmeasured: its network alone costs ~151 ms/shot on CPU, and its
-pipeline additionally needs the augmented-DEM precompute.
+runs take minutes.
 
 ## Reproduce
 

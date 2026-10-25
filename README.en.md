@@ -10,7 +10,7 @@
 >
 > **Chinese version:** see [README.md](README.md).
 >
-> **Paper (English, 18 pages, all figures generated from measurements):**
+> **Paper (English, 19 pages, all figures generated from measurements):**
 > [`paper/main.pdf`](paper/main.pdf) &nbsp;|&nbsp; source [`paper/main.tex`](paper/main.tex)
 >
 > **Measured in this repository (CPU, reproducible):**
@@ -39,7 +39,7 @@
 
 | File | Purpose |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (18 pages, English) |
+| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (19 pages, English) |
 | [`paper/main.tex`](paper/main.tex) | LaTeX source; **every measured number is a macro from `paper/generated/macros.tex`, none is typed by hand** |
 | [`paper/generated/`](paper/generated/) | Macros + tables generated from `results/*.jsonl` by `scripts/make_tables.py` |
 | [`paper/figures/`](paper/figures/) | Vector figures generated from the measurement rows by `scripts/make_figures.py` |
@@ -220,10 +220,11 @@ compare against a classical global decoder.
       oracle unit test gives exactly zero error, a partial oracle interpolates monotonically, and the
       weak stand-in is worse than MWPM (a reported negative result).
 - [x] Obtain the **vendor weights** and drive NVIDIA's own inference pipeline on an A800 GPU:
-      **d=13 + Accurate (R=13) gives 1.58× (175→111 failures in 800k shots, p=1.5e-4)**, d=9 + Fast
-      shows no resolvable change, and the throughput claim (1.4–2.8×) reproduces — see
-      `results/nv_ai_side.md`.
-- [ ] Colour checkpoint (needs the augmented-DEM precompute) and d ≥ 17:
+      **colour d=9 + model B gives 2.36× (20322→8600 failures in 400k shots, z=70), which meets the
+      vendor's "at least 2×"**; **surface d=13 + Accurate gives 1.58× (175→111 in 800k shots,
+      p=1.5e-4)**, below that claim, while d=9 + Fast shows no resolvable change. Throughput
+      reproduces (1.4–2.8× surface, 4.2–4.5× colour) — see `results/nv_ai_side.md`.
+- [ ] d ≥ 17 (and the colour checkpoint's d = 31 headline):
 
   The three public checkpoints are **auto-gated** on Hugging Face: accepting the terms on each
   model page is granted automatically, after which `HF_TOKEN` authorises the download (this
@@ -348,7 +349,7 @@ pip install stim pymatching chromobius matplotlib
       PyMatching 4.60 → 16.90 µs, Chromobius 157.70 → 3548.05 µs
 - [x] Phase 1a‴: **full pre-decoder chain** with a public stand-in (`scripts/toy_precoder.py`):
       oracle unit test exact, partial oracle monotone, weak stand-in worse than MWPM (negative result)
-- [x] Paper: `paper/main.pdf` (18 pages; every number generated from measurements, with an explicit
+- [x] Paper: `paper/main.pdf` (19 pages; every number generated from measurements, with an explicit
       "unverified by us" section)
 - [x] Phase 1b: vendor weights obtained, vendor pipeline run on GPU (d=13: **1.58×**, d=9: none)
 - [ ] Phase 1b (rest): colour checkpoint and d ≥ 17 (scripts ready; see the

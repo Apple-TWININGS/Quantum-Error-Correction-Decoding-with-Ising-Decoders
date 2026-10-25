@@ -156,6 +156,18 @@ Consequences:
    plumbing check in §4.6 is therefore stated as a within-machine comparison by construction.
 4. Abstract and conclusion now carry the 1.6× figure instead of a promise to measure it.
 
+**And the colour checkpoint, run the same way, meets its claim.** The colour path is different code
+(Chromobius on the residual, augmented-DEM bundle from the vendor's own `precompute_dem.py --code
+color`, in-memory datapipe, no `.dets`), driven by the new `scripts/nv_run_color.py`. At d = 9 with
+200 000 shots per basis: Chromobius alone 5.081e-2 (20322/400000), pre-decoded 2.150e-2
+(8600/400000), **2.36×**, z = 70; per basis 2.50× (X) and 2.25× (Z); syndrome density −88.3 % and
+decode time −4.3× on the same runs. That is *above* the colour model card's "at least 2×".
+
+This asymmetry is the most useful outcome of the round: one protocol, one machine, one filing
+convention reproduces the colour claim and fails to reach the surface claim at d ≤ 13. It rules out
+"the benchmark is set up to make the vendor look bad" as an explanation, and it lets the paper say
+which claim survives an independent check.
+
 ## What changed between the first and second revision (context for N1)
 
 **Correction made in the first revision:** an earlier draft described the checkpoints as "gated" in a

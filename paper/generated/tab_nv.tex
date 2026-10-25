@@ -2,13 +2,14 @@
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{The vendor pre-decoders, run through the vendor's own inference pipeline on a single A800 GPU (weights downloaded from the auto-gated Hugging Face repositories, samples generated with their circuit generator and 25-parameter noise model, residual decoded with PyMatching by their code). ``Baseline'' is the same pipeline with the pre-decoder disabled, so the two columns differ only by the neural stage. Rows with the same $(d,\text{model})$ at different shot counts are independent draws and are reported to show how little a small run resolves; the largest run per configuration is the one quoted in the text.}
+\caption{The vendor pre-decoders, run through the vendor's own inference pipeline on a single A800 GPU (weights downloaded from the auto-gated Hugging Face repositories, samples generated with their circuit generator and 25-parameter noise model; the surface rows decode the residual with PyMatching, the colour rows with Chromobius, both by their code). ``Baseline'' is the same pipeline with the pre-decoder disabled, so the two columns differ only by the neural stage. Rows with the same $(d,\text{model})$ at different shot counts are independent draws and are reported to show how little a small run resolves; the largest run per configuration is the one quoted in the text.}
 \label{tab:nv}
 \begin{tabular}{lrrrrrr}
 \toprule
 run & $d$ & model & shots/basis & baseline & after & ratio \\
 \midrule
 d9-fast-400k-gpu & 9 & Fast (R=9) & 400\,000 & $1.19\times10^{-3}$ & $1.25\times10^{-3}$ & 0.95 \\
+color-d9-200k-gpu & 9 & Colour B (R=13) & 200\,000 & $5.08\times10^{-2}$ & $2.15\times10^{-2}$ & 2.36 \\
 d9-fast-100k-gpu & 9 & Fast (R=9) & 100\,000 & $1.24\times10^{-3}$ & $1.07\times10^{-3}$ & 1.15 \\
 d13-accurate-400k-gpu & 13 & Accurate (R=13) & 400\,000 & $2.19\times10^{-4}$ & $1.39\times10^{-4}$ & 1.58 \\
 d13-fast-400k-gpu & 13 & Fast (R=9) & 400\,000 & $2.19\times10^{-4}$ & $2.46\times10^{-4}$ & 0.89 \\

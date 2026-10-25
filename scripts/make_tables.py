@@ -395,12 +395,23 @@ def label_key(label: str) -> str:
     return "".join(part[:1].upper() + part[1:] for part in "".join(buf).split())
 
 
+def _nv_all_runs():
+    """Surface runs live in nv_ai_side.json, colour runs in nv_color_ai.json."""
+    runs = []
+    for name in ("nv_ai_side.json", "nv_color_ai.json"):
+        path = RESULTS / name
+        if not path.exists():
+            continue
+        try:
+            runs.extend(json.loads(path.read_text(encoding="utf-8")))
+        except Exception:
+            continue
+    return runs
+
+
 def tab_nv() -> str:
     """Vendor checkpoints, driven through the vendor pipeline (GPU, see nv_run_inference.py)."""
-    path = RESULTS / "nv_ai_side.json"
-    if not path.exists():
-        return ""
-    runs = json.loads(path.read_text(encoding="utf-8"))
+    runs = _nv_all_runs()
     if not runs:
         return ""
     lines = [
@@ -410,11 +421,12 @@ def tab_nv() -> str:
         "\\setlength{\\tabcolsep}{4pt}",
         "\\caption{The vendor pre-decoders, run through the vendor's own inference pipeline on a "
         "single A800 GPU (weights downloaded from the auto-gated Hugging Face repositories, samples "
-        "generated with their circuit generator and 25-parameter noise model, residual decoded with "
-        "PyMatching by their code). ``Baseline'' is the same pipeline with the pre-decoder disabled, "
-        "so the two columns differ only by the neural stage. Rows with the same $(d,\\text{model})$ at "
-        "different shot counts are independent draws and are reported to show how little a small run "
-        "resolves; the largest run per configuration is the one quoted in the text.}",
+        "generated with their circuit generator and 25-parameter noise model; the surface rows "
+        "decode the residual with PyMatching, the colour rows with Chromobius, both by their code). "
+        "``Baseline'' is the same pipeline with the pre-decoder disabled, so the two columns differ "
+        "only by the neural stage. Rows with the same $(d,\\text{model})$ at different shot counts "
+        "are independent draws and are reported to show how little a small run resolves; the largest "
+        "run per configuration is the one quoted in the text.}",
         "\\label{tab:nv}",
         "\\begin{tabular}{lrrrrrr}",
         "\\toprule",
@@ -434,6 +446,8 @@ def tab_nv() -> str:
         model_id = str(run.get("model_id_reported_by_pipeline", "?"))
         model = {"1": "Fast (R=9)", "4": "Accurate (R=13)",
                  "11": "Colour (cascade)", "B": "Colour (cascade)"}.get(model_id, model_id)
+        if run.get("code") == "color":
+            model = "Colour B (R=13)"
         lines.append(
             f"{label} & {run.get('distance', '?')} & {model} & "
             f"{thousand(run.get('shots_per_basis', 0))} & "
@@ -717,33 +731,37 @@ def main() -> int:
         macros.append(_macro("NvCheckAgree", "agrees" if check.get("all_agree") else "disagrees"))
 
     # ---- vendor checkpoints driven through the vendor pipeline (AI side) ----
-    nv_path = RESULTS / "nv_ai_side.json"
-    if nv_path.exists():
-        runs = json.loads(nv_path.read_text(encoding="utf-8"))
-        for run in runs:
-            label = str(run.get("label", ""))
-            key = str(run.get("macro_key") or label_key(label))
-            basis = run.get("basis", {})
-            agg = run.get("aggregate") or {}
-            avg = agg or basis.get("Avg") or basis.get("X")
-            if not avg or not key:
-                continue
+    for run in _nv_all_runs():
+        label = str(run.get("label", ""))
+        key = str(run.get("macro_key") or label_key(label))
+        basis = run.get("basis", {})
+        agg = run.get("aggregate") or {}
+        avg = agg or basis.get("Avg") or basis.get("X")
+        if not avg or not key:
+            continue
+        macros += [
+            _macro(f"Nv{key}Baseline", sci(avg["ler_baseline"])),
+            _macro(f"Nv{key}After", sci(avg["ler_predecoded"])),
+            _macro(f"Nv{key}Ratio", f"{avg['ratio_baseline_over_predecoded']:.2f}"),
+            _macro(f"Nv{key}Shots", thousand(run.get("shots_per_basis", 0))),
+            _macro(f"Nv{key}Distance", str(run.get("distance", "?"))),
+        ]
+        if agg:
             macros += [
-                _macro(f"Nv{key}Baseline", sci(avg["ler_baseline"])),
-                _macro(f"Nv{key}After", sci(avg["ler_predecoded"])),
-                _macro(f"Nv{key}Ratio", f"{avg['ratio_baseline_over_predecoded']:.2f}"),
-                _macro(f"Nv{key}Shots", thousand(run.get("shots_per_basis", 0))),
-                _macro(f"Nv{key}Distance", str(run.get("distance", "?"))),
+                _macro(f"Nv{key}ErrorsBase", str(agg["errors_baseline"])),
+                _macro(f"Nv{key}ErrorsAfter", str(agg["errors_predecoded"])),
+                _macro(f"Nv{key}TotalShots", thousand(agg["shots_total"])),
+                _macro(f"Nv{key}Pvalue", sci(agg["p_value"])),
+                _macro(f"Nv{key}Significance",
+                       "significant" if agg["significant_at_5pct"] else "not significant"),
             ]
-            if agg:
-                macros += [
-                    _macro(f"Nv{key}ErrorsBase", str(agg["errors_baseline"])),
-                    _macro(f"Nv{key}ErrorsAfter", str(agg["errors_predecoded"])),
-                    _macro(f"Nv{key}TotalShots", thousand(agg["shots_total"])),
-                    _macro(f"Nv{key}Pvalue", sci(agg["p_value"])),
-                    _macro(f"Nv{key}Significance",
-                           "significant" if agg["significant_at_5pct"] else "not significant"),
-                ]
+        # colour runs additionally report syndrome-density reduction and decode-time speedup
+        for label_name, macro_name in (("density_reduction_pct", "Density"),
+                                       ("decode_speedup", "DecodeSpeedup")):
+            values = [row.get(label_name) for row in basis.values()
+                      if isinstance(row.get(label_name), (int, float))]
+            if values:
+                macros.append(_macro(f"Nv{key}{macro_name}", f"{sum(values) / len(values):.1f}"))
 
     # ---- measured cost of the vendor pipeline on CPU ----
     cost_path = RESULTS / "nv_cost.json"

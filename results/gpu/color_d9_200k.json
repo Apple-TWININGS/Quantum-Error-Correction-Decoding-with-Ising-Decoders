@@ -1,0 +1,236 @@
+{
+  "X": {
+    "num_shots": 200000,
+    "n_rounds": 9,
+    "logical_errors": 3969,
+    "chromobius_errors": 9912,
+    "logical_error_rate (mean)": 0.0022050000000000004,
+    "logical_error_rate (stderr)": 3.4650972208583125e-05,
+    "chromobius_error_rate (mean)": 0.005506666666666667,
+    "chromobius_error_rate (stderr)": 5.392255901170094e-05,
+    "chromobius_timing": {
+      "detector_array_shape": [
+        2048,
+        540
+      ],
+      "packed_detector_array_shape": [
+        2048,
+        68
+      ],
+      "total_samples_decoded": 200000,
+      "num_batches": 98,
+      "n_rounds_per_sample": 9,
+      "total_rounds_decoded": 1800000,
+      "baseline_detector_density_mean": 0.10570695410881724,
+      "residual_detector_density_mean": 0.012247842869588308,
+      "density_reduction_pct": 88.41339912511329,
+      "floor_us_per_round": 0.01146543379743687,
+      "baseline_decode_time_total_ms": 33953.19425314665,
+      "predecoder_decode_time_total_ms": 8091.979585587978,
+      "baseline_decode_time_us_per_round": 18.86288569619258,
+      "predecoder_decode_time_us_per_round": 4.495544214215544,
+      "baseline_above_floor_us_per_round": 18.851420262395145,
+      "predecoder_above_floor_us_per_round": 4.484078780418107,
+      "time_saved_pct": 76.16725093593206,
+      "total_speedup": 4.195907057602834,
+      "density_dependent_speedup": 4.204078738473322,
+      "batch_time_variability": {
+        "baseline": {
+          "min_us_per_round": 18.28958011174109,
+          "max_us_per_round": 19.990685460571616,
+          "std_us_per_round": 0.29416326329062353,
+          "range_us_per_round": 1.7011053488305272
+        },
+        "predecoder": {
+          "min_us_per_round": 4.117198841413483,
+          "max_us_per_round": 5.968159206935929,
+          "std_us_per_round": 0.21531756530140048,
+          "range_us_per_round": 1.8509603655224458
+        }
+      },
+      "single_shot_latency": {
+        "samples_timed": 4096,
+        "warmup_iterations": 50,
+        "original_syndromes": {
+          "shots": 4096,
+          "sum_us_per_round": 78468.16091073884,
+          "sum_sq_us_per_round": 1727018.373285639,
+          "avg_us_per_round": 19.15726584734835,
+          "variance_us_per_round_sq": 54.647852055215466,
+          "min_us_per_round": 3.923144605424669,
+          "max_us_per_round": 63.692116075091896
+        },
+        "residual_syndromes": {
+          "shots": 4096,
+          "sum_us_per_round": 19549.535380469428,
+          "sum_sq_us_per_round": 171098.11411194125,
+          "avg_us_per_round": 4.772835786247419,
+          "variance_us_per_round_sq": 18.99667693370616,
+          "min_us_per_round": 0.25207797686258954,
+          "max_us_per_round": 28.614368703630237
+        },
+        "baseline_mean_us_per_round": 19.15726584734835,
+        "baseline_std_us_per_round": 7.392418552491158,
+        "baseline_min_us_per_round": 3.923144605424669,
+        "baseline_max_us_per_round": 63.692116075091896,
+        "predecoder_mean_us_per_round": 4.772835786247419,
+        "predecoder_std_us_per_round": 4.358517745025957,
+        "predecoder_min_us_per_round": 0.25207797686258954,
+        "predecoder_max_us_per_round": 28.614368703630237,
+        "speedup": 4.013812061698964
+      },
+      "inclusive_timing": {
+        "breakdown_total_ms": {
+          "dataloader_batch_time": 29376.225236803293,
+          "batch_to_device_time": 455.58812096714973,
+          "baseline_pack_time": 39.25344720482826,
+          "model_forward_time": 26509.83891263604,
+          "prediction_sampling_time": 30.61831369996071,
+          "syndrome_reconstruction_time": 160.92272475361824,
+          "residual_assembly_time": 140.12319222092628,
+          "residual_pack_time": 24.941660463809967
+        },
+        "breakdown_us_per_round": {
+          "dataloader_batch_time": 16.320125131557386,
+          "batch_to_device_time": 0.2531045116484165,
+          "baseline_pack_time": 0.021807470669349033,
+          "model_forward_time": 14.727688284797802,
+          "prediction_sampling_time": 0.017010174277755946,
+          "syndrome_reconstruction_time": 0.08940151375201014,
+          "residual_assembly_time": 0.0778462179005146,
+          "residual_pack_time": 0.013856478035449982
+        },
+        "measurement_note": "Diagnostics attribution only: measured with synchronous baseline decode and per-stage GPU synchronization, unlike production where baseline decode overlaps model forward.",
+        "dataloader_batch_time_note": "dataloader_batch_time includes the observed time for next(loader_iter); with worker prefetching, batch 0 can include one-time worker startup and dataset materialization.",
+        "input_preprocess_time_total_ms": 29831.813357770443,
+        "input_preprocess_time_us_per_round": 16.5732296432058,
+        "output_postprocess_time_total_ms": 356.6058911383152,
+        "output_postprocess_time_us_per_round": 0.19811438396573067,
+        "baseline_inclusive_time_total_ms": 33992.44770035148,
+        "baseline_inclusive_time_us_per_round": 18.884693166861933,
+        "predecoder_inclusive_time_total_ms": 34958.424389362335,
+        "predecoder_inclusive_time_us_per_round": 19.421346882979076,
+        "diagnostics_total_time_total_ms": 98782.68544748425,
+        "diagnostics_total_time_us_per_round": 54.87926969304681,
+        "inclusive_total_speedup": 0.9723678424904985
+      }
+    }
+  },
+  "Z": {
+    "num_shots": 200000,
+    "n_rounds": 9,
+    "logical_errors": 4631,
+    "chromobius_errors": 10410,
+    "logical_error_rate (mean)": 0.0025727777777777776,
+    "logical_error_rate (stderr)": 3.736609506203699e-05,
+    "chromobius_error_rate (mean)": 0.005783333333333333,
+    "chromobius_error_rate (stderr)": 5.518811684358092e-05,
+    "chromobius_timing": {
+      "detector_array_shape": [
+        2048,
+        540
+      ],
+      "packed_detector_array_shape": [
+        2048,
+        68
+      ],
+      "total_samples_decoded": 200000,
+      "num_batches": 98,
+      "n_rounds_per_sample": 9,
+      "total_rounds_decoded": 1800000,
+      "baseline_detector_density_mean": 0.10458363075645602,
+      "residual_detector_density_mean": 0.012394513117567616,
+      "density_reduction_pct": 88.14870642000302,
+      "floor_us_per_round": 0.011328948959190814,
+      "baseline_decode_time_total_ms": 33554.2001798749,
+      "predecoder_decode_time_total_ms": 7461.715761572123,
+      "baseline_decode_time_us_per_round": 18.641222322152718,
+      "predecoder_decode_time_us_per_round": 4.145397645317845,
+      "baseline_above_floor_us_per_round": 18.62989337319353,
+      "predecoder_above_floor_us_per_round": 4.134068696358654,
+      "time_saved_pct": 77.76220049480571,
+      "total_speedup": 4.496847809813289,
+      "density_dependent_speedup": 4.506430526808372,
+      "batch_time_variability": {
+        "baseline": {
+          "min_us_per_round": 17.997558744456104,
+          "max_us_per_round": 19.717326722457074,
+          "std_us_per_round": 0.31494181400405047,
+          "range_us_per_round": 1.71976797800097
+        },
+        "predecoder": {
+          "min_us_per_round": 3.9205891274226206,
+          "max_us_per_round": 4.435038944292399,
+          "std_us_per_round": 0.11368335663997775,
+          "range_us_per_round": 0.5144498168697789
+        }
+      },
+      "single_shot_latency": {
+        "samples_timed": 4096,
+        "warmup_iterations": 50,
+        "original_syndromes": {
+          "shots": 4096,
+          "sum_us_per_round": 77435.49264139599,
+          "sum_sq_us_per_round": 1682735.515591269,
+          "avg_us_per_round": 18.905149570653318,
+          "variance_us_per_round_sq": 53.4324652328335,
+          "min_us_per_round": 3.645817438761393,
+          "max_us_per_round": 61.671353048748436
+        },
+        "residual_syndromes": {
+          "shots": 4096,
+          "sum_us_per_round": 17593.717409504785,
+          "sum_sq_us_per_round": 145166.43067591716,
+          "avg_us_per_round": 4.295341164429879,
+          "variance_us_per_round_sq": 16.99521661819894,
+          "min_us_per_round": 0.2491805288526747,
+          "max_us_per_round": 37.2363461388482
+        },
+        "baseline_mean_us_per_round": 18.905149570653318,
+        "baseline_std_us_per_round": 7.309751379686829,
+        "baseline_min_us_per_round": 3.645817438761393,
+        "baseline_max_us_per_round": 61.671353048748436,
+        "predecoder_mean_us_per_round": 4.295341164429879,
+        "predecoder_std_us_per_round": 4.12252551456009,
+        "predecoder_min_us_per_round": 0.2491805288526747,
+        "predecoder_max_us_per_round": 37.2363461388482,
+        "speedup": 4.4013150171186926
+      },
+      "inclusive_timing": {
+        "breakdown_total_ms": {
+          "dataloader_batch_time": 29103.24775800109,
+          "batch_to_device_time": 460.9546959400177,
+          "baseline_pack_time": 31.706862151622772,
+          "model_forward_time": 26255.144950002432,
+          "prediction_sampling_time": 23.86891469359398,
+          "syndrome_reconstruction_time": 50.77260360121727,
+          "residual_assembly_time": 75.84870234131813,
+          "residual_pack_time": 23.87266978621483
+        },
+        "breakdown_us_per_round": {
+          "dataloader_batch_time": 16.168470976667273,
+          "batch_to_device_time": 0.25608594218889874,
+          "baseline_pack_time": 0.017614923417568207,
+          "model_forward_time": 14.58619163889024,
+          "prediction_sampling_time": 0.013260508163107766,
+          "syndrome_reconstruction_time": 0.02820700200067626,
+          "residual_assembly_time": 0.042138167967398964,
+          "residual_pack_time": 0.013262594325674905
+        },
+        "measurement_note": "Diagnostics attribution only: measured with synchronous baseline decode and per-stage GPU synchronization, unlike production where baseline decode overlaps model forward.",
+        "dataloader_batch_time_note": "dataloader_batch_time includes the observed time for next(loader_iter); with worker prefetching, batch 0 can include one-time worker startup and dataset materialization.",
+        "input_preprocess_time_total_ms": 29564.202453941107,
+        "input_preprocess_time_us_per_round": 16.42455691885617,
+        "output_postprocess_time_total_ms": 174.3628904223442,
+        "output_postprocess_time_us_per_round": 0.0968682724568579,
+        "baseline_inclusive_time_total_ms": 33585.90704202652,
+        "baseline_inclusive_time_us_per_round": 18.658837245570286,
+        "predecoder_inclusive_time_total_ms": 33891.2236019969,
+        "predecoder_inclusive_time_us_per_round": 18.828457556664944,
+        "diagnostics_total_time_total_ms": 97041.33309796453,
+        "diagnostics_total_time_us_per_round": 53.9118517210914,
+        "inclusive_total_speedup": 0.9909912795254643
+      }
+    }
+  }
+}

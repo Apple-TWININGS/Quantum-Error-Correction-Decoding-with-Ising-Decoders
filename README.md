@@ -5,7 +5,7 @@
 > 从复现官方基准（对比全局解码器）到硬件集成（延迟预算权衡），再到探索性微调，逐步推进实时量子纠错的工程化。
 >
 > **English version:** see [README.en.md](README.en.md).
-> **论文（英文，18 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
+> **论文（英文，19 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
 >
 > **本仓库实测（CPU，可复现）**：
 > - **Surface code 阈值 1.27%**（95% 区间 **1.23%–1.32%**，由曲线拟合求交 + bootstrap 给出；
@@ -30,7 +30,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（18 页，英文） |
+| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（19 页，英文） |
 | [`paper/main.tex`](paper/main.tex) | LaTeX 源码；**正文数字全部来自 `paper/generated/macros.tex` 的宏，没有手抄数字** |
 | [`paper/generated/`](paper/generated/) | 由 `scripts/make_tables.py` 从 `results/*.jsonl` 自动生成的宏与表格（勿手改） |
 | [`paper/figures/`](paper/figures/) | 由 `scripts/make_figures.py` 从实测行生成的矢量图（PDF + PNG） |
@@ -70,11 +70,13 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
    oracle 单元测试 LER **精确为 0**、部分 oracle 单调插值（两者任一记账错误都会失败）；
    弱 MLP 比 MWPM 更差 —— 证明测量装置能分辨预解码器质量，缺的从来不是方法。
 6. **官方权重 + 官方管线（A800 GPU 实测）**：下载三个 checkpoint（1.8–5.9 MB，开放许可、auto-gated），
-   用 NVIDIA 自己的代码跑完 400k shots/基：
-   - **d=13 + Accurate（R=13）**：LER **2.19e-4 → 1.39e-4 = 1.58×**（175→111 个失败 / 800k shots，
-     p=1.5e-4，显著）——**低于官方"至少 2×"**；
-   - **d=9 + Fast（R=9）**：**无可分辨变化**（0.95×，p=0.29）；
-   - **吞吐**复现：管线自报 PyMatching 加速 **1.4–2.8×**。
+   用 NVIDIA 自己的代码跑：
+   - **colour d=9 + Colour B（R=13）**：Chromobius 5.08e-2 → 2.15e-2 = **2.36×**（20322→8600 失败 /
+     400k shots，z=70），**达到**官方"至少 2×"；同批运行 syndrome 密度降 88.3%、解码加速 4.3×；
+   - **surface d=13 + Accurate（R=13）**：2.19e-4 → 1.39e-4 = **1.58×**（175→111 失败 / 800k shots，
+     p=1.5e-4，显著）——**低于**官方"至少 2×"；
+   - **surface d=9 + Fast（R=9）**：**无可分辨变化**（0.95×，p=0.29）；
+   - **吞吐**复现：管线自报加速 1.4–2.8×（surface）、4.2–4.5×（colour）。
    见 [`results/nv_ai_side.md`](results/nv_ai_side.md) 与 `results/gpu/`。
 
 **边界条件（写清而不是藏起来）**：噪声是公开 config 的 25 参数模型（p=0.003）+ 厂商生成器；
@@ -288,7 +290,7 @@ export NV_ISING_CODECODE_DIR="$(pwd)/ising-decoding/code"   # 或运行时传 --
       Chromobius 157.70→3548.05 µs，并报告重复间范围
 - [x] 第一阶段 a‴：**预解码器全链路**（`toy_precoder.py`，公开 stand-in）：
       oracle 单测 LER 精确 0、部分 oracle 单调、弱 MLP 比 MWPM 更差（负结果）
-- [x] 论文：`paper/main.pdf`（英文 18 页；数字全部由实测数据生成；含"not resolved"清单）
+- [x] 论文：`paper/main.pdf`（英文 19 页；数字全部由实测数据生成；含"not resolved"清单）
 - [x] 第一阶段 b：**已取得官方权重并在 A800 上用官方管线实测**（d=13 为 **1.58×**，显著；
       d=9 无可分辨变化；吞吐加速 1.4–2.8× 复现）——见 `results/nv_ai_side.md`
 - [ ] 第一阶段 b（续）：色彩码 checkpoint（需 augmented-DEM 预计算）与 d≥17 的大码距
