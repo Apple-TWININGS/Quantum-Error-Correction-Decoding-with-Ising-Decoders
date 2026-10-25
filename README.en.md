@@ -30,9 +30,9 @@
 >   than MWPM (reported as a negative result).
 >
 > Numbers and commands: [`results/RESULTS.md`](results/RESULTS.md). The **vendor checkpoints were
-> obtained and run** through the vendor's own pipelines on an A800, and the outcome is split: the
-> colour checkpoint meets its stated "at least 2×" (2.36× at d = 9, 4.62× at d = 13), the surface
-> checkpoint does not at d ≤ 17 (1.58× at d = 13, 1.86× at d = 17 with p = 0.006). See
+> obtained and run** through the vendor's own pipelines on an A800. Both families meet the stated
+> "at least 2×", but the surface one needs distance: 1.58× at d = 13, 1.86× at d = 17, and
+> **2.25× at d = 21** (p = 0.006), while colour gives 2.36× at d = 9 and 4.62× at d = 13. See
 > [What is not measured](#what-is-not-measured).
 
 ---
@@ -128,9 +128,10 @@ vendor's numbers:
    (openly licensed, auto-gated, 1.8–5.9 MB), surface path via their `run_inference`, colour path via
    their `run_color` with the augmented-DEM bundle precomputed by their own script. The colour
    checkpoint **meets** its stated "at least 2×" (2.36× at d = 9, 4.62× at d = 13); the surface
-   checkpoint **does not** at d ≤ 17 (1.58× at d = 13; 1.86× at d = 17 with p = 0.006), and is
-   indistinguishable from the baseline at d = 9. Throughput reproduces: 1.4–2.8× (surface) and
-   4.3–4.8× (colour). Logs in `results/gpu/`, summary in `results/nv_ai_side.md`.
+   checkpoint **crosses it only at larger distance**: 1.58× at d = 13, 1.86× at d = 17 and
+   **2.25× at d = 21** (p = 0.006), and is indistinguishable from the baseline at d = 9.
+   Throughput reproduces: 1.4–3.2× (surface) and 4.3–4.8× (colour). Logs in `results/gpu/`,
+   summary in `results/nv_ai_side.md`.
 
 <a id="what-is-not-measured"></a>
 **What we measured on the AI side, and what is still out of reach:** the checkpoints are openly
@@ -140,9 +141,9 @@ weight assets). They were downloaded and run through NVIDIA's own pipelines on a
 ([`results/nv_ai_side.md`](results/nv_ai_side.md)), with the baseline column reproducing this
 repository's independently computed PyMatching failure counts exactly — so the pipeline really reads
 our samples. The result is **split**: the colour checkpoint meets and exceeds its stated "at least
-2×" (2.36× at d = 9, 4.62× at d = 13), while the surface checkpoint does not at d ≤ 17 (1.58× at
-d = 13, 1.86× at d = 17 with p = 0.006) and is indistinguishable from the baseline at d = 9. The
-throughput claim reproduces in both cases. What remains out of reach is stated as such: distances
+2×" (2.36× at d = 9, 4.62× at d = 13), while the surface checkpoint reaches it only once the
+distance is large enough: 1.58× at d = 13, 1.86× at d = 17 and **2.25× at d = 21** with p = 0.006,
+and nothing above the baseline at d = 9. The throughput claim reproduces in both cases. What remains out of reach is stated as such: distances
 beyond d = 17, the colour card's d = 31 headline, and GPU-vs-GB300 latency.
 
 ---
@@ -365,10 +366,11 @@ pip install stim pymatching chromobius matplotlib
       PyMatching 4.60 → 16.90 µs, Chromobius 157.70 → 3548.05 µs
 - [x] Phase 1a‴: **full pre-decoder chain** with a public stand-in (`scripts/toy_precoder.py`):
       oracle unit test exact, partial oracle monotone, weak stand-in worse than MWPM (negative result)
-- [x] Paper: `paper/main.pdf` (19 pages; every number generated from measurements, with an explicit
+- [x] Paper: `paper/main.pdf` (20 pages; every number generated from measurements, with an explicit
       "not attempted / below the stated claim" section)
 - [x] Phase 1b: vendor weights obtained, both vendor pipelines run on GPU — colour **2.36×** (d=9) /
-      **4.62×** (d=13), surface **1.58×** (d=13) / **1.86×** (d=17, p=0.006) / none at d=9
+      **4.62×** (d=13); surface **1.58×** (d=13) / **1.86×** (d=17) / **2.25×** (d=21, p=0.006) /
+      none at d=9
 - [ ] Phase 1b (rest): beyond d = 17, and the colour card's d = 31 headline (scripts ready)
 - [ ] Phase 2: decoder service + latency-budget trade-off (0.91M vs 1.79M
       surface-code checkpoints)

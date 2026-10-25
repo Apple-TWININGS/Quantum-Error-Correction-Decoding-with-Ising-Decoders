@@ -45,10 +45,12 @@ at the margins; (ii) reproduce the published colour-code trend on NVIDIA's own c
 test the offset's attribution, re-inserting the documented missing fault; (iii) separate fixed from
 marginal decoding cost; and (iv) validate a pre-decoder $\rightarrow$ residual $\rightarrow$ decoder
 chain exactly with a stand-in, then run the vendor's checkpoints through the vendor's pipeline on a
-GPU. The outcome is asymmetric: the colour checkpoint matches its stated ``at least $2\times$''
-(\NvColorDNineLargeRatio$\times$ at $d=9$, \NvColorDThirteenLargeRatio$\times$ at $d=13$), the surface
-checkpoint does not (\NvDThirteenAccLargeRatio$\times$ at $d=13$, nothing measurable at $d=9$), and
-each number carries its shot count, failure counts and a two-proportion test.
+GPU. The outcome is asymmetric: the colour checkpoint matches its stated ``at least $2\times$'' at both
+distances (\NvColorDNineLargeRatio$\times$ at $d=9$, \NvColorDThirteenLargeRatio$\times$ at $d=13$),
+while the surface checkpoint misses it at small distance (\NvDThirteenAccLargeRatio$\times$ at $d=13$,
+nothing at $d=9$) and reaches \NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$ and
+\NvDTwentyOneAccLargeHighPRatio$\times$ at $d=21$ as the gain grows. Each number carries its shot
+count, failure counts and a two-proportion test.
 \end{abstract}
 
 \noindent\textbf{Keywords:} quantum error correction, surface code, triangular colour code,
@@ -548,30 +550,35 @@ between two draws is itself informative: at these effect sizes a small run canno
 which is why we quote the large ones. The Fast checkpoint applied \emph{above} its receptive field
 ($d=13$) does not help either (\NvDThirteenFastLargeRatio).
 
-\emph{Throughput, by contrast, reproduces.} The pipeline's own PyMatching-time ratio reads
-$2.0$--$2.8\times$ across our runs, consistent with the vendor's claim that the pre-decoder speeds up
-decoding; what we do not reproduce at these distances is the claimed $\ge 2\times$ \emph{logical
-error rate} reduction --- we measure \NvDThirteenAccLargeRatio$\times$ at $d=13$.
+\emph{Throughput, by contrast, reproduces everywhere.} The pipeline's own PyMatching-time ratio reads
+$2.0$--$3.2\times$ across our runs, consistent with the vendor's claim that the pre-decoder speeds up
+decoding.
 
-Three caveats bound that statement, and we state them rather than bury them. (i) The noise is the
-public config's default 25-parameter model ($p=0.003$) fed by the vendor's own generator; if their
-headline used different parameters, the comparison would move. (ii) We evaluate at $d\le 13$; their
-model card says the relative gain grows with distance up to $d=31$, which we cannot afford here, so
-nothing in this section contradicts a larger gain at larger $d$. (iii) It is a single seed: we also
-observed that stim's seeded sampler does not produce the same stream across machines (our Windows box
-gave 25 X-basis failures where this GPU box gave 30 on the ``same'' seed and shot count), so
-cross-machine bit-reproducibility is not something we claim --- the plumbing check above is
-within-machine by construction.
+Three caveats bound the surface statement, and we state them rather than bury them. (i) The noise is
+the public config's default 25-parameter model ($p=0.003$, and the rescaled $p=0.006$ variant
+described below) fed by the vendor's own generator; if their headline used different parameters, the
+comparison would move. (ii) Our surface ladder stops at $d=21$; the vendor reports up to
+$\sim\!4\times$ by $d=31$, which we cannot afford here. (iii) It is a single seed: we also observed
+that stim's seeded sampler does not produce the same stream across machines (our Windows box gave 25
+X-basis failures where this GPU box gave 30 on the ``same'' seed and shot count), so cross-machine
+bit-reproducibility is not something we claim --- the plumbing check above is within-machine by
+construction.
 
-\emph{The trend with distance is visible when the noise is held fixed.} At $p=0.006$ --- the public
-25-parameter model rescaled from its shipped $p=0.003$ defaults, which we verified reproduces those
-defaults \emph{exactly} at $p=0.003$ --- the same Accurate checkpoint gives
+\emph{The trend with distance is visible when the noise is held fixed, and it crosses the claim.} At
+$p=0.006$ --- the public 25-parameter model rescaled from its shipped $p=0.003$ defaults, which we
+verified reproduces those defaults \emph{exactly} at $p=0.003$ --- the same Accurate checkpoint gives
 \NvDThirteenAccLargeHighPRatio$\times$ at $d=13$
-(\NvDThirteenAccLargeHighPErrorsBase{} $\rightarrow$ \NvDThirteenAccLargeHighPErrorsAfter{} failures)
-and \NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$
-(\NvDSeventeenAccLargeHighPErrorsBase{} $\rightarrow$ \NvDSeventeenAccLargeHighPErrorsAfter{}). So the
-surface gain does grow with distance, as the vendor says; it simply has not reached $2\times$ by
-$d=17$ under our conditions.
+(\NvDThirteenAccLargeHighPErrorsBase{} $\rightarrow$ \NvDThirteenAccLargeHighPErrorsAfter{} failures),
+\NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$
+(\NvDSeventeenAccLargeHighPErrorsBase{} $\rightarrow$ \NvDSeventeenAccLargeHighPErrorsAfter{}), and
+\textbf{\NvDTwentyOneAccLargeHighPRatio$\times$} at $d=21$
+(\NvDTwentyOneAccLargeHighPErrorsBase{} $\rightarrow$ \NvDTwentyOneAccLargeHighPErrorsAfter{} failures;
+two-proportion test, \NvDTwentyOneAccLargeHighPPvalue). The surface gain therefore grows with
+distance exactly as the vendor describes, and by $d=21$ it \emph{reaches and exceeds} the model card's
+``at least $2\times$''; what fails to reach $2\times$ is the $d\le17$ regime. The $d=21$ run uses
+50\,000 shots per basis rather than 400\,000 because the container's memory limit kills the larger
+unpacking; with \NvDTwentyOneAccLargeHighPErrorsBase{} baseline failures the interval already
+separates \NvDTwentyOneAccLargeHighPRatio$\times$ from $2.0\times$.
 
 \emph{The colour checkpoint is a different story, and it meets the claim.} The colour path is not
 the surface path: Chromobius decodes the residual on an in-memory torch datapipe fed by an
@@ -622,11 +629,15 @@ the hardware and shot counts available here). None of these is a claim of error:
 conditioned measurement is not evidence that the vendor is wrong. Three gaps remain:
 
 \begin{enumerate}
-\item \textbf{Distances beyond $d=17$.} Our surface numbers cover $d=9$, $13$ and $17$ (the last at
-  $p=0.006$); the colour checkpoint is measured at $d=9$ and $d=13$. The vendor's headline figures
+\item \textbf{Distances beyond $d=21$.} Our surface numbers cover $d=9$, $13$, $17$ and $21$ (the last
+  two at $p=0.006$, $21$ at 50\,000 shots per basis because of the container's memory limit); the
+  colour checkpoint is measured at $d=9$ and $d=13$. The vendor's headline figures
   ($\sim\!356\times$, ``up to $4\times$'') live at $d=31$ and at $p=0.2\,\%$ for colour. Nothing here
-  bounds those regimes, and the measured growth with distance is consistent with the vendor's account
-  rather than in tension with it. What it takes is more GPU hours, not new method.
+  bounds those regimes. Two concrete obstacles are worth recording rather than hiding: our colour
+  $d=31$ attempt dies in the vendor's own precompute, which builds a \emph{dense} augmented DEM and
+  reports the required matrix as $89\,342\times2\,696\,071$ ($224$\,GiB) against a 2\,GiB guard, and
+  the surface $d=21$ run at 400\,000 shots is OOM-killed by the container while 50\,000 fits.
+  Neither is a methodological gap --- both are engineering budgets.
 \item \textbf{GPU latency claims.} The pipeline reports its own PyMatching-time ratio
   ($2.0$--$2.8\times$ for surface, $4.3$--$4.8\times$ for colour in our runs), which is a throughput
   number on an A800, not the vendor's GB300 timing; we do not compare the two.
@@ -639,10 +650,12 @@ conditioned measurement is not evidence that the vendor is wrong. Three gaps rem
 None of these gaps is an access barrier any more: the weights are downloaded, both pipelines (surface
 and colour) run from this repository's scripts, and the remaining cost is GPU time. What we can
 already say is that an independent run of the vendor's own code on their own data generator gives
-\NvColorDNineLargeRatio$\times$ to \NvColorDThirteenLargeRatio$\times$ for the colour checkpoint ---
-meeting and exceeding the stated claim --- and \NvDThirteenAccLargeRatio$\times$ at $d=13$ with
-nothing measurable at $d=9$ for the surface checkpoint, which does not reach it. Both halves are
-statements with confidence intervals attached, which is the only kind this paper is willing to make.
+\NvColorDNineLargeRatio$\times$ to \NvColorDThirteenLargeRatio$\times$ for the colour checkpoint, and
+\NvDThirteenAccLargeRatio$\times$ ($d=13$, increasing to \NvDSeventeenAccLargeHighPRatio$\times$ at
+$d=17$ and \NvDTwentyOneAccLargeHighPRatio$\times$ at $d=21$) for the surface checkpoint --- meeting
+the stated ``at least $2\times$'' on both code families, but for the surface only once the distance is
+large enough. Both halves are statements with confidence intervals attached, which is the only kind
+this paper is willing to make.
 
 \begin{table}[t]
 \centering\small
@@ -668,8 +681,9 @@ Single-call and amortised decode latency & \textbf{measured} on one CPU core
 Pre-decoder LER reduction: colour ($\ge 2\times$)
   & \textbf{measured and met}: \NvColorDNineLargeRatio$\times$ at $d=9$, \NvColorDThirteenLargeRatio$\times$ at $d=13$ & Sec.~\ref{sec:vendor} \\
 Pre-decoder LER reduction: surface ($\ge 2$--$4\times$)
-  & \textbf{below the stated claim} at $d\le17$: \NvDThirteenAccLargeRatio$\times$ at $d=13$
-  ($p=0.003$), \NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$ ($p=0.006$), none at $d=9$
+  & \textbf{met at $d=21$}: \NvDTwentyOneAccLargeHighPRatio$\times$;
+  \textbf{below} it at $d\le17$ (\NvDThirteenAccLargeRatio$\times$ at $d=13$, $p=0.003$;
+  \NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$, $p=0.006$); none at $d=9$
   & Sec.~\ref{sec:vendor} \\
 Up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$ (colour)
   & \textbf{not attempted} ($d=31$ out of scope here)

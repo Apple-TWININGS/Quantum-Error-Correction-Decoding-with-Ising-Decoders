@@ -50,6 +50,7 @@ two-proportion test on the pooled X+Z failure counts.
 | `d13-acc-p6` (p=0.006) | 13 | Accurate (R=13) | 400 000 | 2.23e-2 | 1.32e-2 | **1.69** | <1e-300 | grows with d |
 | `d17-acc-p6` (p=0.006) | 17 | Accurate (R=13) | 400 000 | 1.63e-2 | 8.78e-3 | **1.86** | <1e-300 | grows with d |
 | `d17-fast-p6` (p=0.006) | 17 | Fast (R=9, far above RF) | 400 000 | 1.63e-2 | 1.36e-2 | 1.20 | 2e-45 | weak but positive |
+| `d21-acc-p6` (p=0.006) | 21 | Accurate (R=13) | 50 000 | 1.24e-2 | 5.51e-3 | **2.25** | 2.2e-60 | **crosses 2×** |
 
 Headline row in counts: **175 → 111** logical failures in 800 000 shots (d=13, Accurate). The two
 d=9 rows differ in sign — exactly what a sub-2σ effect looks like at these shot counts — so only the
@@ -61,7 +62,7 @@ largest run should be quoted.
 **What does not reproduce at these distances:** the "at least 2×" logical-error-rate reduction. We
 measure 1.58× at d=13 and none at d=9, under the public configuration.
 
-The `p=0.006` rows rescale the public 25-parameter model from its shipped p=0.003 defaults; at p=0.003 the rebuilt model reproduces `config_public.yaml` **exactly** (asserted by `nv_make_samples.py`, so the rescaling cannot silently change the model shape). They show the surface gain growing with distance: **1.69× at d=13 → 1.86× at d=17**, both significant, neither reaching 2×.
+The `p=0.006` rows rescale the public 25-parameter model from its shipped p=0.003 defaults; at p=0.003 the rebuilt model reproduces `config_public.yaml` **exactly** (asserted by `nv_make_samples.py`, so the rescaling cannot silently change the model shape). They show the surface gain growing with distance and **crossing the stated claim**: 1.69× at d=13 → 1.86× at d=17 → **2.25× at d=21** (1242 → 551 failures in 100 000 shots). The d=21 run uses 50 000 shots per basis because 400 000 is OOM-killed by the container's memory limit; with 1242 baseline failures the interval still separates 2.25× from 2.0×. The colour d=31 attempt is blocked by the vendor's own dense precompute (it reports a 89342×2696071 matrix = 224 GiB against a 2 GiB guard), recorded in `results/gpu/color_d31_precompute_failure.log`.
 
 **Caveats that bound the claim** (also in the paper):
 - noise = the public config's default 25-parameter model at p = 0.003, fed by the vendor's generator;

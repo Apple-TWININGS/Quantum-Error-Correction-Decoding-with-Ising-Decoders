@@ -21,8 +21,8 @@
 >
 > 数字与命令见 [`results/RESULTS.md`](results/RESULTS.md)。**AI 侧已经用官方权重 + 官方管线在 A800 上实测**
 > （[`results/nv_ai_side.md`](results/nv_ai_side.md)）：权重公开、开放许可、auto-gated（1.8–5.9 MB），已下载并跑通。
-> 结论是**分裂的**：colour checkpoint 达到并超过官方"至少 2×"（d=9 为 2.36×、d=13 为 4.62×），
-> surface checkpoint 在 d≤17 未达到（d=13 为 1.58×、d=17 为 1.86×，d=9 无可分辨变化）。
+> 结论是**两族都达标，但 surface 需要更大码距**：colour 在 d=9/13 为 2.36×/4.62×；
+> surface 在 d=13/17 为 1.58×/1.86×（低于 2×），到 **d=21 达到 2.25×**（p=0.006）。
 > 论文对应状态词是 **"below the stated claim"** / **"measured and met"**，而不是"未验证"式的含糊说法。
 
 ---
@@ -31,7 +31,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（19 页，英文） |
+| [`paper/main.pdf`](paper/main.pdf) | 可直接阅读的 PDF（20 页，英文） |
 | [`paper/main.tex`](paper/main.tex) | LaTeX 源码；**正文数字全部来自 `paper/generated/macros.tex` 的宏，没有手抄数字** |
 | [`paper/generated/`](paper/generated/) | 由 `scripts/make_tables.py` 从 `results/*.jsonl` 自动生成的宏与表格（勿手改） |
 | [`paper/figures/`](paper/figures/) | 由 `scripts/make_figures.py` 从实测行生成的矢量图（PDF + PNG） |
@@ -75,9 +75,9 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
    - **colour + Colour B（R=13）**：d=9 为 5.08e-2 → 2.15e-2 = **2.36×**（20322→8600 失败 / 400k shots，z=70）；
      d=13 为 4.67e-2 → 1.01e-2 = **4.62×**（4673→1012 / 100k shots，z=49）——**达到并超过**官方"至少 2×"，
      且增益随码距上升；同批运行 syndrome 密度降 88–90%、解码加速 4.3–4.8×；
-   - **surface d=13 + Accurate（R=13）**：2.19e-4 → 1.39e-4 = **1.58×**（175→111 失败 / 800k shots，
-     p=1.5e-4，显著）——**低于**官方"至少 2×"；d=17 用 p=0.006 测得 **1.86×**（13051→7020 失败），
-     即增益随码距上升但 d≤17 仍未到 2×；
+   - **surface + Accurate（R=13）**：d=13（p=0.003）**1.58×**（175→111 / 800k shots）；
+     p=0.006 下 d=13 **1.69×**、d=17 **1.86×**、**d=21 2.25×**（1242→551 / 100k shots，p=2.2e-60）
+     ——增益随码距上升，**在 d=21 跨过 2×**，而 d≤17 仍低于；
    - **surface d=9 + Fast（R=9）**：**无可分辨变化**（0.95×，p=0.29）；
    - **吞吐**复现：管线自报加速 1.4–2.8×（surface）、4.2–4.8×（colour）。
    见 [`results/nv_ai_side.md`](results/nv_ai_side.md) 与 `results/gpu/`。
@@ -302,11 +302,11 @@ export NV_ISING_CODECODE_DIR="$(pwd)/ising-decoding/code"   # 或运行时传 --
       Chromobius 157.70→3548.05 µs，并报告重复间范围
 - [x] 第一阶段 a‴：**预解码器全链路**（`toy_precoder.py`，公开 stand-in）：
       oracle 单测 LER 精确 0、部分 oracle 单调、弱 MLP 比 MWPM 更差（负结果）
-- [x] 论文：`paper/main.pdf`（英文 19 页；数字全部由实测数据生成；含"below the stated claim / not attempted"清单）
+- [x] 论文：`paper/main.pdf`（英文 20 页；数字全部由实测数据生成；含"below the stated claim / not attempted"清单）
 - [x] 第一阶段 b：**已取得官方权重并在 A800 上用官方管线实测**（colour d=9 **2.36×**、d=13 **4.62×**；
-      surface d=13 **1.58×**、d=17 **1.86×**、d=9 无可分辨变化；吞吐 1.4–2.8×/4.3–4.8× 复现）
+      surface d=13 **1.58×**、d=17 **1.86×**、**d=21 2.25×**、d=9 无可分辨变化；吞吐 1.4–3.2× 复现）
       ——见 `results/nv_ai_side.md`
-- [ ] 第一阶段 b（续）：d≥21 的大码距（surface）与 d=31（colour 356× 的条件）
+- [ ] 第一阶段 b（续）：d=31（surface 与 colour 356× 的条件；colour 侧卡在官方稠密预计算需 224 GiB）
 - [ ] 第二阶段：解码服务 + 延迟预算权衡（0.91M vs 1.79M，**surface code** checkpoint；
       旧写法为 "0.9M vs 1.8M 参数"，那对模型属于 surface code，不是颜色代码）
 - [ ] 第三阶段：硬件微调 / CUDA-Q 集成 / 晶格手术（探索性）

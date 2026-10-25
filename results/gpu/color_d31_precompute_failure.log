@@ -1,0 +1,4 @@
+=== precompute colour DEM d=31 2026-10-26T00:40:06+08:00 ===
+  File "/root/nvrepo/code/qec/precompute_dem.py", line 1784, in build_color_augmented_dem_bundle_torch
+    raise MemoryError(
+MemoryError: Dense color augmented DEM precompute defaults to PID-scale configs up to about d=r=13. Requested H shape=(89342, 2696071) would require 224.33 GiB, above the 2.00 GiB guard. Raise it with max_dense_bytes / --max_dense_gib if the node has the memory.

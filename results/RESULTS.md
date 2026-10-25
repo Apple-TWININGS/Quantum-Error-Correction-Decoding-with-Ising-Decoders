@@ -7,7 +7,7 @@
 > - 结论行（自动生成）：[`headline.txt`](headline.txt)
 > - 原始行：`sweep_*.jsonl`（每行含 `seed`/`shots`/环境指纹）、`latency_*.json`、
 >   `threshold_stats.json`、`color_fault_test.json`、`toy_precoder_d*.json`
-> - 论文（英文，19 页）：[`../paper/main.pdf`](../paper/main.pdf)
+> - 论文（英文，20 页）：[`../paper/main.pdf`](../paper/main.pdf)
 
 ---
 
@@ -23,7 +23,7 @@
 | 单次解码延迟（CPU 单核，5/3 次重复） | PyMatching **4.60→16.90 µs**（d=3→9）；Chromobius **157.70→3548.05 µs**（d=5→11） | ✅ 实测 |
 | 预解码器全链路（公开 stand-in） | oracle 单元测试 **LER=0**（精确）；MLP stand-in 比 MWPM **更差**（d=3：3.39e-3 vs 2.29e-3） | ✅ 实测（负结果） |
 | 种子稳定性（seeds 1/2/3） | d=5 p=0.3%：surface ±1.8%，colour ±1.0% | ✅ 实测 |
-| Ising 预解码器（surface，A800 GPU） | d=13：**1.58×**（p=0.003）；d=17：**1.86×**（p=0.006）；d=9：**无可分辨变化** | ✅ 实测，**低于**官方"至少 2×" |
+| Ising 预解码器（surface，A800 GPU） | d=13：**1.58×**（p=0.003）；p=0.006 下 d=13/17/21 = **1.69×/1.86×/2.25×**；d=9：无可分辨变化 | ✅ 实测：d≤17 低于、**d=21 达标** |
 | Ising 预解码器（colour，A800 GPU） | d=9：**2.36×**；d=13：**4.62×**；syndrome 密度 −88~90%，解码 4.3–4.8× | ✅ 实测，**达到并超过**官方"至少 2×" |
 | GPU 延迟 / 356× 级提升 | 未做（无 GB300 对比；colour d=31 未跑） | ⛔ 未尝试 |
 

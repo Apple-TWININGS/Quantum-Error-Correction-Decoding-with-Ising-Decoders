@@ -745,5 +745,88 @@
     },
     "source_log": "results\\gpu\\d17_fast_p6.log",
     "macro_key": "DSeventeenFastLargeHighP"
+  },
+  {
+    "label": "d21-acc-p6",
+    "checkpoint": "SurfaceCode-1-Accurate r13 v1.0.86 (p=6e-3)",
+    "decode_mode": "ising_decoding_pymatching",
+    "distance": 21,
+    "rounds": 21,
+    "shots_per_basis": 50000,
+    "model_id_reported_by_pipeline": "4",
+    "parameters_reported_by_pipeline": 1797764,
+    "notes": "GPU A800; p=0.006; 50k shots/basis (400k OOM-killed in the container)",
+    "basis": {
+      "X": {
+        "ler_baseline": 0.0117,
+        "ler_predecoded": 0.00544,
+        "errors_baseline": 585,
+        "errors_predecoded": 272,
+        "base_ci95": [
+          0.010794245436945408,
+          0.012680782929675127
+        ],
+        "after_ci95": [
+          0.0048321591933775145,
+          0.006123831035981185
+        ],
+        "ratio_baseline_over_predecoded": 2.1507352941176467
+      },
+      "Z": {
+        "ler_baseline": 0.01314,
+        "ler_predecoded": 0.00558,
+        "errors_baseline": 657,
+        "errors_predecoded": 279,
+        "base_ci95": [
+          0.012178589666617473,
+          0.014176217440842846
+        ],
+        "after_ci95": [
+          0.004963965745870414,
+          0.006272002972181042
+        ],
+        "ratio_baseline_over_predecoded": 2.3548387096774195
+      },
+      "Avg": {
+        "ler_baseline": 0.01242,
+        "ler_predecoded": 0.00551,
+        "errors_baseline": 621,
+        "errors_predecoded": 276,
+        "base_ci95": [
+          0.011485999976920545,
+          0.013428917760119882
+        ],
+        "after_ci95": [
+          0.004907464336544002,
+          0.006208513600639128
+        ],
+        "ratio_baseline_over_predecoded": 2.2540834845735027
+      }
+    },
+    "aggregate": {
+      "bases": [
+        "X",
+        "Z"
+      ],
+      "shots_total": 100000,
+      "errors_baseline": 1242,
+      "errors_predecoded": 551,
+      "ler_baseline": 0.01242,
+      "ler_predecoded": 0.00551,
+      "ratio_baseline_over_predecoded": 2.2540834845735027,
+      "base_ci95": [
+        0.011752047167319996,
+        0.013125413140164834
+      ],
+      "after_ci95": [
+        0.0050698021827953604,
+        0.005988189013414845
+      ],
+      "z": 16.392432586261002,
+      "p_value": 2.166003845691013e-60,
+      "significant_at_5pct": true
+    },
+    "source_log": "results\\gpu\\d21_acc_p6_50k.log",
+    "macro_key": "DTwentyOneAccLargeHighP"
   }
 ]

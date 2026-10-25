@@ -200,6 +200,29 @@ plumbing check is a within-machine comparison.
 $p=0.003$) the surface gain grows with distance --- **1.69× at d=13** and **1.86× at d=17**, both
 significant, neither reaching 2×. Logs are committed under `results/gpu/`.
 
+## Round 5 (the distance ladder closes)
+
+The reviewer's implicit question --- does the surface gain ever reach the stated "at least 2×"? ---
+now has a measured answer.
+
+| configuration | shots/basis | baseline → after | ratio | test |
+|---|---|---|---|---|
+| surface, Accurate, d=21, p=0.006 | 50 000 | 1.242e-2 → 5.51e-3 (1242 → 551 failures) | **2.25×** | z = 16.4, p = 2.2e-60 |
+
+Together with d=13 (1.69×) and d=17 (1.86×) at the same noise, this makes the surface ladder
+monotone in the right direction and shows the model card's "at least 2×" **is met, but only beyond
+d=17**. The abstract, §4.6, the claims table and the conclusion were rewritten from "does not reach
+it" to "reaches it at d=21", while keeping the honest half (below 2× at d ≤ 17).
+
+Two engineering limits are now recorded as such rather than as vague gaps:
+
+- surface d=21 at 400 000 shots/basis is **OOM-killed** by the container's memory limit; 50 000 fits
+  and gives 1242 baseline failures, which resolves 2.25× versus 2.0×.
+- colour d=31 dies inside the vendor's own precompute: it builds a *dense* augmented DEM and reports
+  H shape 89342×2696071 = **224 GiB** against a 2 GiB guard (log committed as
+  `results/gpu/color_d31_precompute_failure.log`). The claim at that distance is therefore
+  *not attempted* for a concrete, reproducible reason.
+
 ## What changed between the first and second revision (context for N1)
 
 **Correction made in the first revision:** an earlier draft described the checkpoints as "gated" in a

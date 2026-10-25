@@ -3,7 +3,7 @@
 **Reproducible Baselines for AI-Assisted Real-Time Quantum Error Correction:
 Surface Codes and Triangular Colour Codes, Measured Rather than Quoted**
 
-- Read: [`main.pdf`](main.pdf) (19 pages)
+- Read: [`main.pdf`](main.pdf) (20 pages)
 - Source: [`main.tex`](main.tex), references [`refs.bib`](refs.bib)
 - Figures: [`figures/`](figures/) — generated, not drawn by hand
 - Tables and macros: [`generated/`](generated/) — generated, **do not edit**
@@ -49,8 +49,8 @@ messages; there are no overfull boxes.
 | §4.3 | Decode latency with repeated timings and the between-run range, fixed (`t(1)`) versus amortised cost measured rather than fitted, and bootstrap intervals on the tail |
 | §4.4 | Seed-to-seed spread, shown to be consistent with binomial noise |
 | §4.5 | The full pre-decoder → residual → global-decoder chain exercised with a public stand-in: oracle unit test exact, partial oracle monotone, weak stand-in worse than MWPM (negative result) |
-| §4.6 | The vendor checkpoints run through the vendor's own pipelines on an A800: the colour checkpoint meets its stated "at least 2×" (2.36× at d=9, 4.62× at d=13), the surface checkpoint does not at d ≤ 17 (1.58× at d=13, 1.86× at d=17 with p=0.006), and the throughput claim reproduces |
-| §6 | What remains out of reach: distances beyond d=17, the colour card's d=31 headline, GPU-vs-GB300 latency — marked *not attempted*, not refuted; the status vocabulary is measured / reproduced in trend / below the stated claim / not attempted |
+| §4.6 | The vendor checkpoints run through the vendor's own pipelines on an A800: colour meets its stated "at least 2×" (2.36× at d=9, 4.62× at d=13); surface is below it at d ≤ 17 (1.58× at d=13, 1.86× at d=17 with p=0.006) and **reaches 2.25× at d=21**; throughput reproduces (1.4–3.2×) |
+| §6 | What remains out of reach: distances beyond d=21, the colour card's d=31 headline, GPU-vs-GB300 latency — marked *not attempted*, not refuted; the status vocabulary is measured / reproduced in trend / below the stated claim / not attempted |
 
 Section 6 is not a disclaimer bolted on at the end; it is the point of the exercise. A baseline
 paper that hides what it could not check is worse than no paper, because the missing check is
