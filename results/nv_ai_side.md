@@ -50,26 +50,39 @@ two-proportion test on the pooled X+Z failure counts.
 | `d13-acc-p6` (p=0.006) | 13 | Accurate (R=13) | 400 000 | 2.23e-2 | 1.32e-2 | **1.69** | <1e-300 | grows with d |
 | `d17-acc-p6` (p=0.006) | 17 | Accurate (R=13) | 400 000 | 1.63e-2 | 8.78e-3 | **1.86** | <1e-300 | grows with d |
 | `d17-fast-p6` (p=0.006) | 17 | Fast (R=9, far above RF) | 400 000 | 1.63e-2 | 1.36e-2 | 1.20 | 2e-45 | weak but positive |
+| `d21-acc-p6-200k` (p=0.006) | 21 | Accurate (R=13) | 200 000 | 1.16e-2 | 5.56e-3 | **2.10** | 2.4e-191 | crosses 2×, smallest margin |
 | `d21-acc-p6-100k` (p=0.006) | 21 | Accurate (R=13) | 100 000 | 1.21e-2 | 5.38e-3 | **2.25** | 3.1e-115 | **crosses 2×** |
-| `d21-acc-p6` (p=0.006, smaller draw) | 21 | Accurate (R=13) | 50 000 | 1.24e-2 | 5.51e-3 | 2.25 | 2.2e-60 | same answer |
+| `d21-acc-p6` (p=0.006, 50k draw) | 21 | Accurate (R=13) | 50 000 | 1.24e-2 | 5.51e-3 | 2.25 | 2.2e-60 | crosses 2× |
 
 Headline row in counts: **175 → 111** logical failures in 800 000 shots (d=13, Accurate). The two
 d=9 rows differ in sign — exactly what a sub-2σ effect looks like at these shot counts — so only the
 largest run should be quoted.
 
-**What reproduces:** the throughput claim. The pipeline's own PyMatching-time ratio reads
-1.4–2.8× across our runs (2.06× for the headline d=13 row).
+**What reproduces:** the throughput claim --- the pipeline's own PyMatching-time ratio reads
+1.4--3.2× across our runs (3.1× for the d=21 row).
 
-**What does not reproduce at these distances:** the "at least 2×" logical-error-rate reduction. We
-measure 1.58× at d=13 and none at d=9, under the public configuration.
+**What does not reproduce at small distance:** the "at least 2×" reduction holds only above d=17.
+We measure 1.58× at d=13, none at d=9, and 2.10--2.25× at d=21 (three independent draws).
 
-The `p=0.006` rows rescale the public 25-parameter model from its shipped p=0.003 defaults; at p=0.003 the rebuilt model reproduces `config_public.yaml` **exactly** (asserted by `nv_make_samples.py`, so the rescaling cannot silently change the model shape). They show the surface gain growing with distance and **crossing the stated claim**: 1.69× at d=13 → 1.86× at d=17 → **2.25× at d=21** (1242 → 551 failures in 100 000 shots). The d=21 result is reported from 100 000 shots per basis (2419 → 1076 failures, z = 22.8); 400 000 is OOM-killed by the container's memory limit, and an independent 50 000-shot draw returns the same 2.25×. The colour d=31 attempt is blocked by the vendor's own dense precompute (it reports a 89342×2696071 matrix = 224 GiB against a 2 GiB guard), recorded in `results/gpu/color_d31_precompute_failure.log`.
+The `p=0.006` rows rescale the public 25-parameter model from its shipped p=0.003 defaults; at
+p=0.003 the rebuilt model reproduces `config_public.yaml` **exactly** (asserted by
+`nv_make_samples.py`, so the rescaling cannot silently change the model shape). They show the
+surface gain growing with distance and **crossing the stated claim**: 1.69× (d=13) → 1.86×
+(d=17) → **2.10--2.25×** (d=21). Three draws at d=21 give 2.25× (50k), 2.25× (100k) and 2.10×
+(200k; 4659 → 2222 failures, z = 29.5): all exceed 2×, but the largest draw sits closest to it, so
+the fair summary is "meets the claim by 5--12%". 400k shots per basis is OOM-killed by the
+container's memory limit. The colour d=31 attempt is blocked by the vendor's own dense precompute
+(89342×2696071 = 224 GiB against a 2 GiB guard), recorded in
+`results/gpu/color_d31_precompute_failure.log`.
 
 **Caveats that bound the claim** (also in the paper):
-- noise = the public config's default 25-parameter model at p = 0.003, fed by the vendor's generator;
-- d ≤ 13 only — the model card says the relative gain grows with distance, up to d = 31;
-- one seed; stim's seeded stream is **not portable across machines** (25 vs 30 X-basis failures on
-  the same seed and shot count), so the plumbing check is within-machine by construction;
+- noise = the public 25-parameter model at p = 0.003, or rebuilt at p = 0.006 (identical to the
+  shipped one at p = 0.003), fed by the vendor's generator;
+- the surface ladder stops at d = 21 and the colour one at d = 13; the vendor's headline figures
+  live at d = 31 and at p = 0.2 % for colour;
+- single seed per draw (three draws at d = 21); stim's seeded stream is **not portable across
+  machines** (25 vs 30 X-basis failures on the same seed and shot count), so the plumbing check is
+  within-machine by construction;
 - no correlated matching, and no comparison against the vendor's GB300 latency numbers.
 
 ## Colour code: a different path, and a claim that *is* met

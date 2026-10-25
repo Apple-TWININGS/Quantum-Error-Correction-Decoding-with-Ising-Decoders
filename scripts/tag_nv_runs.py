@@ -19,7 +19,8 @@ KEYS = {
     "d17-acc-p6": "DSeventeenAccLargeHighP",
     "d17-fast-p6": "DSeventeenFastLargeHighP",
     "d21-acc-p6": "DTwentyOneAccLargeHighPSmall",
-    "d21-acc-p6-100k": "DTwentyOneAccLargeHighP",
+    "d21-acc-p6-100k": "DTwentyOneAccLargeHighPMedium",
+    "d21-acc-p6-200k": "DTwentyOneAccLargeHighP",
 }
 
 for name in ("nv_ai_side.json", "nv_color_ai.json"):

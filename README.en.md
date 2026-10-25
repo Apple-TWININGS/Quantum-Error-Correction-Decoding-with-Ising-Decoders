@@ -10,7 +10,7 @@
 >
 > **Chinese version:** see [README.md](README.md).
 >
-> **Paper (English, 19 pages, all figures generated from measurements):**
+> **Paper (English, 20 pages, all figures generated from measurements):**
 > [`paper/main.pdf`](paper/main.pdf) &nbsp;|&nbsp; source [`paper/main.tex`](paper/main.tex)
 >
 > **Measured in this repository (CPU, reproducible):**
@@ -31,8 +31,10 @@
 >
 > Numbers and commands: [`results/RESULTS.md`](results/RESULTS.md). The **vendor checkpoints were
 > obtained and run** through the vendor's own pipelines on an A800. Both families meet the stated
-> "at least 2×", but the surface one needs distance: 1.58× at d = 13, 1.86× at d = 17, and
-> **2.25× at d = 21** (p = 0.006), while colour gives 2.36× at d = 9 and 4.62× at d = 13. See
+> "at least 2×", but the surface one only crosses it by large distance: at p = 0.003 it gives
+> 1.58× at d = 13, and at p = 0.006 it gives 1.69× / 1.86× / **2.10–2.25×** at
+> d = 13 / 17 / 21 — i.e. **below 2× at d ≤ 17, and above it only at d = 21** (three independent
+> draws: 2.25×, 2.25×, 2.10×) — while colour gives 2.36× at d = 9 and 4.62× at d = 13. See
 > [What is not measured](#what-is-not-measured).
 
 ---
@@ -41,7 +43,7 @@
 
 | File | Purpose |
 |---|---|
-| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (19 pages, English) |
+| [`paper/main.pdf`](paper/main.pdf) | The paper as a buildable PDF (20 pages, English) |
 | [`paper/main.tex`](paper/main.tex) | LaTeX source; **every measured number is a macro from `paper/generated/macros.tex`, none is typed by hand** |
 | [`paper/generated/`](paper/generated/) | Macros + tables generated from `results/*.jsonl` by `scripts/make_tables.py` |
 | [`paper/figures/`](paper/figures/) | Vector figures generated from the measurement rows by `scripts/make_figures.py` |
@@ -56,7 +58,7 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 
 The paper's stance is "write down what was measured, and write down what was not": baselines
 (MWPM / Chromobius), threshold, intervals and seed spread, single-shot latency — plus an explicit
-list of what stays out of reach here (distances beyond d = 17, the colour card's d = 31 headline,
+list of what stays out of reach here (distances beyond d = 21, the colour card's d = 31 headline,
 GPU-vs-GB300 latency), each labelled *not attempted* rather than refuted.
 
 ---
@@ -129,7 +131,8 @@ vendor's numbers:
    their `run_color` with the augmented-DEM bundle precomputed by their own script. The colour
    checkpoint **meets** its stated "at least 2×" (2.36× at d = 9, 4.62× at d = 13); the surface
    checkpoint **crosses it only at larger distance**: 1.58× at d = 13, 1.86× at d = 17 and
-   **2.25× at d = 21** (p = 0.006), and is indistinguishable from the baseline at d = 9.
+   **2.10–2.25× at d = 21** (p = 0.006; three draws), and is indistinguishable from the baseline
+   at d = 9.
    Throughput reproduces: 1.4–3.2× (surface) and 4.3–4.8× (colour). Logs in `results/gpu/`,
    summary in `results/nv_ai_side.md`.
 
@@ -142,9 +145,9 @@ weight assets). They were downloaded and run through NVIDIA's own pipelines on a
 repository's independently computed PyMatching failure counts exactly — so the pipeline really reads
 our samples. The result is **split**: the colour checkpoint meets and exceeds its stated "at least
 2×" (2.36× at d = 9, 4.62× at d = 13), while the surface checkpoint reaches it only once the
-distance is large enough: 1.58× at d = 13, 1.86× at d = 17 and **2.25× at d = 21** with p = 0.006,
-and nothing above the baseline at d = 9. The throughput claim reproduces in both cases. What remains out of reach is stated as such: distances
-beyond d = 17, the colour card's d = 31 headline, and GPU-vs-GB300 latency.
+distance is large enough: 1.58× at d = 13, 1.86× at d = 17 and **2.10–2.25× at d = 21** with
+p = 0.006 (three draws), and nothing above the baseline at d = 9. The throughput claim reproduces in both cases. What remains out of reach is stated as such: distances
+beyond d = 21, the colour card's d = 31 headline, and GPU-vs-GB300 latency.
 
 ---
 
@@ -241,7 +244,7 @@ compare against a classical global decoder.
       grows with distance**; **surface d=13 + Accurate gives 1.58× (175→111 in 800k shots,
       p=1.5e-4)**, below that claim, while d=9 + Fast shows no resolvable change. Throughput
       reproduces (1.4–2.8× surface, 4.3–4.8× colour) — see `results/nv_ai_side.md`.
-- [ ] Beyond d = 17 (surface) and the colour card's d = 31 headline:
+- [ ] Beyond d = 21 (surface) and the colour card's d = 31 headline:
 
   The three public checkpoints are **auto-gated** on Hugging Face: accepting the terms on each
   model page is granted automatically, after which `HF_TOKEN` authorises the download (this
@@ -369,9 +372,9 @@ pip install stim pymatching chromobius matplotlib
 - [x] Paper: `paper/main.pdf` (20 pages; every number generated from measurements, with an explicit
       "not attempted / below the stated claim" section)
 - [x] Phase 1b: vendor weights obtained, both vendor pipelines run on GPU — colour **2.36×** (d=9) /
-      **4.62×** (d=13); surface **1.58×** (d=13) / **1.86×** (d=17) / **2.25×** (d=21, p=0.006) /
+      **4.62×** (d=13); surface **1.58×** (d=13) / **1.86×** (d=17) / **2.10–2.25×** (d=21, p=0.006) /
       none at d=9
-- [ ] Phase 1b (rest): beyond d = 17, and the colour card's d = 31 headline (scripts ready)
+- [ ] Phase 1b (rest): beyond d = 21, and the colour card's d = 31 headline (scripts ready)
 - [ ] Phase 2: decoder service + latency-budget trade-off (0.91M vs 1.79M
       surface-code checkpoints)
 - [ ] Phase 3: hardware fine-tuning / CUDA-Q integration / lattice surgery (exploratory)

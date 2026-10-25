@@ -50,7 +50,7 @@ distances (\NvColorDNineLargeRatio$\times$ at $d=9$, \NvColorDThirteenLargeRatio
 while the surface checkpoint misses it at small distance (\NvDThirteenAccLargeRatio$\times$ at $d=13$,
 nothing at $d=9$) and reaches \NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$ and
 \NvDTwentyOneAccLargeHighPRatio$\times$ at $d=21$ as the gain grows. Each number carries its shot
-count, failure counts and a two-proportion test.
+count, failure counts and a statistical test.
 \end{abstract}
 
 \noindent\textbf{Keywords:} quantum error correction, surface code, triangular colour code,
@@ -168,9 +168,9 @@ Table~\ref{tab:models} summarises the public checkpoints.
 \centering\small
 \caption{Public Ising checkpoints as documented on their model cards. All three are openly licensed
 and \emph{auto-gated} on Hugging Face: one login and a one-time terms acceptance, after which access
-is granted automatically. The parameter counts, receptive fields and training distances in this
-table are \emph{as documented, not independently verified}: none of these weights is used in this
-work (Section~\ref{sec:gaps}).}
+is granted automatically. The parameter counts, receptive fields and training distances are \emph{as
+documented}; the weights themselves are downloaded and run through the vendor's own pipelines in
+Section~\ref{sec:vendor} (the parameter counts there are read back from the safetensors metadata).}
 \label{tab:models}
 \begin{tabular}{lrrll}
 \toprule
@@ -303,12 +303,12 @@ suppression; the fitted $\Lambda$ values are reported in the text.}
 \subsection{Colour code: reproducing the shape, quantifying the offset}
 \label{sec:color}
 
-Because the colour-code weights require a Hugging Face login (auto-gated, openly licensed) and the
-official pipeline is not a tensor interface, the only fully independent statement we can make here is
-about its \emph{baseline}: Chromobius alone. We therefore
-measured it on the vendor's own circuit generator and compared cell-by-cell with the published
-curve that ship inside their repository
-(\texttt{PAPER\_SUPERDENSE\_SI1000\_ORACLE}, digitised from the paper's vector figure).
+This section measures the colour-code \emph{baseline}: Chromobius alone, on the vendor's own circuit
+generator, compared cell-by-cell with the published curve that ships inside their repository
+(\texttt{PAPER\_SUPERDENSE\_SI1000\_ORACLE}, digitised from the paper's vector figure). The colour
+\emph{checkpoint} needs a different route (auto-gated weights, a Chromobius runtime and a precomputed
+augmented-DEM bundle); we run it in Section~\ref{sec:vendor}, so the two halves are kept separate on
+purpose rather than conflated.
 
 The result (Figure~\ref{fig:color}, Table~\ref{tab:color}) is a qualified reproduction. The
 \emph{trend} is reproduced: LER per round falls with $d$ at fixed $p$, rises with $p$ at fixed $d$,
@@ -506,7 +506,7 @@ The weights turned out to be obtainable: the three checkpoints are openly licens
 weight files are 1.83, 3.60 and 5.90\,MB for 0.91M, 1.79M and 2.94M parameters respectively ---
 exactly two bytes per parameter, i.e.\ the fp16 export the model cards describe --- and there are no
 weight assets in the GitHub releases. We downloaded them and ran the surface-code checkpoints
-through NVIDIA's own inference code
+(Fast, R=9, at $d=9$; Accurate, R=13, at $d=13$, $17$ and $21$) through NVIDIA's own inference code
 (\path{scripts/nv_run_inference.py} composes their config, their validator, their model and their
 \path{run_inference}; \path{scripts/nv_make_samples.py} produces samples with their circuit
 generator and their 25-parameter noise model). The only reason the shell launcher is bypassed is
@@ -572,14 +572,18 @@ verified reproduces those defaults \emph{exactly} at $p=0.003$ --- the same Accu
 \NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$
 (\NvDSeventeenAccLargeHighPErrorsBase{} $\rightarrow$ \NvDSeventeenAccLargeHighPErrorsAfter{}), and
 \textbf{\NvDTwentyOneAccLargeHighPRatio$\times$} at $d=21$
-(\NvDTwentyOneAccLargeHighPErrorsBase{} $\rightarrow$ \NvDTwentyOneAccLargeHighPErrorsAfter{} failures;
-two-proportion test, \NvDTwentyOneAccLargeHighPPvalue). The surface gain therefore grows with
-distance exactly as the vendor describes, and by $d=21$ it \emph{reaches and exceeds} the model card's
-``at least $2\times$''; what fails to reach $2\times$ is the $d\le17$ regime. The $d=21$ row is
-reported at \NvDTwentyOneAccLargeHighPShots{} shots per basis (400\,000 is OOM-killed by the
-container's memory limit, and an independent 50\,000-shot draw returns the same
-\NvDTwentyOneAccLargeHighPRatio$\times$); with \NvDTwentyOneAccLargeHighPErrorsBase{} baseline
-failures the interval separates \NvDTwentyOneAccLargeHighPRatio$\times$ from $2.0\times$.
+(\NvDTwentyOneAccLargeHighPErrorsBase{} $\rightarrow$ \NvDTwentyOneAccLargeHighPErrorsAfter{} failures
+in \NvDTwentyOneAccLargeHighPShots{} shots per basis; two-proportion test,
+\NvDTwentyOneAccLargeHighPPvalue). The surface gain therefore grows with distance as the vendor
+describes, and by $d=21$ it \emph{meets} the model card's ``at least $2\times$''; what fails to reach
+$2\times$ is the $d\le17$ regime. The margin at $d=21$ is modest and we show its spread rather than a
+single number: three independent draws of the same configuration give
+\NvDTwentyOneAccLargeHighPSmallRatio$\times$ (50\,000 shots per basis),
+\NvDTwentyOneAccLargeHighPMediumRatio$\times$ (100\,000) and
+\NvDTwentyOneAccLargeHighPRatio$\times$ (200\,000, quoted above). All three exceed $2\times$, but the
+largest draw sits closest to it, so the honest summary is ``meets the claim, by 5--12\,\%'' rather
+than ``exceeds it comfortably''. 400\,000 shots per basis is OOM-killed by the container's memory
+limit, which is why the ladder stops at 200\,000.
 
 \emph{The colour checkpoint is a different story, and it meets the claim.} The colour path is not
 the surface path: Chromobius decodes the residual on an in-memory torch datapipe fed by an
@@ -681,10 +685,12 @@ Single-call and amortised decode latency & \textbf{measured} on one CPU core
   & Fig.~\ref{fig:latency}--\ref{fig:batch}, Tables~\ref{tab:latency-surface}--\ref{tab:latency-color} \\
 Pre-decoder LER reduction: colour ($\ge 2\times$)
   & \textbf{measured and met}: \NvColorDNineLargeRatio$\times$ at $d=9$, \NvColorDThirteenLargeRatio$\times$ at $d=13$ & Sec.~\ref{sec:vendor} \\
-Pre-decoder LER reduction: surface ($\ge 2$--$4\times$)
-  & \textbf{met at $d=21$}: \NvDTwentyOneAccLargeHighPRatio$\times$;
-  \textbf{below} it at $d\le17$ (\NvDThirteenAccLargeRatio$\times$ at $d=13$, $p=0.003$;
-  \NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$, $p=0.006$); none at $d=9$
+Pre-decoder LER reduction: surface, $d\le17$ ($\ge 2\times$)
+  & \textbf{below the claim}: \NvDThirteenAccLargeRatio$\times$ at $d=13$ ($p=0.003$),
+  \NvDThirteenAccLargeHighPRatio$\times$ at $d=13$ and \NvDSeventeenAccLargeHighPRatio$\times$ at
+  $d=17$ ($p=0.006$); none at $d=9$ & Sec.~\ref{sec:vendor} \\
+Pre-decoder LER reduction: surface, $d=21$ ($\ge 2\times$)
+  & \textbf{met}: \NvDTwentyOneAccLargeHighPRatio--\NvDTwentyOneAccLargeHighPSmallRatio$\times$ over three draws ($p=0.006$)
   & Sec.~\ref{sec:vendor} \\
 Up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$ (colour)
   & \textbf{not attempted} ($d=31$ out of scope here)
@@ -741,7 +747,7 @@ The surface checkpoint does not, at the distances we can afford: \NvDThirteenAcc
 $d=13$, \NvDThirteenAccLargeHighPRatio$\times$ at $d=13$ and \NvDSeventeenAccLargeHighPRatio$\times$
 at $d=17$ when $p$ is raised to $0.006$, and nothing measurable at $d=9$ --- below the model card's
 figure, while the throughput claim does reproduce. What remains unmeasured is named with the same
-precision: distances beyond $d=17$, the colour card's $d=31$ headline, and GPU-vs-GB300 latency;
+precision: distances beyond $d=21$, the colour card's $d=31$ headline, and GPU-vs-GB300 latency;
 none of those is an access barrier any more, and the exact protocol to close them is written down. For a field in which
 vendor numbers move faster than independent verification,
 keeping measurement, reproduction and non-measurement visibly separate is the useful artifact.
@@ -787,6 +793,22 @@ python scripts/nv_run_inference.py --nvidia-repo <repo> \
     --checkpoint <weights>/surface_code_1_accurate*.safetensors
 python scripts/nv_parse_log.py --log results/gpu/d13_acc_400k.log \
     --out results/nv_ai_side.json --label d13-accurate-400k-gpu --shots 400000
+
+#   distance ladder: p=0.006 model, 100k shots per basis, d=21
+#   (rebuilt at p; identical to the shipped config at p=0.003)
+python scripts/nv_make_samples.py --nvidia-code-dir <repo>/code \
+    --distance 21 --rounds 21 --basis X \
+    --shots 100000 --p 6e-3 \
+    --twenty-five-param --out test_data/d21_T21_100k_p6
+#   (repeat with --basis Z, then:)
+python scripts/nv_run_inference.py --nvidia-repo <repo> \
+    --distance 21 --rounds 21 \
+    --samples-dir test_data/d21_T21_100k_p6 \
+    --decode-mode ising_decoding_pymatching \
+    --num-samples 100000 --p-error 6e-3 \
+    --checkpoint <weights>/surface_code_1_accurate*.safetensors
+python scripts/nv_parse_log.py --log results/gpu/d21_acc_p6_100k.log \
+    --out results/nv_ai_side.json --label d21-acc-p6-100k --shots 100000
 
 # vendor colour checkpoint (needs the augmented-DEM bundle at the repo root)
 PYTHONPATH=code python code/qec/precompute_dem.py --code color \
