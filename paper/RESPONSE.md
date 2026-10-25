@@ -130,6 +130,32 @@ measured; full pipeline not run at d = 31)"**, and the three status words
 The paper is 18 pages; the build is warning-clean apart from harmless MiKTeX update messages, and
 re-running the generators leaves `git status` empty.
 
+## Round 3 (after the GPU run) — the AI side is now measured, not promised
+
+A GPU instance (A800 80 GB) became available, so the experiment the earlier revisions only described
+was run. Nothing in the method changed; the status of one row did.
+
+| configuration | shots/basis | baseline → after | ratio | test |
+|---|---|---|---|---|
+| d = 13, **Accurate** (R = 13, native) | 400 000 | 2.19e-4 → 1.39e-4 (175 → 111 failures in 800 000 shots) | **1.58×** | p = 1.5e-4, significant |
+| d = 13, Accurate | 200 000 | 2.20e-4 → 1.50e-4 | 1.47× | p = 0.021 |
+| d = 9, Fast (R = 9, native) | 400 000 | 1.19e-3 → 1.25e-3 | 0.95× | p = 0.29, n.s. |
+| d = 9, Fast | 100 000 | 1.24e-3 → 1.08e-3 | 1.15× | p = 0.13, n.s. |
+| d = 13, Fast (above its receptive field) | 400 000 | 2.19e-4 → 2.46e-4 | 0.89× | p = 0.25 |
+
+Consequences:
+
+1. **§4.6** reports these with counts, intervals and a two-proportion test, and states plainly that
+   the measured reduction is **below** the model card's "at least 2×" at d ≤ 13, while the
+   *throughput* claim (1.4–2.8× in the pipeline's own PyMatching-time ratio) does reproduce.
+2. **Status words**: the AI row moves from *not resolved* to *measured*, with a new status
+   *below the stated claim*; §6 renames the remaining gaps (colour checkpoint, d ≥ 17, GB300 latency)
+   and notes that none is an access barrier any more.
+3. **New threat to validity**: the same stim seed and shot count gave 25 (Windows) and 30 (GPU box)
+   X-basis failures in our own runs, so seeded streams are not portable across machines; the
+   plumbing check in §4.6 is therefore stated as a within-machine comparison by construction.
+4. Abstract and conclusion now carry the 1.6× figure instead of a promise to measure it.
+
 ## What changed between the first and second revision (context for N1)
 
 **Correction made in the first revision:** an earlier draft described the checkpoints as "gated" in a
