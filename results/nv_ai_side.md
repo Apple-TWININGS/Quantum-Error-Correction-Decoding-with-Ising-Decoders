@@ -47,9 +47,19 @@ this CPU can afford, **the claim is not resolvable** --- not refuted, not confir
 Wilson intervals overlap in every cell, which is why the paper reports "not resolved" as a status
 rather than a gain.
 
-The *baseline* column, by contrast, is a hard check: it reproduces this repository's independent
-PyMatching numbers exactly (0.00125 X / 0.00085 Z per shot at d=9, 20 000 shots), i.e. the pipeline
-really is reading our sample files.
+The *baseline* column, by contrast, is a hard check, and it is now countable rather than adjectival:
+both paths decode the **same** `.dets` directory, and the failure counts agree exactly ---
+**X: 25 / 20 000, Z: 17 / 20 000** on both sides (`results/nv_baseline_check.json`, produced by
+`scripts/nv_check_baseline.py`, which exits non-zero on disagreement). The local counts are written
+by `nv_make_samples.py` for exactly the files it produced (`results/nv_local_baseline.json`).
+
+Two clarifications the reviewers were right to demand:
+
+- this is a **plumbing** check, not a physics check: because both sides decode identical samples the
+  noise model cancels out, and it says nothing about which noise model is right;
+- both sides use the vendor's **25-parameter** model, **not** the uniform four-knob convention of
+  `scripts/sweep_bench.py`. The two conventions' LERs are therefore *not* comparable, and no number
+  in §4.6 is compared with the sweep tables.
 
 **d = 5 is a sanity run, not a claim**: the surface-code checkpoint was trained at d = T = 9 and
 its model card explicitly says distances below the receptive field were not evaluated and no

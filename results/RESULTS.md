@@ -197,8 +197,12 @@ python scripts/nv_run_inference.py --nvidia-repo <repo> --distance 9 --rounds 9 
 | `d5-fast-sanity`（低于感受野 R=9） | 5 | 2 000 | 5.75e-3 | 4.75e-3 | 1.21 | 区间重叠；厂商对该区间不作承诺 |
 
 **两个必须先成立的检查**（否则数字没有意义）：
-1. **baseline 列复现了我们独立算出的 PyMatching 数值**（d=9、20 000 shots：X 0.00125 / Z 0.00085）
-   → 证明官方管线读的是**我们的**样本文件，而不是偷偷自己重新生成；
+1. **baseline 列复现了同一批样本上的失败计数**（d=9、20 000 shots：**X 25 / 20 000、Z 17 / 20 000**，
+   两边逐位相同；`scripts/nv_check_baseline.py` 会在不一致时以非零码退出，产物在
+   `results/nv_baseline_check.json`）→ 证明官方管线读的是**我们的**样本文件，而不是偷偷自己重新生成。
+   注意这是**管线连通性**检验而非物理检验：两边解同一批样本，噪声模型相互抵消；
+   且两边用的都是厂商 **25 参数**模型，**不是** §1 的 uniform 四旋钮口径 —— 两种口径的 LER 不可互比，
+   所以本节数字不与扫描表比较。
 2. checkpoint 是按其 safetensors metadata 加载的（`model_id=1`、R=9、912 772 参数），不是猜的。
 
 **为什么"无法分辨"**：不是方法问题，是算力问题。实测（本机 CPU）：

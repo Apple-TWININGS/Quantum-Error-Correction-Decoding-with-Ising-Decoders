@@ -89,22 +89,58 @@ verified".
 | **M11** (references) | The two 2026 entries are marked as preprints; web sources carry an access date (2026-10-25). |
 | **M12** (language) | The abstract was cut to ~200 words; the "what we do not reproduce" paragraph moved to the introduction; "measured rather than quoted" now appears only in the title and once in the conclusion (rephrased). |
 
-## What is still not done, and why
+## Round 2 (N1–N10)
 
-**Correction after the first revision:** an earlier draft described the checkpoints as "gated" in a
+### N1 — the baseline claim now has a countable evidence chain
+**Accepted, and made mechanical.** The claim was "the vendor pipeline reproduces our independent
+PyMatching rates exactly", which left two things undefined. Both are fixed:
+
+- **Failure counts, not adjectives.** Both paths decode the *same* `.dets` directory, and the
+  comparison is now on integer counts: **X: 25 failures in 20 000 shots, Z: 17 in 20 000**, on both
+  sides, with Wilson intervals. The check is automated in `scripts/nv_check_baseline.py`, which
+  exits non-zero if the counts disagree, and it writes `results/nv_baseline_check.json`. The local
+  counts come from `results/nv_local_baseline.json`, written by `nv_make_samples.py` for exactly the
+  sample set it produced (same seed → same files).
+- **What the noise models are.** The check is a *plumbing* check, not a physics check: because both
+  sides decode identical samples, the noise model cancels. Both use the vendor's **25-parameter**
+  model, *not* the uniform four-knob convention of §4.1, and §4.6 now says so explicitly, together
+  with the consequence: no number in that subsection is compared with the sweep tables. So
+  "exactly" was never a coincidence of two different conventions landing on the same value — it is
+  the same input through two code paths.
+
+### N2 — status words are now self-consistent
+The colour row of the claims table said "not attempted", which contradicted §4.6 (the colour
+network cost *was* measured). It now reads **"not resolved for the colour checkpoint (network cost
+measured; full pipeline not run at d = 31)"**, and the three status words
+(measured / reproduced in trend / not resolved) are used per row.
+
+### N3–N10 (text and consistency)
+
+| item | action |
+|---|---|
+| **N3** weights vs parameters | §4.6 now states the mapping: 0.91M → 1.83 MB, 1.79M → 3.60 MB, 2.94M → 5.90 MB, i.e. exactly **2 bytes per parameter** (the fp16 export the model cards describe). |
+| **N4** stand-in is an MLP, vendor is a 3D CNN | §4.5 now says explicitly that the architecture difference means the stand-in tests *whether the harness resolves pre-decoder quality*, not whether an MLP can substitute a CNN. |
+| **N5** "we tried the fit" lacked a number | §4.3 now quotes it: at d = 9 the affine fit returned a fixed cost of **473 µs**, against a measured cost of one call of **12.75 µs**. |
+| **N6** fig:batch caption vs text | caption now says the amortised cost is **not lower** than a single call (ratio ≈ 1, if anything slightly above), matching the text. |
+| **N7** fit form | §4.1 now states the **quadratic in log p** form, which is what the Threats section warns about. |
+| **N8** references | arXiv identifiers are now visible in the bibliography for the four preprints (2312.08813, 2303.15933, 2604.12841, 2607.10058); the software/model-card entries carry **access dates (2026-10-25)**. |
+| **N9** abstract length | cut to **187 words**; the former (v) is merged into (iv). |
+| **N10** appendix oracle pointer | the `--compare-oracle` line now has a comment pointing at `scripts/nvidia_oracle.py` and the Data-availability section. |
+
+The paper is 18 pages; the build is warning-clean apart from harmless MiKTeX update messages, and
+re-running the generators leaves `git status` empty.
+
+## What changed between the first and second revision (context for N1)
+
+**Correction made in the first revision:** an earlier draft described the checkpoints as "gated" in a
 way that implied inaccessibility. They are not: the three weight files are publicly listed, openly
 licensed (NVIDIA Open Model License for the surface-code pair, OpenMDW-1.1 for the colour-code
 model) and only **auto-gated** on Hugging Face — one login plus a one-time terms acceptance, after
 which the download is granted automatically, with no manual approval step. The weight files are 1.83,
 3.60 and 5.90 MB. There are no weight assets in the GitHub releases (three releases, zero assets).
-The manuscript now says this explicitly, because the honest sentence is "we have not run this yet",
-not "this cannot be reproduced".
 
-What actually blocks a same-day number is the *pipeline*, not the licence: the official inference
-path consumes syndromes from its own in-memory datapipe and, for colour codes, requires a
-precomputed augmented-DEM bundle, so the correct route is to drive the official repository rather
-than to hand-roll a tensor interface. The commands are in `bench_official/README_RUN.md`, and the
-harness in `scripts/toy_precoder.py` shows exactly how the residual chain is validated once a
-checkpoint is available. Running the real checkpoint on CPU and reporting its LER (with CPU latency
-explicitly labelled as not comparable to the vendor's GPU numbers) is the next step, and it is a
-matter of credentials and compute, not of missing method.
+What blocks a same-day *gain* number is compute, not access: at d = 9 the vendor pipeline costs
+0.66 s per shot on CPU (41× the network), and the colour checkpoint's network alone costs 151 ms per
+shot. The weights have been downloaded and driven through the vendor's own code; the status word for
+the gain is therefore **not resolved**, not "unverified" and not "refuted". Running to a decisive
+shot count is a matter of a GPU node, not of missing method.

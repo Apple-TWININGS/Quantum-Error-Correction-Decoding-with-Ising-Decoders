@@ -1,0 +1,26 @@
+[
+  {
+    "distance": 9,
+    "rounds": 9,
+    "basis": "X",
+    "shots": 20000,
+    "errors": 25,
+    "ler_per_shot": 0.00125,
+    "p_error": 0.003,
+    "noise_model": "25-param",
+    "seed": 42,
+    "source": "PyMatching on the .dets written by this script (nv_make_samples.py)"
+  },
+  {
+    "distance": 9,
+    "rounds": 9,
+    "basis": "Z",
+    "shots": 20000,
+    "errors": 17,
+    "ler_per_shot": 0.00085,
+    "p_error": 0.003,
+    "noise_model": "25-param",
+    "seed": 42,
+    "source": "PyMatching on the .dets written by this script (nv_make_samples.py)"
+  }
+]

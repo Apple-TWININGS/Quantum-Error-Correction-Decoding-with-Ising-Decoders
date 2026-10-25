@@ -1,0 +1,45 @@
+{
+  "distance": 9,
+  "shots": 20000,
+  "noise_model": "25-param",
+  "what_is_compared": "integer failure counts from plain PyMatching on the .dets written by nv_make_samples.py vs the vendor pipeline's pymatching_only column on the same directory",
+  "not_compared_to": "the uniform four-knob convention of scripts/sweep_bench.py -- the two noise models are different and their LERs are not comparable",
+  "rows": [
+    {
+      "basis": "X",
+      "shots": 20000,
+      "local_errors": 25,
+      "pipeline_errors": 25,
+      "agree": true,
+      "local_ci95": [
+        0.0008468547348507647,
+        0.001844708269727316
+      ],
+      "pipeline_ci95": [
+        0.0008468547348507647,
+        0.001844708269727316
+      ],
+      "local_rate": 0.00125,
+      "pipeline_rate": 0.00125
+    },
+    {
+      "basis": "Z",
+      "shots": 20000,
+      "local_errors": 17,
+      "pipeline_errors": 17,
+      "agree": true,
+      "local_ci95": [
+        0.000530783974650647,
+        0.0013609326644173209
+      ],
+      "pipeline_ci95": [
+        0.000530783974650647,
+        0.0013609326644173209
+      ],
+      "local_rate": 0.00085,
+      "pipeline_rate": 0.00085
+    }
+  ],
+  "all_agree": true,
+  "pipeline_log": "results\\nv_inference_d9_baseline.log"
+}

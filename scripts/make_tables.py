@@ -693,6 +693,22 @@ def main() -> int:
         params = payload["meta"]["parameters"]
         macros.append(_macro(f"ToyParams{w}", f"{params/1000:.0f}k".replace("k", "\\,k")))
 
+    # ---- baseline plumbing check: vendor pipeline vs local PyMatching on the same .dets ----
+    check_path = RESULTS / "nv_baseline_check.json"
+    if check_path.exists():
+        check = json.loads(check_path.read_text(encoding="utf-8"))
+        by_basis = {r["basis"]: r for r in check.get("rows", [])}
+        for basis in ("X", "Z"):
+            row = by_basis.get(basis)
+            if not row:
+                continue
+            macros += [
+                _macro(f"NvCheck{basis}Local", str(row["local_errors"])),
+                _macro(f"NvCheck{basis}Pipeline", str(row["pipeline_errors"])),
+                _macro(f"NvCheck{basis}Shots", thousand(row["shots"])),
+            ]
+        macros.append(_macro("NvCheckAgree", "agrees" if check.get("all_agree") else "disagrees"))
+
     # ---- vendor checkpoints driven through the vendor pipeline (AI side) ----
     nv_path = RESULTS / "nv_ai_side.json"
     if nv_path.exists():

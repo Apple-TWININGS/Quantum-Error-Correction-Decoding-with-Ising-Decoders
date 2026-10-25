@@ -34,25 +34,22 @@
 \maketitle
 
 \begin{abstract}
-Neural ``pre-decoders'' are proposed to make real-time quantum error correction affordable by
-sparsifying syndromes before a classical global decoder (MWPM or Chromobius) consumes them. Their
-headline numbers come from vendor GPU pipelines and gated checkpoints, so an independent group
-cannot simply re-run them. This paper is a measurement study of what such a group \emph{can}
-establish, and of how strong the evidence behind each statement is.
+Neural ``pre-decoders'' sparsify syndromes before a classical global decoder runs, but their headline
+numbers come from vendor GPU pipelines and access-controlled checkpoints. This paper reports what an
+independent group can establish on commodity hardware, and how strong the evidence is for each
+statement.
 
-We build a deterministic harness on \texttt{stim}, PyMatching and Chromobius, and we use it to
-(i) measure the rotated-surface-code baseline over \NSurfaceCells{} $(p,d)$ cells, locating the
-threshold of our noise convention at \ThreshCrossing{} (95\,\% CI \ThreshCrossLow--\ThreshCrossHigh)
-with formal tests at the margins; (ii) reproduce the \emph{trend} of the published colour-code
-Chromobius curve on NVIDIA's own circuit generator, and then \emph{test} the attribution of the
-remaining offset by re-inserting the documented missing fault: it makes the error model
-\FaultDemRatio$\times$ heavier and is rejected by Chromobius for exactly the documented reason;
-(iii) separate fixed per-call cost from marginal decoding cost in the latency budget, where
-Chromobius needs \ColorLatMedianDEleven{}~$\mu$s at $d=11$ on one CPU core; and (iv) exercise the
-full pre-decoder $\rightarrow$ residual $\rightarrow$ global-decoder chain with a public stand-in
-decoder whose logical-error-rate bookkeeping we validate exactly, and (v) run the vendor's own
-surface-code checkpoint through the vendor's own pipeline, where the claimed gain is not resolved
-at the shot counts this CPU can afford --- a statement about compute, not about correctness.
+We build a deterministic harness on \texttt{stim}, PyMatching and Chromobius and use it to
+(i) locate the surface-code threshold of our noise convention at \ThreshCrossing{}
+(95\,\% CI \ThreshCrossLow--\ThreshCrossHigh) over \NSurfaceCells{} $(p,d)$ cells, with formal tests
+at the margins; (ii) reproduce the \emph{trend} of the published colour-code curve on NVIDIA's own
+circuit generator and test the offset's attribution: re-inserting the documented missing fault makes
+the error model \FaultDemRatio$\times$ heavier, and Chromobius rejects it for exactly the documented
+reason; (iii) separate fixed from marginal decoding cost, where Chromobius needs
+\ColorLatMedianDEleven{}~$\mu$s per syndrome at $d=11$; and (iv) exercise the full pre-decoder
+$\rightarrow$ residual $\rightarrow$ decoder chain with a public stand-in whose bookkeeping we
+validate exactly, then run the vendor's checkpoint through the vendor's pipeline, where the gain is
+not resolved at CPU-affordable shot counts --- a statement about compute, not correctness.
 \end{abstract}
 
 \noindent\textbf{Keywords:} quantum error correction, surface code, triangular colour code,
@@ -244,7 +241,8 @@ eyeball. We compare per-round rates with a two-sided two-proportion test (delta-
 errors, since a larger code accumulates more rounds and its raw per-shot failure count is not
 comparable across distances), Holm-corrected across the tested grid. At $p=\ThreshLow$ the $d=3$
 and $d=9$ curves are statistically compatible (\ThreshPLow); at $p=\ThreshHigh$ they have
-significantly reversed order (\ThreshPHigh). Fitting each distance's curve in $\log p$ and solving
+significantly reversed order (\ThreshPHigh). Fitting each distance's curve as a quadratic in
+$\log p$ and solving
 for the pairwise crossings places the threshold at \ThreshCrossing{} with a 95\,\% bootstrap
 interval of \ThreshCrossLow--\ThreshCrossHigh{}; the individual pairs ($d{=}3$ vs $7$, $5$ vs $7$,
 $5$ vs $9$) land within that same window, which is what a genuine common threshold requires. Below
@@ -384,7 +382,8 @@ we quote ratios and orders of magnitude rather than absolute microseconds.
 
 \emph{(ii) Fixed versus marginal cost.} A single Python call and an amortised shot are different
 quantities. We measure both endpoints instead of fitting ``$t(N)=a+bN$'', because one large-$N$
-point can dominate such a fit and produce a meaningless intercept (we tried; it did). At
+point can dominate such a fit and produce a meaningless intercept (we tried; at $d=9$ the fit
+returned a fixed cost of 473~$\mu$s, against a measured cost of one call of 12.75~$\mu$s). At
 $d=\SurfLatMinD$ PyMatching costs \SurfLatMedianDThree{}~$\mu$s per call but \SurfLatBatchDThree{}~$\mu$s
 per shot in a large batch, a factor of \SurfLatRatioDThree; at $d=\SurfLatMaxD$ the same ratio is
 \SurfLatRatioDNine. So the surface-code single-call number is dominated by interpreter/API overhead
@@ -431,8 +430,9 @@ the decoder itself.}
 \caption{Measured time per batched decode call versus batch size, with the pure-decoding line
 (amortised cost times $N$) for reference. The vertical distance between the two is what batching
 removes; the annotation reports the measured endpoints. For the surface code at $d=5$ batching is
-worth more than an order of magnitude; for Chromobius at $d=7$ it barely helps, because the decoder
-work dominates.}
+worth more than an order of magnitude; for Chromobius at $d=7$ the amortised cost is \emph{not lower}
+than a single call (ratio $\approx 1$, if anything slightly above), so there is no gain to speak of
+because the decoder work dominates.}
 \label{fig:batch}
 \end{figure}
 
@@ -482,31 +482,44 @@ though its residual is sparser at small $d$ (\ToyBaseDensityThree{} $\rightarrow
 \ToyResidualThree{}). That negative result is informative in two directions. It shows that
 sparsifying a syndrome is not sufficient --- wrong predictions add high-weight errors that the
 global decoder must then absorb, which is precisely why the vendor's 3D CNN is trained against the
-residual objective rather than a per-bit loss. And it shows that the harness resolves pre-decoder
-quality across the relevant range: worse than MWPM, indistinguishable from it, and exact, are all
-distinguishable in our measurements. A checkpoint with the claimed $\ge 2\times$ improvement would
-therefore be visible if its weights were available. Its forward pass, \ToyForwardFive{}~$\mu$s per
-shot batched, also makes the point of Section~\ref{sec:latency} concrete: an unaccelerated AI stage
-does not fit a microsecond cycle either.
+residual objective rather than a per-bit loss. It also says nothing about whether an MLP could
+substitute for a 3D CNN: the architectures differ, the stand-in sees a flattened syndrome and has no
+spacetime inductive bias, and its failure is expected. What it does show is that the harness
+resolves pre-decoder quality across the relevant range: worse than MWPM, indistinguishable from it,
+and exact, are all distinguishable in our measurements. A checkpoint with the claimed
+$\ge 2\times$ improvement would therefore be visible if its weights were available. Its forward
+pass, \ToyForwardFive{}~$\mu$s per shot batched, also makes the point of Section~\ref{sec:latency}
+concrete: an unaccelerated AI stage does not fit a microsecond cycle either.
 
 \subsection{The vendor checkpoint, run through the vendor pipeline}
 \label{sec:vendor}
 
 The weights turned out to be obtainable: the three checkpoints are openly licensed and only
-\emph{auto-gated} on Hugging Face (one login, one terms acceptance, granted automatically; the
-weight files are 1.83, 3.60 and 5.90\,MB), and there are no weight assets in the GitHub releases.
-We downloaded them and ran the surface-code checkpoint through NVIDIA's own inference code
+\emph{auto-gated} on Hugging Face (one login, one terms acceptance, granted automatically). Their
+weight files are 1.83, 3.60 and 5.90\,MB for 0.91M, 1.79M and 2.94M parameters respectively ---
+exactly two bytes per parameter, i.e.\ the fp16 export the model cards describe --- and there are no
+weight assets in the GitHub releases. We downloaded them and ran the surface-code checkpoint
+through NVIDIA's own inference code
 (\path{scripts/nv_run_inference.py} composes their config, their validator, their model and their
 \path{run_inference}; \path{scripts/nv_make_samples.py} produces samples with their circuit
 generator and their 25-parameter noise model). The only reason the shell launcher is bypassed is
 that it hard-requires \path{nvidia-smi}; the Python path itself falls back to CPU.
 
-Two things were verified before the numbers mean anything. First, the baseline column
-(\path{pymatching_only}, i.e.\ the same pipeline with the neural stage disabled) reproduces the
-PyMatching rates computed independently in this repository exactly --- $0.00125$ (X) and $0.00085$
-(Z) per shot at $d=9$ --- which proves the pipeline is reading our sample files rather than
-silently regenerating its own. Second, the checkpoint is loaded from its own metadata
-(\path{model_id}=1, $R=9$, 912\,772 parameters), not from a guess.
+Two things were verified before the numbers mean anything, and the first is a \emph{plumbing}
+check rather than a physics check. The vendor pipeline's baseline column (\path{pymatching_only},
+i.e.\ the same pipeline with the neural stage disabled) returns the \emph{same integer failure
+counts} that plain PyMatching produces on the very \path{.dets} files we wrote:
+\NvCheckXLocal{} failures in \NvCheckXShots{} shots (X basis) and \NvCheckZLocal{} in
+\NvCheckZShots{} (Z basis) on both sides --- the pipeline \NvCheckAgree{} exactly, which is the
+only statement that matters here, namely that it is decoding our samples instead of quietly
+regenerating its own (\path{scripts/nv_check_baseline.py}, \path{results/nv_baseline_check.json};
+counts rather than rates, so the comparison does not hide behind rounding). Because both sides
+decode identical samples, the noise model cancels and the check says nothing about noise --- an
+important caveat, since both use the vendor's 25-parameter model rather than the uniform
+four-knob convention of Section~\ref{sec:surface}, and the LERs of the two conventions are not
+comparable. No number in this subsection is therefore compared with the sweep tables. Second, the
+checkpoint is loaded from its own metadata (\path{model_id}=1, $R=9$, 912\,772 parameters), not
+from a guess.
 
 Table~\ref{tab:nv} reports what the run gives. At $d=5$ --- below the checkpoint's receptive field,
 where its model card explicitly claims nothing --- the pre-decoder moves the rate from
@@ -541,7 +554,7 @@ global decoder but reduces its input. What distinguishes the present paper is me
 rather than algorithmic: we publish measured baselines, intervals and negative results (what we
 could not reproduce) alongside the positive ones.
 
-\section{What this work does not reproduce}
+\section{What this work does not resolve}
 \label{sec:gaps}
 
 Table~\ref{tab:claims} separates vendor claims from our measurements, and it uses three distinct
@@ -593,7 +606,8 @@ Single-call and amortised decode latency & \textbf{measured} on one CPU core
 Pre-decoder LER reduction ($\ge 2\times$ colour, $\ge 2$--$4\times$ surface)
   & \textbf{not resolved} (compute-bound here) & Sec.~\ref{sec:vendor} \\
 Up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$ (colour)
-  & \textbf{not attempted} (GPU + colour pipeline) & model card \cite{nvidia_ising_decoder_colorcode} \\
+  & \textbf{not resolved} for the colour checkpoint (network cost measured; full pipeline not run)
+  & model card \cite{nvidia_ising_decoder_colorcode}, Sec.~\ref{sec:vendor} \\
 GPU decode latency / speed-up & \textbf{out of scope} (CPU only) & Section~\ref{sec:gaps} \\
 \bottomrule
 \end{tabular}
@@ -656,6 +670,7 @@ python scripts/sweep_bench.py --code surface_code --decoder pymatching \
 python scripts/sweep_bench.py --code color_code --decoder chromobius \
     --nvidia-code-dir /path/to/ising-decoding/code \
     --distances 5 7 9 11 --p-list 1e-3,2e-3,3e-3,4e-3 --compare-oracle
+    # (--compare-oracle uses scripts/nvidia_oracle.py; see Data availability)
 
 # latency percentile ladder
 python scripts/bench_latency.py --distances 3 5 7 9

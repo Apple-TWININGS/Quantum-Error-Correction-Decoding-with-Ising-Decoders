@@ -129,6 +129,23 @@ def main() -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     basis_label = args.basis.upper()
+
+    # Local baseline on *exactly the same* samples that get written below. This is the
+    # other half of the plumbing check in the paper: the vendor pipeline's
+    # `pymatching_only` column must return these same failure counts, which proves it is
+    # reading these files rather than regenerating its own data.
+    local_baseline = {
+        "distance": args.distance,
+        "rounds": rounds,
+        "basis": basis_label,
+        "shots": args.shots,
+        "errors": errors,
+        "ler_per_shot": ler,
+        "p_error": p,
+        "noise_model": "25-param" if noise_model is not None else "simple",
+        "seed": args.seed,
+        "source": "PyMatching on the .dets written by this script (nv_make_samples.py)",
+    }
     write_stim_detector_samples(
         path=out / f"samples_{basis_label}.dets",
         dets_and_obs=dets_and_obs,
@@ -149,6 +166,24 @@ def main() -> int:
         extra={"generator": "scripts/nv_make_samples.py", "seed": args.seed},
     )
     write_metadata_json(out / f"metadata_{basis_label}.json", metadata)
+    # Accumulate the local baseline counts in one JSON so the comparison against the
+    # vendor pipeline can be reproduced mechanically rather than by reading a terminal.
+    import json as _json
+    ledger_path = Path(__file__).resolve().parent.parent / "results" / "nv_local_baseline.json"
+    ledger = []
+    if ledger_path.exists():
+        try:
+            ledger = _json.loads(ledger_path.read_text(encoding="utf-8"))
+        except Exception:
+            ledger = []
+    ledger = [e for e in ledger
+              if not (e["distance"] == args.distance and e["basis"] == basis_label
+                      and e["shots"] == args.shots and e["seed"] == args.seed)]
+    ledger.append(local_baseline)
+    ledger_path.parent.mkdir(parents=True, exist_ok=True)
+    ledger_path.write_text(_json.dumps(sorted(ledger, key=lambda e: (e["distance"], e["basis"])),
+                                       indent=2), encoding="utf-8")
+    print(f"[baseline-ledger] {ledger_path}")
     print(f"[save] {out / f'samples_{basis_label}.dets'} and metadata")
     for f in sorted(out.iterdir()):
         print(f"   {f.name:30s} {f.stat().st_size:>12,d} bytes")
