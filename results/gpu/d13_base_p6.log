@@ -1,0 +1,28 @@
+/root/nvrepo/code/qec/surface_code/stim_sample_io.py:369: UserWarning: Stim sample noise-model drift (continuing because strict_noise=False):
+- metadata noise_model_sha256 mismatch: file has '6c87e174f260475db89176c90cfedcec0540fd7c567b73cab12fab98efabd2b4' (label='25-param'), decoder uses '94753bfb8ff82aaccfb9a4bab40f1c8e1f565d05cb9c78bff8acab3389b27d7a' (label='25-param')
+  validate_stim_sample_metadata(
+[driver] repo=/root/nvrepo
+[driver] PREDECODER_STIM_SAMPLES_DIR=/root/ising/test_data/d13_T13_400k_p6
+[driver] PREDECODER_DECODE_MODE=pymatching_only
+[driver] device=cuda:0 | code=surface | model=1 | R=9 | decode_mode=pymatching_only
+[Inference] Starting Stim evaluation (may take a bit). Shots per basis: 400,000 (sharded across 1 GPU(s)); latency timing subset: 16 single-shot decodes.
+[LER Config] ONNX_WORKFLOW=torch-only | torch.compile=off(env) | channels_last_3d=on | prefetcher=on | timing=off
+Creating Stim inference datapipe: d=13, n_rounds=13, num_samples=400000, error_mode=circuit_level_surface_custom, test.noise_model=train, p_error=0.006, measure_basis=X, code_rotation=XV
+[Inference] Using explicit noise_model (25p): NoiseModel(prep=[X:0.0020, Z:0.0020], meas=[X:0.0020, Z:0.0020], idle_cnot=[X:0.0010, Y:0.0010, Z:0.0010], idle_spam=[X:0.0020, Y:0.0020, Z:0.0020], cnot_total=0.0030)
+[DEM Timing] build=0.06s decode=50.83s (basis=X, decode_mode=pymatching_only)
+[LER Config] ONNX_WORKFLOW=torch-only | torch.compile=off(env) | channels_last_3d=on | prefetcher=on | timing=off
+Creating Stim inference datapipe: d=13, n_rounds=13, num_samples=400000, error_mode=circuit_level_surface_custom, test.noise_model=train, p_error=0.006, measure_basis=Z, code_rotation=XV
+[Inference] Using explicit noise_model (25p): NoiseModel(prep=[X:0.0020, Z:0.0020], meas=[X:0.0020, Z:0.0020], idle_cnot=[X:0.0010, Y:0.0010, Z:0.0010], idle_spam=[X:0.0020, Y:0.0020, Z:0.0020], cnot_total=0.0030)
+[DEM Timing] build=0.06s decode=50.66s (basis=Z, decode_mode=pymatching_only)
+
+[Inference] d=13, n_rounds=13, noise_model=25p
+[Inference] Using explicit noise_model (25p): NoiseModel(prep=[X:0.0020, Z:0.0020], meas=[X:0.0020, Z:0.0020], idle_cnot=[X:0.0010, Y:0.0010, Z:0.0010], idle_spam=[X:0.0020, Y:0.0020, Z:0.0020], cnot_total=0.0030)
+                                           No pre-decoder  After pre-decoder
+  PyMatching latency - X basis (µs/round):            nan                nan
+  PyMatching latency - Z basis (µs/round):            nan                nan
+  PyMatching latency - Avg (µs/round):                nan                nan
+  LER - X basis:                                 0.022165           0.022165
+  LER - Z basis:                                 0.022360           0.022360
+  LER - Avg:                                     0.022263           0.022263
+  PyMatching speedup (Avg X/Z):                       nanx
+[driver] inference finished

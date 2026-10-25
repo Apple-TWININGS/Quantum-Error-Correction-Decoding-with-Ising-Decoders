@@ -35,21 +35,20 @@
 
 \begin{abstract}
 Neural ``pre-decoders'' sparsify syndromes before a classical global decoder runs, but their headline
-numbers come from vendor GPU pipelines and access-controlled checkpoints. This paper reports what an
-independent group can establish on commodity hardware, and how strong the evidence is for each
-statement.
+numbers come from vendor GPU pipelines. This paper reports what an independent group can establish,
+and how strong the evidence is for each statement.
 
 We build a deterministic harness on \texttt{stim}, PyMatching and Chromobius and use it to
 (i) locate the surface-code threshold of our noise convention at \ThreshCrossing{}
 (95\,\% CI \ThreshCrossLow--\ThreshCrossHigh) over \NSurfaceCells{} $(p,d)$ cells, with formal tests
-at the margins; (ii) reproduce the \emph{trend} of the published colour-code curve on NVIDIA's own
-circuit generator and test the offset's attribution: re-inserting the documented missing fault makes
-the error model \FaultDemRatio$\times$ heavier, and Chromobius rejects it for exactly the documented
-reason; (iii) separate fixed from marginal decoding cost, where Chromobius needs
-\ColorLatMedianDEleven{}~$\mu$s per syndrome at $d=11$; and (iv) exercise the full pre-decoder
-$\rightarrow$ residual $\rightarrow$ decoder chain with a public stand-in whose bookkeeping we
-validate exactly, then run the vendor's checkpoint through the vendor's pipeline, where the gain is
-not resolved at CPU-affordable shot counts --- a statement about compute, not correctness.
+at the margins; (ii) reproduce the published colour-code trend on NVIDIA's own circuit generator and
+test the offset's attribution, re-inserting the documented missing fault; (iii) separate fixed from
+marginal decoding cost; and (iv) validate a pre-decoder $\rightarrow$ residual $\rightarrow$ decoder
+chain exactly with a stand-in, then run the vendor's checkpoints through the vendor's pipeline on a
+GPU. The outcome is asymmetric: the colour checkpoint matches its stated ``at least $2\times$''
+(\NvColorDNineLargeRatio$\times$ at $d=9$, \NvColorDThirteenLargeRatio$\times$ at $d=13$), the surface
+checkpoint does not (\NvDThirteenAccLargeRatio$\times$ at $d=13$, nothing measurable at $d=9$), and
+each number carries its shot count, failure counts and a two-proportion test.
 \end{abstract}
 
 \noindent\textbf{Keywords:} quantum error correction, surface code, triangular colour code,
@@ -84,12 +83,13 @@ inference is explicitly stated to be non-representative.
 
 A project that wants to be credible therefore has to do two things: measure what \emph{can} be
 measured, to the highest standard available on the hardware at hand, and state precisely which
-claims remain unverified. The second half is not a disclaimer; it is the part that makes the first
+claims remain out of reach. The second half is not a disclaimer; it is the part that makes the first
 half checkable. Accordingly this paper separates three kinds of statement throughout ---
-\emph{measured here}, \emph{reproduced in trend}, and \emph{unverified by us} --- and never lets a
-vendor number stand in for a measurement. ``Unverified by us'' is deliberately weaker than
-``unsupported'': a gated checkpoint is an access barrier, not evidence that the vendor's number is
-wrong.
+\emph{measured here}, \emph{reproduced in trend}, and \emph{not attempted here} --- and never lets a
+vendor number stand in for a measurement. ``Not attempted here'' is deliberately weaker than
+``unsupported'': it records a limit of the shot count and hardware available, not evidence that the
+vendor's number is wrong. Where access was the obstacle, we removed it: the checkpoints are openly
+licensed, were downloaded, and are run through the vendor's own pipelines (Section~\ref{sec:vendor}).
 
 \paragraph{Contributions.}
 \begin{enumerate}
@@ -211,13 +211,18 @@ rounds are converted to a per-round rate by
 $p_{\text{round}} = 1 - (1-p_{\text{total}})^{1/n_{\text{rounds}}}$, the colour-code literature
 convention; we also record the naive $p_{\text{total}}/n_{\text{rounds}}$ because the vendor's
 baseline script uses that form, and a reader comparing the two must know which is which. Each cell
-uses \NShots{} shots and seed 42 unless stated otherwise.
+uses \NShots{} shots and seed 42 unless stated otherwise: the main $(p,d)$ sweep is seeded 42
+throughout, while the seed-robustness table of Section~\ref{sec:seeds} deliberately re-runs three
+representative cells with seeds 1--3 to measure the seed-to-seed spread, and every row carries its
+seed so the two sets cannot be confused.
 
 \paragraph{Determinism and provenance.}
 Every row records the sampler seed, shot count, detector count, wall-clock timings, Python/stim/
-PyMatching/Chromobius versions, platform and CPU count. A re-run with the same seed reproduces the
-same detector stream; Section~\ref{sec:seeds} quantifies seed-to-seed spread and shows it is
-consistent with binomial noise, i.e.\ that no seed is doing hidden work.
+PyMatching/Chromobius versions, platform and CPU count. On one machine, a re-run with the same seed
+reproduces the same detector stream; it does \emph{not} reproduce across machines, because stim's
+seeded sampler depends on the binary's SIMD path (we measured 25 versus 30 X-basis failures for the
+same seed and shot count on two boxes). Section~\ref{sec:seeds} quantifies seed-to-seed spread and
+shows it is consistent with binomial noise, i.e.\ that no seed is doing hidden work.
 
 \paragraph{Hardware.}
 All measurements reported here are CPU-only (one core for the decoder timings, 12th Gen Intel
@@ -498,12 +503,14 @@ The weights turned out to be obtainable: the three checkpoints are openly licens
 \emph{auto-gated} on Hugging Face (one login, one terms acceptance, granted automatically). Their
 weight files are 1.83, 3.60 and 5.90\,MB for 0.91M, 1.79M and 2.94M parameters respectively ---
 exactly two bytes per parameter, i.e.\ the fp16 export the model cards describe --- and there are no
-weight assets in the GitHub releases. We downloaded them and ran the surface-code checkpoint
+weight assets in the GitHub releases. We downloaded them and ran the surface-code checkpoints
 through NVIDIA's own inference code
 (\path{scripts/nv_run_inference.py} composes their config, their validator, their model and their
 \path{run_inference}; \path{scripts/nv_make_samples.py} produces samples with their circuit
 generator and their 25-parameter noise model). The only reason the shell launcher is bypassed is
-that it hard-requires \path{nvidia-smi}; the Python path itself falls back to CPU.
+that it hard-requires \path{nvidia-smi}; the Python path itself falls back to CPU. The colour
+checkpoint needs a different route --- Chromobius on an in-memory datapipe fed by a precomputed
+augmented-DEM bundle --- which we run as well, further down this section.
 
 Two things were verified before the numbers mean anything, and the first is a \emph{plumbing}
 check rather than a physics check. The vendor pipeline's baseline column (\path{pymatching_only},
@@ -556,6 +563,16 @@ gave 25 X-basis failures where this GPU box gave 30 on the ``same'' seed and sho
 cross-machine bit-reproducibility is not something we claim --- the plumbing check above is
 within-machine by construction.
 
+\emph{The trend with distance is visible when the noise is held fixed.} At $p=0.006$ --- the public
+25-parameter model rescaled from its shipped $p=0.003$ defaults, which we verified reproduces those
+defaults \emph{exactly} at $p=0.003$ --- the same Accurate checkpoint gives
+\NvDThirteenAccLargeHighPRatio$\times$ at $d=13$
+(\NvDThirteenAccLargeHighPErrorsBase{} $\rightarrow$ \NvDThirteenAccLargeHighPErrorsAfter{} failures)
+and \NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$
+(\NvDSeventeenAccLargeHighPErrorsBase{} $\rightarrow$ \NvDSeventeenAccLargeHighPErrorsAfter{}). So the
+surface gain does grow with distance, as the vendor says; it simply has not reached $2\times$ by
+$d=17$ under our conditions.
+
 \emph{The colour checkpoint is a different story, and it meets the claim.} The colour path is not
 the surface path: Chromobius decodes the residual on an in-memory torch datapipe fed by an
 augmented-DEM bundle that we precomputed with the vendor's own
@@ -600,35 +617,39 @@ could not reproduce) alongside the positive ones.
 Table~\ref{tab:claims} separates vendor claims from our measurements, and it uses four distinct
 status words on purpose: \emph{measured} (we ran it and quote the number), \emph{reproduced in trend}
 (an independent implementation agrees in shape), \emph{below the stated claim} (we ran it, the effect
-is significant, and it is smaller than the vendor states), and \emph{not resolved} (we ran it, but
-the affordable shot count cannot distinguish the claim from the baseline). The last two are not
-claims of error: an underpowered or differently-conditioned measurement is not evidence that the
-vendor is wrong. Three gaps remain:
+is significant, and it is smaller than the vendor states), and \emph{not attempted} (out of reach on
+the hardware and shot counts available here). None of these is a claim of error: a differently
+conditioned measurement is not evidence that the vendor is wrong. Three gaps remain:
 
 \begin{enumerate}
-\item \textbf{Colour checkpoint.} Its network alone costs \NvNetColorMs{}~ms per shot on CPU, and its
-  pipeline additionally needs a precomputed augmented detector-error-model bundle, so we did not run
-  it here. The commands are in Appendix~\ref{app:commands}.
-\item \textbf{Distances above the receptive field.} We measured $d=9$ and $d=13$; the vendor reports
-  the largest gains at $d=31$, which needs a model evaluated above its receptive field and more GPU
-  time than a single session.
+\item \textbf{Distances beyond $d=17$.} Our surface numbers cover $d=9$, $13$ and $17$ (the last at
+  $p=0.006$); the colour checkpoint is measured at $d=9$ and $d=13$. The vendor's headline figures
+  ($\sim\!356\times$, ``up to $4\times$'') live at $d=31$ and at $p=0.2\,\%$ for colour. Nothing here
+  bounds those regimes, and the measured growth with distance is consistent with the vendor's account
+  rather than in tension with it. What it takes is more GPU hours, not new method.
 \item \textbf{GPU latency claims.} The pipeline reports its own PyMatching-time ratio
-  ($2.0$--$2.8\times$ in our runs), which is a throughput number on an A800, not the vendor's GB300
-  timing; we do not compare the two.
+  ($2.0$--$2.8\times$ for surface, $4.3$--$4.8\times$ for colour in our runs), which is a throughput
+  number on an A800, not the vendor's GB300 timing; we do not compare the two.
+\item \textbf{Single seed, one machine.} The AI-side runs use one draw per configuration (seed 42,
+  the generator's own stream), and stim's streams do not reproduce across machines, so our numbers
+  are reproducible on the same box rather than bit-identically everywhere. The two surface draw pairs
+  we do have (100k vs 400k at $d=9$) differ in sign, which is why we quote the larger run only.
 \end{enumerate}
 
-None of these gaps is an access barrier any more: the weights are downloaded, the driver and the
-parsing are in this repository, and the remaining cost is GPU time. What we can already say is that
-an independent run of the vendor's own code on their own data generator gives
-\NvDThirteenAccLargeRatio$\times$ at $d=13$ rather than the ``at least $2\times$'' on the model card,
-and no measurable gain at $d=9$ --- a statement with a confidence interval attached, which is the
-only kind this paper is willing to make.
+None of these gaps is an access barrier any more: the weights are downloaded, both pipelines (surface
+and colour) run from this repository's scripts, and the remaining cost is GPU time. What we can
+already say is that an independent run of the vendor's own code on their own data generator gives
+\NvColorDNineLargeRatio$\times$ to \NvColorDThirteenLargeRatio$\times$ for the colour checkpoint ---
+meeting and exceeding the stated claim --- and \NvDThirteenAccLargeRatio$\times$ at $d=13$ with
+nothing measurable at $d=9$ for the surface checkpoint, which does not reach it. Both halves are
+statements with confidence intervals attached, which is the only kind this paper is willing to make.
 
 \begin{table}[t]
 \centering\small
 \caption{Vendor claims versus this work's status. ``Measured'' means produced by code in this
-repository from the commands in Appendix~\ref{app:commands}; ``unverified by us'' means access was
-missing, not that the claim is wrong.}
+repository from the commands in Appendix~\ref{app:commands}; ``below the stated claim'' means we ran
+it, the effect is significant, and it is smaller than the vendor's figure; ``not attempted'' means
+outside what this hardware and shot budget can reach, and is not evidence that the claim is wrong.}
 \label{tab:claims}
 \begin{tabular}{p{0.32\linewidth}p{0.29\linewidth}p{0.29\linewidth}}
 \toprule
@@ -647,12 +668,14 @@ Single-call and amortised decode latency & \textbf{measured} on one CPU core
 Pre-decoder LER reduction: colour ($\ge 2\times$)
   & \textbf{measured and met}: \NvColorDNineLargeRatio$\times$ at $d=9$, \NvColorDThirteenLargeRatio$\times$ at $d=13$ & Sec.~\ref{sec:vendor} \\
 Pre-decoder LER reduction: surface ($\ge 2$--$4\times$)
-  & \textbf{below the stated claim} at $d\le13$: \NvDThirteenAccLargeRatio$\times$ at $d=13$,
-  none at $d=9$ & Sec.~\ref{sec:vendor} \\
+  & \textbf{below the stated claim} at $d\le17$: \NvDThirteenAccLargeRatio$\times$ at $d=13$
+  ($p=0.003$), \NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$ ($p=0.006$), none at $d=9$
+  & Sec.~\ref{sec:vendor} \\
 Up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$ (colour)
   & \textbf{not attempted} ($d=31$ out of scope here)
   & model card \cite{nvidia_ising_decoder_colorcode} \\
-GPU decode latency / speed-up & \textbf{out of scope} (CPU only) & Section~\ref{sec:gaps} \\
+GPU decode latency / speed-up & \textbf{not attempted} (no GB300 comparison)
+  & Section~\ref{sec:gaps} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -696,12 +719,15 @@ rejection) and independently cross-checked against an effective-$p$ shift of
 \EffKLow--\EffKHigh; a latency budget decomposed into fixed and marginal cost; and an exact
 pre-decoder chain exercised end-to-end with a public stand-in, including the negative result that a
 naive predictor is worse than MWPM. And the AI side is no longer merely promised: the vendor weights
-are openly licensed and were obtained, the vendor's own pipeline was run on a GPU, and it yields
-\NvDThirteenAccLargeRatio$\times$ at $d=13$ (significant) and no measurable change at $d=9$ under the
-public configuration --- below the ``at least $2\times$'' on the model card, while the throughput
-claim does reproduce. What remains unmeasured is named with the same precision: the colour
-checkpoint, distances above the receptive field, and GPU-vs-GB300 latency; none of those is an
-access barrier any more, and the exact protocol to close them is written down. For a field in which
+are openly licensed and were obtained, both of the vendor's pipelines (surface and colour) were run
+on a GPU, and the outcome is split. The colour checkpoint meets and exceeds its stated ``at least
+$2\times$'' (\NvColorDNineLargeRatio$\times$ at $d=9$, \NvColorDThirteenLargeRatio$\times$ at $d=13$).
+The surface checkpoint does not, at the distances we can afford: \NvDThirteenAccLargeRatio$\times$ at
+$d=13$, \NvDThirteenAccLargeHighPRatio$\times$ at $d=13$ and \NvDSeventeenAccLargeHighPRatio$\times$
+at $d=17$ when $p$ is raised to $0.006$, and nothing measurable at $d=9$ --- below the model card's
+figure, while the throughput claim does reproduce. What remains unmeasured is named with the same
+precision: distances beyond $d=17$, the colour card's $d=31$ headline, and GPU-vs-GB300 latency;
+none of those is an access barrier any more, and the exact protocol to close them is written down. For a field in which
 vendor numbers move faster than independent verification,
 keeping measurement, reproduction and non-measurement visibly separate is the useful artifact.
 
@@ -730,21 +756,34 @@ python scripts/sweep_bench.py --code color_code --decoder chromobius \
 python scripts/bench_latency.py --distances 3 5 7 9
 python scripts/bench_latency.py --code color_code --distances 5 7 9 11
 
-# vendor checkpoint through the vendor pipeline (Section 4.6)
+# vendor surface checkpoints through the vendor pipeline (Section 4.6)
 #   once: hf auth login, after accepting the terms on the model pages
+#   the run reported in the text: d=13, 400k shots per basis, both bases
 python scripts/nv_make_samples.py --nvidia-code-dir <repo>/code \
-    --distance 9 --rounds 9 --basis X --shots 20000 \
-    --twenty-five-param --out test_data/d9_T9
+    --distance 13 --rounds 13 --basis X --shots 400000 \
+    --twenty-five-param --out test_data/d13_T13_400k
 #   (repeat with --basis Z; then, with the weights downloaded:)
 python scripts/nv_run_inference.py --nvidia-repo <repo> \
-    --distance 9 --rounds 9 --samples-dir test_data/d9_T9 \
-    --decode-mode pymatching_only --num-samples 20000
+    --distance 13 --rounds 13 --samples-dir test_data/d13_T13_400k \
+    --decode-mode pymatching_only --num-samples 400000
 python scripts/nv_run_inference.py --nvidia-repo <repo> \
-    --distance 9 --rounds 9 --samples-dir test_data/d9_T9 \
-    --decode-mode ising_decoding_pymatching --num-samples 20000 \
-    --checkpoint <weights>/surface_code_1_fast*.safetensors
-python scripts/nv_parse_log.py --log results/nv_inference_d9_small.log \
-    --out results/nv_ai_side.json --label d9-fast --shots 2000
+    --distance 13 --rounds 13 --samples-dir test_data/d13_T13_400k \
+    --decode-mode ising_decoding_pymatching --num-samples 400000 \
+    --checkpoint <weights>/surface_code_1_accurate*.safetensors
+python scripts/nv_parse_log.py --log results/gpu/d13_acc_400k.log \
+    --out results/nv_ai_side.json --label d13-accurate-400k-gpu --shots 400000
+
+# vendor colour checkpoint (needs the augmented-DEM bundle at the repo root)
+PYTHONPATH=code python code/qec/precompute_dem.py --code color \
+    --distance 9 --n_rounds 9 --basis X --dem_output_dir frames_data
+#   (repeat with --basis Z, and again for d=13)
+python scripts/nv_run_color.py --nvidia-repo <repo> \
+    --distance 9 --rounds 9 --model-id B --num-samples 200000 --p-error 3e-3 \
+    --checkpoint <weights>/color_code_1_fast*_fp16.safetensors
+python scripts/nv_parse_color.py \
+    --results-json outputs/<exp_tag>/inference_results.json \
+    --out results/nv_color_ai.json \
+    --label color-d9-200k-gpu --distance 9 --shots 200000
 
 # figures and LaTeX tables are generated from the raw rows
 python scripts/make_figures.py

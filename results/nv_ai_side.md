@@ -47,6 +47,9 @@ two-proportion test on the pooled X+Z failure counts.
 | `d9-fast-100k-gpu` | 9 | Fast (R=9) | 100 000 | 1.24e-3 | 1.08e-3 | 1.15 | 0.13 | no measurable change |
 | `d13-fast-400k-gpu` | 13 | Fast (R=9, above its RF) | 400 000 | 2.19e-4 | 2.46e-4 | 0.89 | 0.25 | no gain |
 | `d13-fast-200k-gpu` | 13 | Fast (R=9, above its RF) | 200 000 | 2.20e-4 | 2.58e-4 | 0.85 | 0.28 | no gain |
+| `d13-acc-p6` (p=0.006) | 13 | Accurate (R=13) | 400 000 | 2.23e-2 | 1.32e-2 | **1.69** | <1e-300 | grows with d |
+| `d17-acc-p6` (p=0.006) | 17 | Accurate (R=13) | 400 000 | 1.63e-2 | 8.78e-3 | **1.86** | <1e-300 | grows with d |
+| `d17-fast-p6` (p=0.006) | 17 | Fast (R=9, far above RF) | 400 000 | 1.63e-2 | 1.36e-2 | 1.20 | 2e-45 | weak but positive |
 
 Headline row in counts: **175 → 111** logical failures in 800 000 shots (d=13, Accurate). The two
 d=9 rows differ in sign — exactly what a sub-2σ effect looks like at these shot counts — so only the
@@ -57,6 +60,8 @@ largest run should be quoted.
 
 **What does not reproduce at these distances:** the "at least 2×" logical-error-rate reduction. We
 measure 1.58× at d=13 and none at d=9, under the public configuration.
+
+The `p=0.006` rows rescale the public 25-parameter model from its shipped p=0.003 defaults; at p=0.003 the rebuilt model reproduces `config_public.yaml` **exactly** (asserted by `nv_make_samples.py`, so the rescaling cannot silently change the model shape). They show the surface gain growing with distance: **1.69× at d=13 → 1.86× at d=17**, both significant, neither reaching 2×.
 
 **Caveats that bound the claim** (also in the paper):
 - noise = the public config's default 25-parameter model at p = 0.003, fed by the vendor's generator;

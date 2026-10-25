@@ -53,12 +53,12 @@ LATENCY_COLOR = RESULTS / "latency_color_code.json"
 # ---------------------------------------------------------------------------
 
 
-def sci(value: float, digits: int = 2) -> str:
+def sci(value: float, digits: int = 2, zero: str = "$0$") -> str:
     """Render a float as $a.bb\\times10^{c}$ (LaTeX math), or the value itself if 0."""
     if value is None or not math.isfinite(value):
         return "--"
     if value == 0:
-        return "$0$"
+        return zero
     exp = int(math.floor(math.log10(abs(value))))
     mant = value / (10.0 ** exp)
     if round(mant, digits) >= 10.0:
@@ -751,7 +751,7 @@ def main() -> int:
                 _macro(f"Nv{key}ErrorsBase", str(agg["errors_baseline"])),
                 _macro(f"Nv{key}ErrorsAfter", str(agg["errors_predecoded"])),
                 _macro(f"Nv{key}TotalShots", thousand(agg["shots_total"])),
-                _macro(f"Nv{key}Pvalue", sci(agg["p_value"])),
+                _macro(f"Nv{key}Pvalue", sci(agg["p_value"], zero="$<10^{-300}$")),
                 _macro(f"Nv{key}Significance",
                        "significant" if agg["significant_at_5pct"] else "not significant"),
             ]

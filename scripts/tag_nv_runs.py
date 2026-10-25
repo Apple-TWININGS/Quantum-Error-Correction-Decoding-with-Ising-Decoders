@@ -15,6 +15,9 @@ KEYS = {
     "color-d9-smoke-gpu": "ColorDNineSmall",
     "color-d13-200k-gpu": "ColorDThirteenLarge",
     "color-d13-50k-gpu": "ColorDThirteenLarge",
+    "d13-acc-p6": "DThirteenAccLargeHighP",
+    "d17-acc-p6": "DSeventeenAccLargeHighP",
+    "d17-fast-p6": "DSeventeenFastLargeHighP",
 }
 
 for name in ("nv_ai_side.json", "nv_color_ai.json"):

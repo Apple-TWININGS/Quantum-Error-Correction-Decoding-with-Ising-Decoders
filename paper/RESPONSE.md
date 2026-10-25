@@ -171,6 +171,31 @@ convention reproduces the colour claim and fails to reach the surface claim at d
 "the benchmark is set up to make the vendor look bad" as an explanation, and it lets the paper say
 which claim survives an independent check.
 
+## Round 4 (consistency pass after the GPU run)
+
+A reviewer read `main.tex` directly and caught six places where the prose had not caught up with the
+measurements. All six are fixed in the source; none required new experiments.
+
+| item | what was wrong | fix |
+|---|---|---|
+| 1 | The abstract still said the gain was "not resolved at CPU-affordable shot counts --- a statement about compute, not correctness", which is the pre-GPU text. | Rewritten to state the measured split: colour *2.36×* (d=9) / *4.62×* (d=13) versus surface *1.58×* (d=13) and nothing measurable at d=9. 189 words. |
+| 2 | §4.6 opened with "the weights turned out to be obtainable", while §7 still listed the colour checkpoint as not run --- contradictory. | §4.6 now says in its first paragraph that the colour checkpoint needs its own route (Chromobius + precomputed augmented-DEM bundle) *and that we run it further down the section*; §7's colour gap is deleted. |
+| 3 | `tab:claims` marked colour "measured and met" while the text never said whether that checkpoint was run. | It was run: d=9 (200k shots/basis, 2.36×) and d=13 (50k, 4.62×). The appendix now carries the full colour command block (`precompute_dem.py --code color`, `nv_run_color.py`, `nv_parse_color.py`), and the row cites both distances. |
+| 4 | §3 said every cell uses seed 42; §4.5 re-runs cells with seeds 1--3, leaving the main-result seed ambiguous. | §3 now states that the main $(p,d)$ sweep is seeded 42 throughout and that the seed-robustness table deliberately uses seeds 1--3, with every row carrying its seed so the two sets cannot be confused. |
+| 5 | The appendix example used `--num-samples 20000`, while the d=13 result quoted in the text is 400 000 per basis. | The appendix example is now the command actually run (d=13, 400 000 shots per basis, both decode modes), so the flags match the macros. |
+| 6 | "A statement about compute, not correctness" no longer described the situation once the surface 1.6× had been measured. | Phrase removed. The closing paragraph reports both halves (colour met, surface below) with intervals rather than characterising the gap as a compute artefact. |
+
+Two further consistency repairs in the same pass: the status vocabulary is now
+*measured* / *reproduced in trend* / *below the stated claim* / *not attempted* everywhere (the
+introduction and the claims-table caption still had the older "unverified by us"), and the Threats
+section states that seeded stim streams do not reproduce across machines, which is why the AI-side
+plumbing check is a within-machine comparison.
+
+**Measurement added in the same pass**, from the box that came back online: at $p=0.006$ (the public
+25-parameter model rescaled from its shipped $p=0.003$ defaults, verified bit-identical at
+$p=0.003$) the surface gain grows with distance --- **1.69× at d=13** and **1.86× at d=17**, both
+significant, neither reaching 2×. Logs are committed under `results/gpu/`.
+
 ## What changed between the first and second revision (context for N1)
 
 **Correction made in the first revision:** an earlier draft described the checkpoints as "gated" in a

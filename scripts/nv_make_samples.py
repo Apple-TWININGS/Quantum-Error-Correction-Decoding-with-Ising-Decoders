@@ -82,10 +82,25 @@ def main() -> int:
 
         conf = OmegaConf.load(Path(args.nvidia_code_dir).resolve().parent / "conf" / "config_public.yaml")
         params = OmegaConf.to_container(conf.data.noise_model, resolve=True)
-        noise_model = NoiseModel.from_config_dict(params)
+        reference = NoiseModel.from_config_dict(params)
+        # The public 25 parameters are `_single_p_mapping(p)` at p = 0.003 ("defaults are chosen
+        # for p=0.003" in the config). Rebuilding from the requested p keeps the same *shape* and is
+        # how the vendor defines the model at another nominal p; at p=0.003 it must reproduce the
+        # shipped file exactly, which we assert rather than assume.
+        nominal_p = 3e-3
+        noise_model = NoiseModel.from_single_p(p)
+        max_diff = 0.0
+        for key, value in reference.canonical_parameters().items():
+            max_diff = max(max_diff, abs(float(getattr(noise_model, key)) - float(value)))
+        if abs(p - nominal_p) < 1e-15:
+            verdict = "matches config_public exactly" if max_diff == 0.0 else \
+                      f"DIFFERS from config_public by up to {max_diff:.3g}"
+            print(f"[noise] 25-parameter model at p={p}: {verdict}")
+        else:
+            print(f"[noise] 25-parameter model at p={p} "
+                  f"(rescaled from the shipped p={nominal_p} defaults)")
         p_placeholder = float(noise_model.get_max_probability())
         spam = (2.0 / 3.0) * p_placeholder
-        print(f"[noise] 25-parameter model, max probability {p_placeholder:.4f}")
     else:
         p_placeholder = p
 
