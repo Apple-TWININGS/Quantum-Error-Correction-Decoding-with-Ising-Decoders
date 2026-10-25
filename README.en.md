@@ -29,8 +29,10 @@
 >   zero error and a partial oracle interpolates monotonically, while the weak stand-in is *worse*
 >   than MWPM (reported as a negative result).
 >
-> Numbers and commands: [`results/RESULTS.md`](results/RESULTS.md). The **vendor checkpoints are
-> unverified by us** (auto-gated click-through) — which is an access step, not a refutation; see
+> Numbers and commands: [`results/RESULTS.md`](results/RESULTS.md). The **vendor checkpoints were
+> obtained and run** through the vendor's own pipelines on an A800, and the outcome is split: the
+> colour checkpoint meets its stated "at least 2×" (2.36× at d = 9, 4.62× at d = 13), the surface
+> checkpoint does not at d ≤ 17 (1.58× at d = 13, 1.86× at d = 17 with p = 0.006). See
 > [What is not measured](#what-is-not-measured).
 
 ---
@@ -54,7 +56,8 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 
 The paper's stance is "write down what was measured, and write down what was not": baselines
 (MWPM / Chromobius), threshold, intervals and seed spread, single-shot latency — plus an explicit
-list of what is **not** reproduced (auto-gated checkpoints, GPU latency, the ~356× headline).
+list of what stays out of reach here (distances beyond d = 17, the colour card's d = 31 headline,
+GPU-vs-GB300 latency), each labelled *not attempted* rather than refuted.
 
 ---
 
@@ -119,20 +122,28 @@ vendor's numbers:
    an exact logical-error-rate accounting. An oracle pre-decoder given the true frame must give zero
    error (it does, at every distance) and a partial oracle interpolates monotonically between MWPM
    and zero. The weak stand-in is *worse* than MWPM — reported as a negative result — which also
-   shows the apparatus can resolve pre-decoder quality, so the missing piece is the auto-gated weight,
-   not the measurement.
+   shows the apparatus can resolve pre-decoder quality, so what was missing was the weight, not the
+   measurement (and the weight was obtained: see item 6).
+6. **The vendor checkpoints, run through the vendor's own pipelines on an A800**: weights downloaded
+   (openly licensed, auto-gated, 1.8–5.9 MB), surface path via their `run_inference`, colour path via
+   their `run_color` with the augmented-DEM bundle precomputed by their own script. The colour
+   checkpoint **meets** its stated "at least 2×" (2.36× at d = 9, 4.62× at d = 13); the surface
+   checkpoint **does not** at d ≤ 17 (1.58× at d = 13; 1.86× at d = 17 with p = 0.006), and is
+   indistinguishable from the baseline at d = 9. Throughput reproduces: 1.4–2.8× (surface) and
+   4.3–4.8× (colour). Logs in `results/gpu/`, summary in `results/nv_ai_side.md`.
 
 <a id="what-is-not-measured"></a>
-**What is not resolved (stated just as clearly):** the AI side's *gain*. The checkpoints are openly
+**What we measured on the AI side, and what is still out of reach:** the checkpoints are openly
 licensed (NVIDIA Open Model License / OpenMDW-1.1), 1.8–5.9 MB, and **auto-gated** on Hugging Face
 (one login and a one-time terms acceptance, granted automatically; the GitHub releases carry no
-weight assets). They have been downloaded and run through NVIDIA's own inference code
-([`results/nv_ai_side.md`](results/nv_ai_side.md)): the baseline column reproduces this
-repository's independently computed PyMatching rates exactly, so the pipeline really reads our
-samples, and at the shot count this CPU can afford the pre-decoder's gain is **not distinguishable**
-from the baseline (95% intervals overlap). That is a compute limit, not a method limit — the full
-pipeline costs 0.66 s/shot at d = 9 on CPU, and the colour checkpoint's forward pass alone costs
-151 ms/shot. The status word is **"not resolved"**: neither a reproduction nor a refutation.
+weight assets). They were downloaded and run through NVIDIA's own pipelines on an A800
+([`results/nv_ai_side.md`](results/nv_ai_side.md)), with the baseline column reproducing this
+repository's independently computed PyMatching failure counts exactly — so the pipeline really reads
+our samples. The result is **split**: the colour checkpoint meets and exceeds its stated "at least
+2×" (2.36× at d = 9, 4.62× at d = 13), while the surface checkpoint does not at d ≤ 17 (1.58× at
+d = 13, 1.86× at d = 17 with p = 0.006) and is indistinguishable from the baseline at d = 9. The
+throughput claim reproduces in both cases. What remains out of reach is stated as such: distances
+beyond d = 17, the colour card's d = 31 headline, and GPU-vs-GB300 latency.
 
 ---
 
@@ -162,9 +173,13 @@ Ising-Decoding/
 │   ├── qec_metrics.py     #  Wilson intervals, per-round conversion, fingerprints (shared)
 │   ├── sweep_bench.py     #  (p, d) sweep: surface+MWPM / colour+Chromobius
 │   ├── bench_latency.py   #  latency with repeated timings + fixed/marginal endpoints
-│   ├── nv_make_samples.py #  samples in the official format (their circuit, 25-param noise)
-│   ├── nv_run_inference.py#  drive NVIDIA's inference pipeline (CPU-capable; launcher is GPU-gated)
-│   ├── nv_parse_log.py    #  official log -> results/nv_ai_side.json
+│   ├── nv_make_samples.py #  samples in the official format (their circuit, 25-param noise, rebuilt at p)
+│   ├── nv_run_inference.py#  drive NVIDIA's surface inference pipeline (CPU or GPU)
+│   ├── nv_run_color.py    #  drive NVIDIA's colour pipeline (Chromobius + augmented-DEM bundle)
+│   ├── nv_parse_log.py    #  surface log -> results/nv_ai_side.json
+│   ├── nv_parse_color.py  #  colour results JSON -> results/nv_color_ai.json
+│   ├── nv_check_baseline.py#  same-machine plumbing check: vendor baseline vs our PyMatching counts
+│   ├── tag_nv_runs.py     #  digit-free LaTeX macro keys for the AI-side runs
 │   ├── threshold_stats.py #  per-round z-tests, crossing bootstrap, Lambda leave-one-out
 │   ├── color_fault_test.py#  fault injection + effective p shift (offset attribution)
 │   ├── toy_precoder.py    #  full pre-decoder chain with a public stand-in + oracle unit test
@@ -225,7 +240,7 @@ compare against a classical global decoder.
       grows with distance**; **surface d=13 + Accurate gives 1.58× (175→111 in 800k shots,
       p=1.5e-4)**, below that claim, while d=9 + Fast shows no resolvable change. Throughput
       reproduces (1.4–2.8× surface, 4.3–4.8× colour) — see `results/nv_ai_side.md`.
-- [ ] d ≥ 17 (and the colour checkpoint's d = 31 headline):
+- [ ] Beyond d = 17 (surface) and the colour card's d = 31 headline:
 
   The three public checkpoints are **auto-gated** on Hugging Face: accepting the terms on each
   model page is granted automatically, after which `HF_TOKEN` authorises the download (this
@@ -351,11 +366,10 @@ pip install stim pymatching chromobius matplotlib
 - [x] Phase 1a‴: **full pre-decoder chain** with a public stand-in (`scripts/toy_precoder.py`):
       oracle unit test exact, partial oracle monotone, weak stand-in worse than MWPM (negative result)
 - [x] Paper: `paper/main.pdf` (19 pages; every number generated from measurements, with an explicit
-      "unverified by us" section)
-- [x] Phase 1b: vendor weights obtained, vendor pipeline run on GPU (d=13: **1.58×**, d=9: none)
-- [ ] Phase 1b (rest): colour checkpoint and d ≥ 17 (scripts ready; see the
-      official repo, see `bench_official/README_RUN.md`) and quantify
-      throughput / LER improvement
+      "not attempted / below the stated claim" section)
+- [x] Phase 1b: vendor weights obtained, both vendor pipelines run on GPU — colour **2.36×** (d=9) /
+      **4.62×** (d=13), surface **1.58×** (d=13) / **1.86×** (d=17, p=0.006) / none at d=9
+- [ ] Phase 1b (rest): beyond d = 17, and the colour card's d = 31 headline (scripts ready)
 - [ ] Phase 2: decoder service + latency-budget trade-off (0.91M vs 1.79M
       surface-code checkpoints)
 - [ ] Phase 3: hardware fine-tuning / CUDA-Q integration / lattice surgery (exploratory)

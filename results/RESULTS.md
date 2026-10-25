@@ -7,7 +7,7 @@
 > - 结论行（自动生成）：[`headline.txt`](headline.txt)
 > - 原始行：`sweep_*.jsonl`（每行含 `seed`/`shots`/环境指纹）、`latency_*.json`、
 >   `threshold_stats.json`、`color_fault_test.json`、`toy_precoder_d*.json`
-> - 论文（英文，16 页）：[`../paper/main.pdf`](../paper/main.pdf)
+> - 论文（英文，19 页）：[`../paper/main.pdf`](../paper/main.pdf)
 
 ---
 
@@ -23,13 +23,19 @@
 | 单次解码延迟（CPU 单核，5/3 次重复） | PyMatching **4.60→16.90 µs**（d=3→9）；Chromobius **157.70→3548.05 µs**（d=5→11） | ✅ 实测 |
 | 预解码器全链路（公开 stand-in） | oracle 单元测试 **LER=0**（精确）；MLP stand-in 比 MWPM **更差**（d=3：3.39e-3 vs 2.29e-3） | ✅ 实测（负结果） |
 | 种子稳定性（seeds 1/2/3） | d=5 p=0.3%：surface ±1.8%，colour ±1.0% | ✅ 实测 |
-| Ising 3D-CNN 预解码器 LER / 加速比 | **无**（auto-gated，未取权重） | ⛔ 未被本仓库验证 |
-| GPU 延迟 / 356× 级提升 | **无**（本仓库全 CPU） | ⛔ 不适用 |
+| Ising 预解码器（surface，A800 GPU） | d=13：**1.58×**（p=0.003）；d=17：**1.86×**（p=0.006）；d=9：**无可分辨变化** | ✅ 实测，**低于**官方"至少 2×" |
+| Ising 预解码器（colour，A800 GPU） | d=9：**2.36×**；d=13：**4.62×**；syndrome 密度 −88~90%，解码 4.3–4.8× | ✅ 实测，**达到并超过**官方"至少 2×" |
+| GPU 延迟 / 356× 级提升 | 未做（无 GB300 对比；colour d=31 未跑） | ⛔ 未尝试 |
 
-> 措辞纪律：**「未被本仓库验证（auto-gated）」≠「厂商错了」**。
-> 不是证伪；论文与本文档都不把两者混用。
+> 措辞纪律：状态词只有 **measured / reproduced in trend / below the stated claim /
+> not attempted**。`surface 在 d≤17 低于声称` 是**我们的条件下的测量结果**，不构成对 d≥21 的反证；
+> `not attempted` 是算力与硬件所限，不是"厂商错了"。
 
-硬件：Windows / 12th Gen Intel i7-1260P（16 逻辑核）、无 GPU；`stim 1.16.0`、`pymatching 2.4.0`、`chromobius 1.1.1`、`numpy 2.4.4`。
+硬件（两组）：
+- 基线/阈值/延迟/色彩码归因：Windows / 12th Gen Intel i7-1260P（16 逻辑核）、无 GPU；
+  `stim 1.16.0`、`pymatching 2.4.0`、`chromobius 1.1.1`、`numpy 2.4.4`。
+- AI 侧（§5）：AutoDL 实例 / **NVIDIA A800 80GB**、112 核、`torch 2.8.0+cu128`、Python 3.12；
+  权重 fp16、官方管线同版本代码。日志在 [`gpu/`](gpu/)。
 
 ---
 
@@ -271,7 +277,7 @@ GPU-vs-GB300 延迟对比。这些都不再是访问门槛，只差算力。
 | **阈值只用"区间重叠"口头判断** | 区间重叠不是等价性检验 | ✅ 改为 per-round 两比例检验（delta 法、Holm）+ 交叉点 bootstrap |
 | **延迟只跑一次、且把固定/边际成本混为一谈** | 数字不可复现、`interpreter-bound` 只是断言 | ✅ 多次重复 + 测量端点（t(1) vs 摊薄）+ 重复间范围 |
 | **色彩码偏差归因只是"趋势一致"** | 与所批评的厂商数字方法论同级 | ✅ 故障注入（DEM ×1.11、Chromobius 拒绝）+ 独立 k 反推 |
-| **"未复现"与"不可复现"混用** | 措辞过强，易被反驳 | ✅ 统一为 "unverified by us (gated)" |
+| **"未复现"与"不可复现"混用** | 措辞过强，易被反驳 | ✅ 统一为 measured / reproduced in trend / below the stated claim / not attempted |
 | **AI 侧完全没有可运行链路** | 无法证明 harness 能测 AI | ✅ 新增 toy pre-decoder（精确链式 + oracle 单测 + 负结果） |
 | 电路/解码/统计分散 | 易漂移 | ✅ 收敛到 `sweep_bench.run_cell` + `qec_metrics` |
 

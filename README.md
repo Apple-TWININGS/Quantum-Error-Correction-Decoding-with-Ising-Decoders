@@ -19,10 +19,11 @@
 > - **预解码器全链路**（公开 stand-in）：oracle 单元测试 **LER 精确为 0**，部分 oracle 单调插值；
 >   弱 MLP stand-in **比 MWPM 更差**（负结果），但证明测量装置能分辨预解码器质量。
 >
-> 数字与命令见 [`results/RESULTS.md`](results/RESULTS.md)。**AI 侧已经用官方权重 + 官方管线实测**
-> （[`results/nv_ai_side.md`](results/nv_ai_side.md)）：权重公开、开放许可、auto-gated（1.8–5.9 MB），
-> 已下载并跑通；在 CPU 可负担的 shot 数下，官方 checkpoint 的增益**无法分辨**（95% 区间重叠）——
-> 这是算力限制，不是方法限制，论文对应状态词是 **"not resolved"**。
+> 数字与命令见 [`results/RESULTS.md`](results/RESULTS.md)。**AI 侧已经用官方权重 + 官方管线在 A800 上实测**
+> （[`results/nv_ai_side.md`](results/nv_ai_side.md)）：权重公开、开放许可、auto-gated（1.8–5.9 MB），已下载并跑通。
+> 结论是**分裂的**：colour checkpoint 达到并超过官方"至少 2×"（d=9 为 2.36×、d=13 为 4.62×），
+> surface checkpoint 在 d≤17 未达到（d=13 为 1.58×、d=17 为 1.86×，d=9 无可分辨变化）。
+> 论文对应状态词是 **"below the stated claim"** / **"measured and met"**，而不是"未验证"式的含糊说法。
 
 ---
 
@@ -44,7 +45,7 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
 论文的立场是"测到的照实写，没测到的也照实写"：它报的是**基线**（MWPM / Chromobius）、**阈值**、
-**方差与置信区间**、**单次延迟**，以及**明确的不复现清单**（auto-gated checkpoint / GPU 延迟 / 356×）。
+**方差与置信区间**、**单次延迟**，以及**明确的越界清单**（surface 在 d≤17 低于声称、no GB300 对比、d=31 未及）。
 
 ---
 
@@ -75,14 +76,16 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
      d=13 为 4.67e-2 → 1.01e-2 = **4.62×**（4673→1012 / 100k shots，z=49）——**达到并超过**官方"至少 2×"，
      且增益随码距上升；同批运行 syndrome 密度降 88–90%、解码加速 4.3–4.8×；
    - **surface d=13 + Accurate（R=13）**：2.19e-4 → 1.39e-4 = **1.58×**（175→111 失败 / 800k shots，
-     p=1.5e-4，显著）——**低于**官方"至少 2×"；
+     p=1.5e-4，显著）——**低于**官方"至少 2×"；d=17 用 p=0.006 测得 **1.86×**（13051→7020 失败），
+     即增益随码距上升但 d≤17 仍未到 2×；
    - **surface d=9 + Fast（R=9）**：**无可分辨变化**（0.95×，p=0.29）；
-   - **吞吐**复现：管线自报加速 1.4–2.8×（surface）、4.2–4.5×（colour）。
+   - **吞吐**复现：管线自报加速 1.4–2.8×（surface）、4.2–4.8×（colour）。
    见 [`results/nv_ai_side.md`](results/nv_ai_side.md) 与 `results/gpu/`。
 
-**边界条件（写清而不是藏起来）**：噪声是公开 config 的 25 参数模型（p=0.003）+ 厂商生成器；
-只测到 d≤13（厂商称增益随 d 升到 d=31）；单种子，且 stim 的 seed 流**不可跨机器复现**。
-因此"低于 2×"只针对我们的条件，**不构成对 d≥17 的反驳**。
+**边界条件（写清而不是藏起来）**：噪声用公开 config 的 25 参数模型（p=0.003；d=17 那组按 p=0.006 精确重建，
+并验证在 p=0.003 时与官方逐位一致）；surface 只测到 d=17、colour 只测到 d=13（厂商称增益随 d 升到 d=31）；
+单种子，且 stim 的 seed 流**不可跨机器复现**。因此"低于 2×"只针对我们的条件，
+**不构成对 d≥21 的反驳**。
 
 ---
 
@@ -96,7 +99,8 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 > - 官方 blog / 媒体报道：**>300×**（常被转述为 **347×**）；
 > - 色彩码**模型卡**：至少 **2×**，最高 **~356×**，条件是 **d=31、p=0.2%、X 基**，在 GB300 上测得；
 > - 两者都是相对 **Chromobius**（**不是** pyMatching）的提升，且都是**官方**结果 —— **不是本仓库的数字**，
->   不得当作本项目指标引用。本仓库对 AI 侧唯一的结论是：**尚未实测**（见下文）。
+>   不得当作本项目指标引用。本仓库自己测到的 AI 侧结论是**分裂的**：colour 达标（d=9 2.36×、d=13 4.62×），
+>   surface 在 d≤17 未达标（d=13 1.58×、d=17 1.86×），见 AI 侧实测一节。
 
 **本项目切入点**：针对**三角形颜色代码**训练一个轻量级 AI 预解码器——这是一种公认高效、但因缺乏快速解码器而被"雪藏"的纠错方案。目标是重新激活它，并量化相对传统解码器的性能提升。
 
@@ -131,9 +135,13 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 │   ├── qec_metrics.py     #   Wilson 区间、per-round 换算、环境指纹（共用）
 │   ├── sweep_bench.py     #   (p, d) 扫描：surface+MWPM / colour+Chromobius
 │   ├── bench_latency.py   #   单次调用延迟（多次重复 + 固定/边际成本端点）
-│   ├── nv_make_samples.py #   按官方格式生成样本（官方电路 + 25 参数噪声）
-│   ├── nv_run_inference.py#   驱动官方 inference 管线（CPU 可用；启动脚本只挡 GPU）
-│   ├── nv_parse_log.py    #   官方管线日志 → results/nv_ai_side.json
+│   ├── nv_make_samples.py #   按官方格式生成样本（官方电路 + 25 参数噪声，按 p 精确重建）
+│   ├── nv_run_inference.py#   驱动官方 surface inference 管线（CPU/GPU 均可）
+│   ├── nv_run_color.py    #   驱动官方 colour 管线（Chromobius + augmented-DEM bundle）
+│   ├── nv_parse_log.py    #   官方 surface 管线日志 → results/nv_ai_side.json
+│   ├── nv_parse_color.py  #   官方 colour 结果 JSON → results/nv_color_ai.json
+│   ├── nv_check_baseline.py#  同机连通性检验：官方 baseline vs 本仓库 PyMatching 的失败计数
+│   ├── tag_nv_runs.py     #   给 AI 侧运行分配无数字的 LaTeX 宏键
 │   ├── threshold_stats.py #   per-round 两比例检验、交叉点 bootstrap、Λ 留一稳健性
 │   ├── color_fault_test.py#   故障注入 + 有效 p 偏移（色彩码偏差归因实验）
 │   ├── toy_precoder.py    #   预解码器全链路（公开 stand-in + oracle 单测）
@@ -175,13 +183,15 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
       趋势复现、绝对值偏低（0.80→0.49），**偏差归因已查清**（省略的 post-`MR` reset fault）；
 - [x] 实测**单次解码延迟分位**（batch=1，单核 CPU）：PyMatching 17.85→42.10 µs、
       Chromobius 180.55→3540.90 µs，并拆开"解释器开销 vs 解码器本身"；
-- [ ] 驱动 **Ising 预解码器**并量化提升（**尚未实测**）：
+- [x] 驱动 **Ising 预解码器**并量化提升（**已实测，结论分裂**）：
+  colour checkpoint **达标**（d=9 2.36×、d=13 4.62×）；surface 在 d≤17 **未达标**
+  （d=13 1.58×、d=17 1.86×、d=9 无可分辨变化）。详见 [`results/nv_ai_side.md`](results/nv_ai_side.md)。
 
   三个公开 checkpoint 在 HuggingFace 上都是 **auto-gated** 的：在模型页同意条款后**自动批准**
-   （无人工审核、不存在被拒绝），随后 `HF_TOKEN` 即可下载。权重本身公开、开放许可
-   （NVIDIA Open Model License / OpenMDW-1.1），文件仅 1.83 / 3.60 / 5.90 MB；
-   GitHub release 里**没有**权重资产（3 个 release、0 个 asset）。
-   本仓库做这些测量时环境里没有 token，所以缓存中只有模型卡 README。
+  （无人工审核、不存在被拒绝），随后 `HF_TOKEN` 即可下载。权重本身公开、开放许可
+  （NVIDIA Open Model License / OpenMDW-1.1），文件仅 1.83 / 3.60 / 5.90 MB；
+  GitHub release 里**没有**权重资产（3 个 release、0 个 asset）。本仓库已下载权重，
+  并用官方 `run_inference`（surface）与 `run_color`（colour）跑通，日志在 `results/gpu/`。
 
   **不要**在 `quantum_bench.py` 里手工复刻预处理/后处理。官方管线用自家 datapipe 在内存中生成
   syndrome，color code 还需要 augmented-DEM 预计算步骤，最后接 Chromobius / PyMatching。
@@ -190,7 +200,8 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
   repo instead），见 `bench_official/README_RUN.md`。`--decoder ising` 现在会直接打印这套流程并
   以退出码 2 结束，**不会**给出任何编造数字。
 
-- [ ] 目标（**尚未实测**）：**速度** ≥ 2.5×；**精度** ≥ 3×（逻辑错误率降低）。
+- [x] 目标对照：**吞吐**达标（管线自报 surface 1.4–2.8×、colour 4.3–4.8×）；
+  **精度**在 colour 达标（2.36×/4.62×），surface 在 d≤17 未达（1.58×/1.86×）。
 
 **预训练模型规格（已更正）**
 
@@ -291,10 +302,11 @@ export NV_ISING_CODECODE_DIR="$(pwd)/ising-decoding/code"   # 或运行时传 --
       Chromobius 157.70→3548.05 µs，并报告重复间范围
 - [x] 第一阶段 a‴：**预解码器全链路**（`toy_precoder.py`，公开 stand-in）：
       oracle 单测 LER 精确 0、部分 oracle 单调、弱 MLP 比 MWPM 更差（负结果）
-- [x] 论文：`paper/main.pdf`（英文 19 页；数字全部由实测数据生成；含"not resolved"清单）
-- [x] 第一阶段 b：**已取得官方权重并在 A800 上用官方管线实测**（d=13 为 **1.58×**，显著；
-      d=9 无可分辨变化；吞吐加速 1.4–2.8× 复现）——见 `results/nv_ai_side.md`
-- [ ] 第一阶段 b（续）：色彩码 checkpoint（需 augmented-DEM 预计算）与 d≥17 的大码距
+- [x] 论文：`paper/main.pdf`（英文 19 页；数字全部由实测数据生成；含"below the stated claim / not attempted"清单）
+- [x] 第一阶段 b：**已取得官方权重并在 A800 上用官方管线实测**（colour d=9 **2.36×**、d=13 **4.62×**；
+      surface d=13 **1.58×**、d=17 **1.86×**、d=9 无可分辨变化；吞吐 1.4–2.8×/4.3–4.8× 复现）
+      ——见 `results/nv_ai_side.md`
+- [ ] 第一阶段 b（续）：d≥21 的大码距（surface）与 d=31（colour 356× 的条件）
 - [ ] 第二阶段：解码服务 + 延迟预算权衡（0.91M vs 1.79M，**surface code** checkpoint；
       旧写法为 "0.9M vs 1.8M 参数"，那对模型属于 surface code，不是颜色代码）
 - [ ] 第三阶段：硬件微调 / CUDA-Q 集成 / 晶格手术（探索性）

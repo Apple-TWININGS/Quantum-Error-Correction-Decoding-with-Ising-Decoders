@@ -139,7 +139,16 @@ python scripts/nv_parse_log.py --log results/gpu/d13_acc_400k.log \
 
 ## What this changes in the paper
 
-The sentence "the vendor checkpoints are unverified by us" is gone: the surface models are measured,
-at their own training distances, through the vendor's own code. The measured gain is **below** the
-vendor's stated "at least 2×" at d ≤ 13, which the paper reports as a measurement with an interval —
-not as a refutation, because the claimed gains are largest at d = 31, which we did not run.
+The sentence "the vendor checkpoints are unverified by us" is gone: **both** models are measured
+through the vendor's own code — the surface checkpoints at d = 9, 13 (p = 0.003) and 13, 17
+(p = 0.006), the colour checkpoint at d = 9 and 13 on its own Chromobius path.
+
+The outcome is split, and the paper reports it that way:
+
+- **colour**: 2.36× (d = 9) and 4.62× (d = 13) — above the model card's "at least 2×", and growing
+  with distance, as the vendor describes;
+- **surface**: 1.58× (d = 13, p = 0.003), 1.69× (d = 13, p = 0.006) and 1.86× (d = 17, p = 0.006) —
+  significant, growing with distance, but **below** the stated "at least 2×" at the distances we can
+  afford, and indistinguishable from the baseline at d = 9.
+
+Neither half is a refutation: the vendor's largest figures are at d = 31, which we did not run.
