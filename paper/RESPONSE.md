@@ -161,7 +161,10 @@ Consequences:
 color`, in-memory datapipe, no `.dets`), driven by the new `scripts/nv_run_color.py`. At d = 9 with
 200 000 shots per basis: Chromobius alone 5.081e-2 (20322/400000), pre-decoded 2.150e-2
 (8600/400000), **2.36×**, z = 70; per basis 2.50× (X) and 2.25× (Z); syndrome density −88.3 % and
-decode time −4.3× on the same runs. That is *above* the colour model card's "at least 2×".
+decode time −4.3× on the same runs. At d = 13 (50 000 shots/basis) the same checkpoint gives
+4.673e-2 → 1.012e-2, **4.62×** (4673 → 1012 in 100 000 shots, z = 49). Both distances are above
+the colour model card's "at least 2×", and the growth from 2.36× to 4.62× is the trend the
+vendor describes.
 
 This asymmetry is the most useful outcome of the round: one protocol, one machine, one filing
 convention reproduces the colour claim and fails to reach the surface claim at d ≤ 13. It rules out

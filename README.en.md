@@ -220,10 +220,11 @@ compare against a classical global decoder.
       oracle unit test gives exactly zero error, a partial oracle interpolates monotonically, and the
       weak stand-in is worse than MWPM (a reported negative result).
 - [x] Obtain the **vendor weights** and drive NVIDIA's own inference pipeline on an A800 GPU:
-      **colour d=9 + model B gives 2.36× (20322→8600 failures in 400k shots, z=70), which meets the
-      vendor's "at least 2×"**; **surface d=13 + Accurate gives 1.58× (175→111 in 800k shots,
+      **colour (model B): 2.36× at d=9 (20322→8600 in 400k shots, z=70) and 4.62× at d=13
+      (4673→1012 in 100k shots, z=49), which meets and exceeds the vendor's "at least 2×" and
+      grows with distance**; **surface d=13 + Accurate gives 1.58× (175→111 in 800k shots,
       p=1.5e-4)**, below that claim, while d=9 + Fast shows no resolvable change. Throughput
-      reproduces (1.4–2.8× surface, 4.2–4.5× colour) — see `results/nv_ai_side.md`.
+      reproduces (1.4–2.8× surface, 4.3–4.8× colour) — see `results/nv_ai_side.md`.
 - [ ] d ≥ 17 (and the colour checkpoint's d = 31 headline):
 
   The three public checkpoints are **auto-gated** on Hugging Face: accepting the terms on each

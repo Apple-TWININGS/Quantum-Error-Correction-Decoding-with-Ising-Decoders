@@ -85,6 +85,7 @@ Result (A800, model **B** cascade, R=13, p=0.003, `results/gpu/color_d9_200k.jso
 | X | 4.956e-2 (9912/200000) | 1.985e-2 (3969/200000) | **2.50×** |
 | Z | 5.205e-2 (10410/200000) | 2.315e-2 (4631/200000) | **2.25×** |
 | pooled | 5.081e-2 (20322/400000) | 2.150e-2 (8600/400000) | **2.36×**, z = 70 |
+| d=13 pooled (50k shots/basis) | 4.673e-2 (4673/100000) | 1.012e-2 (1012/100000) | **4.62×**, z = 49 |
 
 Syndrome density falls by **88.3 %**, and the decode time by **4.3×** (18.8 → 4.4 µs per round) on the
 same runs. So the colour model card's "at least 2×" **is met at d = 9**, while the surface model

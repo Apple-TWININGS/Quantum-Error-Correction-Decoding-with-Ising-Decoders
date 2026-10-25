@@ -565,15 +565,19 @@ the pre-decoded pipeline \NvColorDNineLargeAfter{} --- \NvColorDNineLargeErrorsB
 \NvColorDNineLargeErrorsAfter{} logical failures in \NvColorDNineLargeTotalShots{} shots, a
 \textbf{\NvColorDNineLargeRatio$\times$} reduction that is \NvColorDNineLargeSignificance{} --- with a
 \NvColorDNineLargeDensity\,\% smaller syndrome and a \NvColorDNineLargeDecodeSpeedup$\times$ decode-time
-speedup on the same runs. That is above the colour model card's ``at least $2\times$''. It also
-matters methodologically: the same apparatus, protocol and filing steps fail to reach the surface
-model's claim while reproducing the colour one, so the discrepancy in Section~\ref{sec:vendor} is
-about the checkpoint, not about hostility in our setup.
+speedup on the same runs. At $d=13$ the same checkpoint does better still:
+\NvColorDThirteenLargeBaseline{} $\rightarrow$ \NvColorDThirteenLargeAfter{}
+(\NvColorDThirteenLargeErrorsBase{} $\rightarrow$ \NvColorDThirteenLargeErrorsAfter{} in
+\NvColorDThirteenLargeTotalShots{} shots), \textbf{\NvColorDThirteenLargeRatio$\times$}. Both are above
+the colour model card's ``at least $2\times$'', and the growth from $d=9$ to $d=13$ is the trend the
+vendor describes (their largest gains are at $d=31$). This also matters methodologically: the same
+apparatus, protocol and filing steps fail to reach the surface model's claim while reproducing the
+colour one, so the discrepancy above is about the checkpoint, not about hostility in our setup.
 
 We therefore report a measured, statistically significant $\approx 1.6\times$ LER reduction for the
-surface checkpoint at $d=13$, none at $d=9$, and $\NvColorDNineLargeRatio\times$ for the colour
-checkpoint at $d=9$ --- under our conditions, which is neither the vendor's headline taken on faith
-nor a blanket refutation of it.
+surface checkpoint at $d=13$, none at $d=9$, and \NvColorDNineLargeRatio$\times$ (at $d=9$) to
+\NvColorDThirteenLargeRatio$\times$ (at $d=13$) for the colour checkpoint --- under our conditions,
+which is neither the vendor's headline taken on faith nor a blanket refutation of it.
 
 \input{generated/tab_nv}
 
@@ -641,7 +645,7 @@ Vendor checkpoint through the vendor pipeline & \textbf{measured} on an A800
 Single-call and amortised decode latency & \textbf{measured} on one CPU core
   & Fig.~\ref{fig:latency}--\ref{fig:batch}, Tables~\ref{tab:latency-surface}--\ref{tab:latency-color} \\
 Pre-decoder LER reduction: colour ($\ge 2\times$)
-  & \textbf{measured and met}: \NvColorDNineLargeRatio$\times$ at $d=9$ & Sec.~\ref{sec:vendor} \\
+  & \textbf{measured and met}: \NvColorDNineLargeRatio$\times$ at $d=9$, \NvColorDThirteenLargeRatio$\times$ at $d=13$ & Sec.~\ref{sec:vendor} \\
 Pre-decoder LER reduction: surface ($\ge 2$--$4\times$)
   & \textbf{below the stated claim} at $d\le13$: \NvDThirteenAccLargeRatio$\times$ at $d=13$,
   none at $d=9$ & Sec.~\ref{sec:vendor} \\

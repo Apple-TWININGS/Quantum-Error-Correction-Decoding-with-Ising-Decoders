@@ -75,5 +75,82 @@
     },
     "source_json": "results\\gpu\\color_d9_200k.json",
     "macro_key": "ColorDNineLarge"
+  },
+  {
+    "label": "color-d13-50k-gpu",
+    "code": "color",
+    "distance": 13,
+    "shots_per_basis": 50000,
+    "checkpoint": "ColorCode-1-Fast (model B, R=13)",
+    "notes": "GPU A800, vendor colour pipeline; 50k shots per basis (200k timed out at ~1h/basis)",
+    "basis": {
+      "X": {
+        "shots": 50000,
+        "errors_predecoded": 478,
+        "errors_baseline": 2276,
+        "ler_predecoded": 0.00956,
+        "ler_baseline": 0.04552,
+        "ratio_baseline_over_predecoded": 4.7615062761506275,
+        "base_ci95": [
+          0.04372758070952618,
+          0.04738225113987316
+        ],
+        "after_ci95": [
+          0.008743948099265491,
+          0.010451409083051479
+        ],
+        "density_reduction_pct": 89.83273363999618,
+        "decode_speedup": 4.334941441724233,
+        "single_shot_speedup": 4.297235800840965,
+        "baseline_us_per_round": 50.52454476173107,
+        "predecoder_us_per_round": 11.655185067882904
+      },
+      "Z": {
+        "shots": 50000,
+        "errors_predecoded": 534,
+        "errors_baseline": 2397,
+        "ler_predecoded": 0.01068,
+        "ler_baseline": 0.04794,
+        "ratio_baseline_over_predecoded": 4.48876404494382,
+        "base_ci95": [
+          0.046101848751622654,
+          0.04984761125946578
+        ],
+        "after_ci95": [
+          0.009815842608527693,
+          0.01161934248333133
+        ],
+        "density_reduction_pct": 89.71586798442836,
+        "decode_speedup": 4.797346475094172,
+        "single_shot_speedup": 4.806197281265605,
+        "baseline_us_per_round": 49.596938215769256,
+        "predecoder_us_per_round": 10.338410717936663
+      }
+    },
+    "aggregate": {
+      "bases": [
+        "X",
+        "Z"
+      ],
+      "shots_total": 100000,
+      "errors_baseline": 4673,
+      "errors_predecoded": 1012,
+      "ler_baseline": 0.04673,
+      "ler_predecoded": 0.01012,
+      "ratio_baseline_over_predecoded": 4.617588932806324,
+      "base_ci95": [
+        0.04543915820888551,
+        0.04805566609394407
+      ],
+      "after_ci95": [
+        0.009518193885218351,
+        0.01075944312907811
+      ],
+      "z": 49.26021791710671,
+      "p_value": 0.0,
+      "significant_at_5pct": true
+    },
+    "source_json": "results\\gpu\\color_d13_50k.json",
+    "macro_key": "ColorDThirteenLarge"
   }
 ]

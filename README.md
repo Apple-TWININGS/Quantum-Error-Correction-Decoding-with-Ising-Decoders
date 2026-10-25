@@ -71,8 +71,9 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
    弱 MLP 比 MWPM 更差 —— 证明测量装置能分辨预解码器质量，缺的从来不是方法。
 6. **官方权重 + 官方管线（A800 GPU 实测）**：下载三个 checkpoint（1.8–5.9 MB，开放许可、auto-gated），
    用 NVIDIA 自己的代码跑：
-   - **colour d=9 + Colour B（R=13）**：Chromobius 5.08e-2 → 2.15e-2 = **2.36×**（20322→8600 失败 /
-     400k shots，z=70），**达到**官方"至少 2×"；同批运行 syndrome 密度降 88.3%、解码加速 4.3×；
+   - **colour + Colour B（R=13）**：d=9 为 5.08e-2 → 2.15e-2 = **2.36×**（20322→8600 失败 / 400k shots，z=70）；
+     d=13 为 4.67e-2 → 1.01e-2 = **4.62×**（4673→1012 / 100k shots，z=49）——**达到并超过**官方"至少 2×"，
+     且增益随码距上升；同批运行 syndrome 密度降 88–90%、解码加速 4.3–4.8×；
    - **surface d=13 + Accurate（R=13）**：2.19e-4 → 1.39e-4 = **1.58×**（175→111 失败 / 800k shots，
      p=1.5e-4，显著）——**低于**官方"至少 2×"；
    - **surface d=9 + Fast（R=9）**：**无可分辨变化**（0.95×，p=0.29）；
