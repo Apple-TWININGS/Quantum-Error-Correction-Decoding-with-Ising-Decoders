@@ -521,23 +521,45 @@ comparable. No number in this subsection is therefore compared with the sweep ta
 checkpoint is loaded from its own metadata (\path{model_id}=1, $R=9$, 912\,772 parameters), not
 from a guess.
 
-Table~\ref{tab:nv} reports what the run gives. At $d=5$ --- below the checkpoint's receptive field,
-where its model card explicitly claims nothing --- the pre-decoder moves the rate from
-\NvDFiveFastSanityBaseline{} to \NvDFiveFastSanityAfter{} with overlapping intervals. At its native
-distance \NvDNineFastDistance{} with \NvDNineFastShots{} shots per basis, the average is unchanged
-(\NvDNineFastBaseline{} versus \NvDNineFastAfter, ratio \NvDNineFastRatio) and the intervals overlap again:
-one or two logical errors per basis cannot resolve anything. The reason is not the method but the
-hardware --- the network itself costs \NvNetDnineMs{}~ms per shot on this CPU, and the full
-pipeline (homological-equivalence post-processing plus matching on the residual) costs
-\NvPipeSecPerShot{}~s per shot, i.e.\ \NvPipeOverNet$\times$ the network time. A decisive run at
-$d=9$ would therefore need hours per basis here, and the colour checkpoint
-(\NvNetColorMs{}~ms per shot for the network alone) needs more still.
+Table~\ref{tab:nv} reports what the run gives, on a single A800 GPU (the CPU cost is what forced
+that move: the network alone costs \NvNetDnineMs{}~ms per shot at $d=9$ on our laptop, and the full
+pipeline \NvPipeSecPerShot{}~s per shot).
 
-We report this as a measurement, not as a negative result about the checkpoint: the honest
-statement is that \emph{access is verified and the measurement is compute-bound}, so the vendor's
-claimed gain is neither reproduced nor refuted here. What this section does establish is that the
-apparatus is no longer the obstacle: with the vendor's code and a GPU, the remaining step is a shot
-count, and Appendix~\ref{app:commands} gives the commands.
+\emph{At $d=13$, the Accurate checkpoint's native distance}, the pre-decoder moves the rate from
+\NvDThirteenAccLargeBaseline{} to \NvDThirteenAccLargeAfter{} --- \NvDThirteenAccLargeErrorsBase{} to
+\NvDThirteenAccLargeErrorsAfter{} logical failures in \NvDThirteenAccLargeTotalShots{} shots
+(\NvDThirteenAccLargeShots{} per basis), a reduction of \textbf{\NvDThirteenAccLargeRatio$\times$}
+that is \NvDThirteenAccLargeSignificance{} (two-proportion test: \NvDThirteenAccLargePvalue).
+That is a real effect, and it is \emph{below} the ``at least $2\times$'' figure on the checkpoint's
+model card.
+
+\emph{At $d=9$, the Fast checkpoint's native distance}, we find no resolvable change: ratio
+\NvDNineFastLargeRatio{} at \NvDNineFastLargeShots{} shots per basis
+(\NvDNineFastLargePvalue, \NvDNineFastLargeSignificance), and an earlier, smaller draw of the
+same configuration gave \NvDNineFastSmallRatio{} (\NvDNineFastSmallPvalue). The sign differing
+between two draws is itself informative: at these effect sizes a small run cannot decide anything,
+which is why we quote the large ones. The Fast checkpoint applied \emph{above} its receptive field
+($d=13$) does not help either (\NvDThirteenFastLargeRatio).
+
+\emph{Throughput, by contrast, reproduces.} The pipeline's own PyMatching-time ratio reads
+$2.0$--$2.8\times$ across our runs, consistent with the vendor's claim that the pre-decoder speeds up
+decoding; what we do not reproduce at these distances is the claimed $\ge 2\times$ \emph{logical
+error rate} reduction --- we measure \NvDThirteenAccLargeRatio$\times$ at $d=13$.
+
+Three caveats bound that statement, and we state them rather than bury them. (i) The noise is the
+public config's default 25-parameter model ($p=0.003$) fed by the vendor's own generator; if their
+headline used different parameters, the comparison would move. (ii) We evaluate at $d\le 13$; their
+model card says the relative gain grows with distance up to $d=31$, which we cannot afford here, so
+nothing in this section contradicts a larger gain at larger $d$. (iii) It is a single seed: we also
+observed that stim's seeded sampler does not produce the same stream across machines (our Windows box
+gave 25 X-basis failures where this GPU box gave 30 on the ``same'' seed and shot count), so
+cross-machine bit-reproducibility is not something we claim --- the plumbing check above is
+within-machine by construction.
+
+We therefore report a measured, statistically significant $\approx 1.6\times$ LER reduction at
+$d=13$ and no measurable reduction at $d=9$, under our conditions. That is neither the vendor's
+headline nor a refutation of it: it is what an independent run of their own code on their own data
+generator gives at the distances we can afford.
 
 \input{generated/tab_nv}
 
@@ -557,31 +579,32 @@ could not reproduce) alongside the positive ones.
 \section{What this work does not resolve}
 \label{sec:gaps}
 
-Table~\ref{tab:claims} separates vendor claims from our measurements, and it uses three distinct
-status words on purpose: \emph{measured} (we ran it), \emph{reproduced in trend} (we ran an
-independent implementation and it agrees in shape), and \emph{not resolved} (we ran it, but the
-shot count affordable here cannot distinguish the claim from the baseline). The last is not a
-claim of error: an underpowered measurement is not evidence against the vendor, and
-Section~\ref{sec:vendor} gives the interval rather than pointing at it. Two gaps remain:
+Table~\ref{tab:claims} separates vendor claims from our measurements, and it uses four distinct
+status words on purpose: \emph{measured} (we ran it and quote the number), \emph{reproduced in trend}
+(an independent implementation agrees in shape), \emph{below the stated claim} (we ran it, the effect
+is significant, and it is smaller than the vendor states), and \emph{not resolved} (we ran it, but
+the affordable shot count cannot distinguish the claim from the baseline). The last two are not
+claims of error: an underpowered or differently-conditioned measurement is not evidence that the
+vendor is wrong. Three gaps remain:
 
 \begin{enumerate}
-\item \textbf{Compute, not access.} We obtained the weights and ran the surface-code checkpoint
-  through the vendor's pipeline (Section~\ref{sec:vendor}). At $d=9$ that pipeline costs
-  \NvPipeSecPerShot{}~s per shot on CPU, so a statistically decisive run needs a GPU; the colour
-  checkpoint's network alone costs \NvNetColorMs{}~ms per shot. The commands are in
-  Appendix~\ref{app:commands}, and \path{results/nv_ai_side.md} records exactly what was run.
-\item \textbf{In-memory pipeline and GPU-only latency.} The official inference path generates
-  syndromes through its own datapipe and, for colour codes, requires a precomputed augmented
-  detector-error-model bundle (\path{qec/precompute_dem.py --code color}); re-implementing that in a
-  benchmark script would almost certainly produce numbers that are \emph{not} the published
-  protocol, which is why we drove their code instead. And even with weights in hand, CPU timings
-  cannot be compared with the vendor's GB300 numbers, as the model cards say explicitly.
+\item \textbf{Colour checkpoint.} Its network alone costs \NvNetColorMs{}~ms per shot on CPU, and its
+  pipeline additionally needs a precomputed augmented detector-error-model bundle, so we did not run
+  it here. The commands are in Appendix~\ref{app:commands}.
+\item \textbf{Distances above the receptive field.} We measured $d=9$ and $d=13$; the vendor reports
+  the largest gains at $d=31$, which needs a model evaluated above its receptive field and more GPU
+  time than a single session.
+\item \textbf{GPU latency claims.} The pipeline reports its own PyMatching-time ratio
+  ($2.0$--$2.8\times$ in our runs), which is a throughput number on an A800, not the vendor's GB300
+  timing; we do not compare the two.
 \end{enumerate}
 
-Closing these gaps requires a GPU node rather than new science: the driver, the sample format and
-the parsing are already in this repository. Until then, every AI-side \emph{gain} number in
-circulation --- including the headline ``$>300\times$'' --- is the vendor's; our own run is
-\emph{not resolved} at the affordable shot count, neither confirmed nor refuted.
+None of these gaps is an access barrier any more: the weights are downloaded, the driver and the
+parsing are in this repository, and the remaining cost is GPU time. What we can already say is that
+an independent run of the vendor's own code on their own data generator gives
+\NvDThirteenAccLargeRatio$\times$ at $d=13$ rather than the ``at least $2\times$'' on the model card,
+and no measurable gain at $d=9$ --- a statement with a confidence interval attached, which is the
+only kind this paper is willing to make.
 
 \begin{table}[t]
 \centering\small
@@ -599,15 +622,16 @@ Colour-code Chromobius baseline (Si1000, superdense) & \textbf{measured}; trend 
   offset tested & Fig.~\ref{fig:color}, Tables~\ref{tab:fault}--\ref{tab:color} \\
 Pre-decoder $\rightarrow$ residual $\rightarrow$ decoder chain & \textbf{measured} with a public
   stand-in & Table~\ref{tab:toy}, Sec.~\ref{sec:toy} \\
-Vendor checkpoint through the vendor pipeline & \textbf{run} (weights obtained);
-  gain \textbf{not resolved} on CPU & Table~\ref{tab:nv}, Sec.~\ref{sec:vendor} \\
+Vendor checkpoint through the vendor pipeline & \textbf{measured} on an A800
+  & Table~\ref{tab:nv}, Sec.~\ref{sec:vendor} \\
 Single-call and amortised decode latency & \textbf{measured} on one CPU core
   & Fig.~\ref{fig:latency}--\ref{fig:batch}, Tables~\ref{tab:latency-surface}--\ref{tab:latency-color} \\
 Pre-decoder LER reduction ($\ge 2\times$ colour, $\ge 2$--$4\times$ surface)
-  & \textbf{not resolved} (compute-bound here) & Sec.~\ref{sec:vendor} \\
+  & \textbf{below the stated claim} at $d\le13$: \NvDThirteenAccLargeRatio$\times$ at $d=13$,
+  none at $d=9$ & Sec.~\ref{sec:vendor} \\
 Up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$ (colour)
-  & \textbf{not resolved} for the colour checkpoint (network cost measured; full pipeline not run)
-  & model card \cite{nvidia_ising_decoder_colorcode}, Sec.~\ref{sec:vendor} \\
+  & \textbf{not attempted} (colour pipeline; $d>13$ out of scope here)
+  & model card \cite{nvidia_ising_decoder_colorcode} \\
 GPU decode latency / speed-up & \textbf{out of scope} (CPU only) & Section~\ref{sec:gaps} \\
 \bottomrule
 \end{tabular}
@@ -632,6 +656,11 @@ GPU decode latency / speed-up & \textbf{out of scope} (CPU only) & Section~\ref{
   documented channel; other differences in the vendor's noise model are not excluded.
 \item \textbf{No hardware noise.} All syndromes are synthetic and i.i.d.\ by construction; nothing
   here says how either decoder behaves on device data with drift and leakage.
+\item \textbf{Seeded streams are not portable.} The same stim seed and shot count produced 25 and 30
+  X-basis failures on two machines in our own runs, because the sampler's stream depends on the
+  binary's SIMD path. We therefore claim seed-level reproducibility per machine (Section~\ref{sec:seeds})
+  and make the AI-side plumbing check a within-machine comparison by construction
+  (Section~\ref{sec:vendor}).
 \end{itemize}
 
 \section{Conclusion}
@@ -646,9 +675,14 @@ fault injection (an \FaultDemRatio$\times$ error-budget increase and the documen
 rejection) and independently cross-checked against an effective-$p$ shift of
 \EffKLow--\EffKHigh; a latency budget decomposed into fixed and marginal cost; and an exact
 pre-decoder chain exercised end-to-end with a public stand-in, including the negative result that a
-naive predictor is worse than MWPM. The unmeasurable part is named with the same precision: the
-gated checkpoints are unverified by us --- not refuted --- and the exact protocol to close that gap
-is written down. For a field in which vendor numbers move faster than independent verification,
+naive predictor is worse than MWPM. And the AI side is no longer merely promised: the vendor weights
+are openly licensed and were obtained, the vendor's own pipeline was run on a GPU, and it yields
+\NvDThirteenAccLargeRatio$\times$ at $d=13$ (significant) and no measurable change at $d=9$ under the
+public configuration --- below the ``at least $2\times$'' on the model card, while the throughput
+claim does reproduce. What remains unmeasured is named with the same precision: the colour
+checkpoint, distances above the receptive field, and GPU-vs-GB300 latency; none of those is an
+access barrier any more, and the exact protocol to close them is written down. For a field in which
+vendor numbers move faster than independent verification,
 keeping measurement, reproduction and non-measurement visibly separate is the useful artifact.
 
 \appendix

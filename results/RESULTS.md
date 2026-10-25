@@ -173,52 +173,47 @@ python scripts/toy_precoder.py --distance 5 --train-shots 300000 --epochs 10 --s
 
 ---
 
-## 5. AI 侧：权重已取得，已用官方管线跑通（成败都要说清）
+## 5. AI 侧：权重已取得，并在 **A800 GPU** 上用官方管线实测
 
 **先纠正此前的说法**：权重不是"拿不到"。三个 checkpoint 公开、开放许可（NVIDIA Open Model
-License / OpenMDW-1.1）、文件仅 1.83 / 3.60 / 5.90 MB，在 HuggingFace 上是 **auto-gated**：
-登录 + 一次性同意条款后**自动批准**。GitHub release 里没有权重资产（3 个 release、0 asset）。
-本项目已下载权重并用**官方推理代码**跑通（见 [`nv_ai_side.md`](nv_ai_side.md)）：
+License / OpenMDW-1.1）、文件仅 1.83 / 3.60 / 5.90 MB（正好 2 bytes/参数，即 fp16），在 HuggingFace
+上是 **auto-gated**：登录 + 一次性同意条款后**自动批准**。GitHub release 里没有权重资产。
 
-```bash
-hf auth login                                   # 一次性
-python scripts/nv_make_samples.py --nvidia-code-dir <repo>/code \
-    --distance 9 --rounds 9 --basis X --shots 2000 --twenty-five-param --out test_data/d9_T9
-python scripts/nv_run_inference.py --nvidia-repo <repo> --distance 9 --rounds 9 \
-    --samples-dir test_data/d9_T9 --decode-mode pymatching_only --num-samples 2000
-python scripts/nv_run_inference.py --nvidia-repo <repo> --distance 9 --rounds 9 \
-    --samples-dir test_data/d9_T9 --decode-mode ising_decoding_pymatching --num-samples 2000 \
-    --checkpoint models/SurfaceCode-1-Fast/*_fp16.safetensors
-```
+已下载权重，并在 **A800 80GB** 上用**官方推理代码**跑完（日志在 [`gpu/`](gpu/)，
+汇总见 [`nv_ai_side.md`](nv_ai_side.md)）。比值 = baseline ÷ 加预解码器，**>1 表示有改善**；
+显著性用 X+Z 合并计数的两比例检验：
 
-| 运行 | d | shots/基 | baseline | 加预解码器 | 比值 | 结论 |
-|---|---|---|---|---|---|---|
-| `d9-fast`（原生码距，训练 d=T=9） | 9 | 2 000 | 7.50e-4 | 7.50e-4 | 1.00 | 95% 区间重叠 → **无法分辨** |
-| `d5-fast-sanity`（低于感受野 R=9） | 5 | 2 000 | 5.75e-3 | 4.75e-3 | 1.21 | 区间重叠；厂商对该区间不作承诺 |
+| 运行 | d | 模型 | shots/基 | baseline | 加预解码器 | 比值 | p 值 | 结论 |
+|---|---|---|---|---|---|---|---|---|
+| `d13-accurate-400k` | 13 | Accurate（R=13，原生码距） | 400 000 | 2.19e-4 | 1.39e-4 | **1.58** | 1.5e-4 | 显著，但**低于官方"≥2×"** |
+| `d13-accurate-200k` | 13 | Accurate（R=13） | 200 000 | 2.20e-4 | 1.50e-4 | 1.47 | 0.021 | 同方向 |
+| `d9-fast-400k` | 9 | Fast（R=9，原生码距） | 400 000 | 1.19e-3 | 1.25e-3 | 0.95 | 0.29 | 无可分辨变化 |
+| `d9-fast-100k` | 9 | Fast（R=9） | 100 000 | 1.24e-3 | 1.08e-3 | 1.15 | 0.13 | 无可分辨变化 |
+| `d13-fast-400k` | 13 | Fast（R=9，超出感受野） | 400 000 | 2.19e-4 | 2.46e-4 | 0.89 | 0.25 | 无增益 |
+| `d13-fast-200k` | 13 | Fast（R=9，超出感受野） | 200 000 | 2.20e-4 | 2.58e-4 | 0.85 | 0.28 | 无增益 |
+
+头条行的计数：d=13、Accurate，**175 → 111** 个逻辑失败 / 800 000 shots。d=9 两次抽样符号相反
+（这正是 <2σ 效应的样子），所以只引用最大的一次。
+
+**复现了什么**：**吞吐**。管线自己打印的 PyMatching 加速比在我们各次运行中为 **1.4–2.8×**
+（头条行 2.06×）。
+
+**在这些码距上没复现什么**：官方"至少 2×"的**逻辑错误率**下降。我们测得 d=13 为 **1.58×**、
+d=9 无可分辨变化。
 
 **两个必须先成立的检查**（否则数字没有意义）：
-1. **baseline 列复现了同一批样本上的失败计数**（d=9、20 000 shots：**X 25 / 20 000、Z 17 / 20 000**，
-   两边逐位相同；`scripts/nv_check_baseline.py` 会在不一致时以非零码退出，产物在
-   `results/nv_baseline_check.json`）→ 证明官方管线读的是**我们的**样本文件，而不是偷偷自己重新生成。
-   注意这是**管线连通性**检验而非物理检验：两边解同一批样本，噪声模型相互抵消；
-   且两边用的都是厂商 **25 参数**模型，**不是** §1 的 uniform 四旋钮口径 —— 两种口径的 LER 不可互比，
-   所以本节数字不与扫描表比较。
-2. checkpoint 是按其 safetensors metadata 加载的（`model_id=1`、R=9、912 772 参数），不是猜的。
+1. **baseline 列复现同一批样本上的失败计数**（本地跑：X 25/20 000、Z 17/20 000；GPU 机：X 30、Z 17，
+   两边逐位相同；`scripts/nv_check_baseline.py` 不一致即非零退出）。这是**管线连通性**检验：
+   两边解同一批样本，噪声模型相互抵消；两边都用厂商 **25 参数**模型，**不是** §1 的 uniform 四旋钮口径，
+   故本节数字不与扫描表比较。
+2. checkpoint 按其 safetensors metadata 加载（`model_id=1`/R=9/912 772；`model_id=4`/R=13/1 797 764），不是猜的。
 
-**为什么"无法分辨"**：不是方法问题，是算力问题。实测（本机 CPU）：
+**边界条件（写清而不是藏起来）**：噪声用公开 config 默认的 25 参数模型（p=0.003）+ 厂商生成器；
+只测到 d≤13（厂商称增益随 d 升到 d=31）；单种子；且我们**观测到 stim 的 seed 流不可跨机器复现**
+（同 seed 同 shots，Windows 25 个 X 失败 vs GPU 机 30 个），所以连通性检验是**同机**比较。
 
-| 量 | 数值 |
-|---|---|
-| Surface Fast 前向（d=9） | **16.05 ms/shot** |
-| 完整管线（前向 + 同调等价后处理 + 残差匹配） | **0.66 s/shot**（≈41× 前向） |
-| Color Fast 前向（d=13） | **150.76 ms/shot** |
-
-即：d=9 要做统计上决定性的 2 万 shots × 2 基，约需 **7 CPU 小时**后处理；色彩码光前向就要
-~100 分钟。**色彩码因此没有在这里跑——这是算力限制，不是方法限制。** 论文对应状态词是
-**"not resolved"（未分辨）**，而不是"不复现"或"厂商错了"。
-
-**剩下没做的**：色彩码 checkpoint（算力）、GPU 延迟（无 GPU）、d=31 等大码距（厂商增益主要在那里）。
-补齐只需 GPU 节点 + 已有脚本，不需要新方法。
+**剩下没做的**：色彩码 checkpoint（其管线还需 augmented-DEM 预计算）、d≥17 的大码距、
+GPU-vs-GB300 延迟对比。这些都不再是访问门槛，只差算力。
 
 ### 关于 347× / 356×
 

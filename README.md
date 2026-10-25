@@ -69,16 +69,17 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 5. **预解码器全链路（负结果）**：用公开 stand-in 跑通 pre-decoder → residual → MWPM，
    oracle 单元测试 LER **精确为 0**、部分 oracle 单调插值（两者任一记账错误都会失败）；
    弱 MLP 比 MWPM 更差 —— 证明测量装置能分辨预解码器质量，缺的从来不是方法。
-6. **官方权重 + 官方管线（已跑通）**：下载三个 checkpoint（1.8–5.9 MB，开放许可、auto-gated），
-   用 NVIDIA 自己的代码（`evaluation.inference.run_inference`）在 CPU 上跑通；
-   baseline 列复现了我们独立算出的 PyMatching 数值，证明管线读的是我们的样本。
-   在 CPU 可负担的 2 000 shots 下，官方 checkpoint 的增益**无法分辨**（95% 区间重叠）——
-   **算力限制，不是方法限制**（见 [`results/nv_ai_side.md`](results/nv_ai_side.md)）。
+6. **官方权重 + 官方管线（A800 GPU 实测）**：下载三个 checkpoint（1.8–5.9 MB，开放许可、auto-gated），
+   用 NVIDIA 自己的代码跑完 400k shots/基：
+   - **d=13 + Accurate（R=13）**：LER **2.19e-4 → 1.39e-4 = 1.58×**（175→111 个失败 / 800k shots，
+     p=1.5e-4，显著）——**低于官方"至少 2×"**；
+   - **d=9 + Fast（R=9）**：**无可分辨变化**（0.95×，p=0.29）；
+   - **吞吐**复现：管线自报 PyMatching 加速 **1.4–2.8×**。
+   见 [`results/nv_ai_side.md`](results/nv_ai_side.md) 与 `results/gpu/`。
 
-**还没能分辨的部分（同样明确写下来）**：AI 侧的**增益大小**。权重已取得、管线已跑通，
-但 d=9 完整管线实测 **0.66 s/shot**（含同调等价后处理），要做统计决定性的 shot 数需要 GPU；
-色彩码光前向就 151 ms/shot，因此没有在本机跑。**注意措辞**：论文与本文档的状态词是
-**"not resolved"（未分辨）**，既不是"不复现"，也不是"厂商错了"。
+**边界条件（写清而不是藏起来）**：噪声是公开 config 的 25 参数模型（p=0.003）+ 厂商生成器；
+只测到 d≤13（厂商称增益随 d 升到 d=31）；单种子，且 stim 的 seed 流**不可跨机器复现**。
+因此"低于 2×"只针对我们的条件，**不构成对 d≥17 的反驳**。
 
 ---
 
@@ -288,10 +289,9 @@ export NV_ISING_CODECODE_DIR="$(pwd)/ising-decoding/code"   # 或运行时传 --
 - [x] 第一阶段 a‴：**预解码器全链路**（`toy_precoder.py`，公开 stand-in）：
       oracle 单测 LER 精确 0、部分 oracle 单调、弱 MLP 比 MWPM 更差（负结果）
 - [x] 论文：`paper/main.pdf`（英文 18 页；数字全部由实测数据生成；含"not resolved"清单）
-- [x] 第一阶段 b（部分）：**已取得官方权重并跑通官方管线**（baseline 精确复现我们独立算出的
-      PyMatching 数值；CPU 可负担 shot 数下增益 **not resolved**）——见 `results/nv_ai_side.md`
-- [ ] 第一阶段 b（续）：在 GPU 机器上补足 shot 数以分辨增益（速度 ≥2.5× / 精度 ≥3×），
-      脚本与样本格式已就绪，见 `bench_official/README_RUN.md`
+- [x] 第一阶段 b：**已取得官方权重并在 A800 上用官方管线实测**（d=13 为 **1.58×**，显著；
+      d=9 无可分辨变化；吞吐加速 1.4–2.8× 复现）——见 `results/nv_ai_side.md`
+- [ ] 第一阶段 b（续）：色彩码 checkpoint（需 augmented-DEM 预计算）与 d≥17 的大码距
 - [ ] 第二阶段：解码服务 + 延迟预算权衡（0.91M vs 1.79M，**surface code** checkpoint；
       旧写法为 "0.9M vs 1.8M 参数"，那对模型属于 surface code，不是颜色代码）
 - [ ] 第三阶段：硬件微调 / CUDA-Q 集成 / 晶格手术（探索性）

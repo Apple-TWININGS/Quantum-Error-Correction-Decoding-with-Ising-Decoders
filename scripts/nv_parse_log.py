@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -83,7 +84,39 @@ def main() -> int:
             "errors_baseline": n_base, "errors_predecoded": n_after,
             "base_ci95": [lo_b, hi_b], "after_ci95": [lo_a, hi_a],
             "ratio_baseline_over_predecoded": (base / after) if after > 0 else None,
-            "ci_overlap": not (hi_b < lo_a or hi_a < lo_b),
+        }
+
+    basis_rows = {kind: enrich(kind, r["ler_baseline"], r["ler_predecoded"])
+                  for kind, r in rows.items()}
+
+    # Aggregate over the bases present, then test on the *counts*. Overlapping Wilson
+    # intervals are a weak criterion here, so the paper quotes the two-proportion z-test.
+    pooled_basis = [k for k in ("X", "Z") if k in basis_rows]
+    aggregate = None
+    if pooled_basis:
+        n_shots_total = args.shots * len(pooled_basis)
+        err_base = sum(basis_rows[k]["errors_baseline"] for k in pooled_basis)
+        err_after = sum(basis_rows[k]["errors_predecoded"] for k in pooled_basis)
+        p_base, p_after = err_base / n_shots_total, err_after / n_shots_total
+        p_pool = (err_base + err_after) / (2 * n_shots_total)
+        se = (p_pool * (1 - p_pool) * (2 / n_shots_total)) ** 0.5
+        z = (p_base - p_after) / se if se > 0 else 0.0
+        p_value = math.erfc(abs(z) / math.sqrt(2))
+        lo_b, hi_b = wilson_ci(err_base, n_shots_total)
+        lo_a, hi_a = wilson_ci(err_after, n_shots_total)
+        aggregate = {
+            "bases": pooled_basis,
+            "shots_total": n_shots_total,
+            "errors_baseline": err_base,
+            "errors_predecoded": err_after,
+            "ler_baseline": p_base,
+            "ler_predecoded": p_after,
+            "ratio_baseline_over_predecoded": (p_base / p_after) if p_after > 0 else None,
+            "base_ci95": [lo_b, hi_b],
+            "after_ci95": [lo_a, hi_a],
+            "z": z,
+            "p_value": p_value,
+            "significant_at_5pct": bool(p_value < 0.05),
         }
 
     payload = {
@@ -96,7 +129,8 @@ def main() -> int:
         "model_id_reported_by_pipeline": model_match.group(1) if model_match else None,
         "parameters_reported_by_pipeline": int(params_match.group(1).replace(",", "")) if params_match else None,
         "notes": args.notes,
-        "basis": {kind: enrich(kind, r["ler_baseline"], r["ler_predecoded"]) for kind, r in rows.items()},
+        "basis": basis_rows,
+        "aggregate": aggregate,
         "source_log": str(Path(args.log)),
     }
 
@@ -115,11 +149,19 @@ def main() -> int:
     existing.append(payload)
     write_json(out, existing)
 
-    print(f"| {'basis':4s} | baseline | after pre-decoder | ratio | 95% CI overlap |")
-    print("|---|---|---|---|---|")
+    print(f"| {'basis':4s} | errors base | errors after | shots | LER base | LER after | ratio |")
+    print("|---|---|---|---|---|---|---|")
     for kind, row in payload["basis"].items():
-        print(f"| {kind:4s} | {row['ler_baseline']:.6f} | {row['ler_predecoded']:.6f} | "
-              f"{row['ratio_baseline_over_predecoded']:.3f} | {row['ci_overlap']} |")
+        print(f"| {kind:4s} | {row['errors_baseline']} | {row['errors_predecoded']} | "
+              f"{args.shots} | {row['ler_baseline']:.6f} | {row['ler_predecoded']:.6f} | "
+              f"{row['ratio_baseline_over_predecoded']:.3f} |")
+    if aggregate:
+        agg = aggregate
+        print(f"\naggregate over {agg['bases']}: {agg['errors_baseline']} -> "
+              f"{agg['errors_predecoded']} errors in {agg['shots_total']} shots, "
+              f"ratio {agg['ratio_baseline_over_predecoded']:.3f}, "
+              f"two-proportion z={agg['z']:.2f}, p={agg['p_value']:.3g} "
+              f"({'significant' if agg['significant_at_5pct'] else 'not significant'} at 5%)")
     print(f"[save] {out}")
     return 0
 

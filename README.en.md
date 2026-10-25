@@ -219,8 +219,11 @@ compare against a classical global decoder.
 - [x] Exercise the **pre-decoder chain** with a public stand-in (`scripts/toy_precoder.py`): the
       oracle unit test gives exactly zero error, a partial oracle interpolates monotonically, and the
       weak stand-in is worse than MWPM (a reported negative result).
-- [x] Obtain the **vendor weights** and drive NVIDIA's own inference pipeline on CPU (baseline reproduces our independent PyMatching numbers exactly; the pre-decoder's gain is **not resolved** at affordable shot counts) — see `results/nv_ai_side.md`.
-- [ ] Quantify the improvement at a GPU-affordable shot count:
+- [x] Obtain the **vendor weights** and drive NVIDIA's own inference pipeline on an A800 GPU:
+      **d=13 + Accurate (R=13) gives 1.58× (175→111 failures in 800k shots, p=1.5e-4)**, d=9 + Fast
+      shows no resolvable change, and the throughput claim (1.4–2.8×) reproduces — see
+      `results/nv_ai_side.md`.
+- [ ] Colour checkpoint (needs the augmented-DEM precompute) and d ≥ 17:
 
   The three public checkpoints are **auto-gated** on Hugging Face: accepting the terms on each
   model page is granted automatically, after which `HF_TOKEN` authorises the download (this
@@ -347,8 +350,8 @@ pip install stim pymatching chromobius matplotlib
       oracle unit test exact, partial oracle monotone, weak stand-in worse than MWPM (negative result)
 - [x] Paper: `paper/main.pdf` (18 pages; every number generated from measurements, with an explicit
       "unverified by us" section)
-- [x] Phase 1b (partial): vendor weights obtained, vendor pipeline run on CPU; gain **not resolved** at affordable shot counts
-- [ ] Phase 1b (rest): run at a GPU-affordable shot count (scripts ready; see the
+- [x] Phase 1b: vendor weights obtained, vendor pipeline run on GPU (d=13: **1.58×**, d=9: none)
+- [ ] Phase 1b (rest): colour checkpoint and d ≥ 17 (scripts ready; see the
       official repo, see `bench_official/README_RUN.md`) and quantify
       throughput / LER improvement
 - [ ] Phase 2: decoder service + latency-budget trade-off (0.91M vs 1.79M

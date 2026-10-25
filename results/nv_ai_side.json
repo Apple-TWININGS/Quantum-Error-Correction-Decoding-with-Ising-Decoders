@@ -1,126 +1,500 @@
 [
   {
-    "label": "d9-fast",
+    "label": "d9-fast-100k-gpu",
     "checkpoint": "SurfaceCode-1-Fast r9 v1.0.77",
     "decode_mode": "ising_decoding_pymatching",
     "distance": 9,
     "rounds": 9,
-    "shots_per_basis": 2000,
+    "shots_per_basis": 100000,
     "model_id_reported_by_pipeline": "1",
     "parameters_reported_by_pipeline": 912772,
-    "notes": "native distance (trained d=T=9); shot count limited by CPU post-processing cost (~0.66 s/shot)",
+    "notes": "GPU A800; native distance; 100k shots per basis",
     "basis": {
       "X": {
-        "ler_baseline": 0.0015,
-        "ler_predecoded": 0.0005,
-        "errors_baseline": 3,
-        "errors_predecoded": 1,
+        "ler_baseline": 0.00122,
+        "ler_predecoded": 0.00113,
+        "errors_baseline": 122,
+        "errors_predecoded": 113,
         "base_ci95": [
-          0.0005102543486519297,
-          0.004401111899059467
+          0.0010219608010661873,
+          0.0014563599917622354
         ],
         "after_ci95": [
-          8.826546015058292e-05,
-          0.0028269350227618393
+          0.0009400547573007803,
+          0.0013582729501420104
         ],
-        "ratio_baseline_over_predecoded": 3.0,
-        "ci_overlap": true
+        "ratio_baseline_over_predecoded": 1.0796460176991152
       },
       "Z": {
-        "ler_baseline": 0.0,
-        "ler_predecoded": 0.001,
-        "errors_baseline": 0,
-        "errors_predecoded": 2,
+        "ler_baseline": 0.00126,
+        "ler_predecoded": 0.00102,
+        "errors_baseline": 126,
+        "errors_predecoded": 102,
         "base_ci95": [
-          0.0,
-          0.0019171176005129348
+          0.0010584591190345631,
+          0.0014998586006319183
         ],
         "after_ci95": [
-          0.000274273176083379,
-          0.0036390101892285302
+          0.0008403961910986165,
+          0.001237939967539513
         ],
-        "ratio_baseline_over_predecoded": 0.0,
-        "ci_overlap": true
+        "ratio_baseline_over_predecoded": 1.2352941176470589
       },
       "Avg": {
-        "ler_baseline": 0.00075,
-        "ler_predecoded": 0.00075,
-        "errors_baseline": 2,
-        "errors_predecoded": 2,
+        "ler_baseline": 0.00124,
+        "ler_predecoded": 0.001075,
+        "errors_baseline": 124,
+        "errors_predecoded": 108,
         "base_ci95": [
-          0.000274273176083379,
-          0.0036390101892285302
+          0.0010402029308770012,
+          0.0014781163253704507
         ],
         "after_ci95": [
-          0.000274273176083379,
-          0.0036390101892285302
+          0.0008946903323570793,
+          0.001303641216538138
         ],
-        "ratio_baseline_over_predecoded": 1.0,
-        "ci_overlap": true
+        "ratio_baseline_over_predecoded": 1.1534883720930234
       }
     },
-    "source_log": "results\\nv_inference_d9_small.log"
+    "aggregate": {
+      "bases": [
+        "X",
+        "Z"
+      ],
+      "shots_total": 200000,
+      "errors_baseline": 248,
+      "errors_predecoded": 215,
+      "ler_baseline": 0.00124,
+      "ler_predecoded": 0.001075,
+      "ratio_baseline_over_predecoded": 1.1534883720930234,
+      "base_ci95": [
+        0.0010950494016677397,
+        0.0014041105944670542
+      ],
+      "after_ci95": [
+        0.0009406462239566076,
+        0.001228520110696436
+      ],
+      "z": 1.5345284261944225,
+      "p_value": 0.12489970554864954,
+      "significant_at_5pct": false
+    },
+    "source_log": "results\\gpu\\d9_fast_100k.log",
+    "macro_key": "DNineFastSmall"
   },
   {
-    "label": "d5-fast-sanity",
+    "label": "d9-fast-400k-gpu",
     "checkpoint": "SurfaceCode-1-Fast r9 v1.0.77",
     "decode_mode": "ising_decoding_pymatching",
-    "distance": 5,
-    "rounds": 5,
-    "shots_per_basis": 2000,
+    "distance": 9,
+    "rounds": 9,
+    "shots_per_basis": 400000,
     "model_id_reported_by_pipeline": "1",
     "parameters_reported_by_pipeline": 912772,
-    "notes": "below the checkpoint receptive field R=9: sanity check only, no vendor claim",
+    "notes": "GPU A800; native distance; 400k shots per basis",
     "basis": {
       "X": {
-        "ler_baseline": 0.0045,
-        "ler_predecoded": 0.004,
-        "errors_baseline": 9,
-        "errors_predecoded": 8,
+        "ler_baseline": 0.001215,
+        "ler_predecoded": 0.001288,
+        "errors_baseline": 486,
+        "errors_predecoded": 515,
         "base_ci95": [
-          0.002369253608610716,
-          0.008530609933497604
+          0.0011117277234567481,
+          0.001327852846811455
         ],
         "after_ci95": [
-          0.002028222209821939,
-          0.007873558449886893
+          0.0011810598651710547,
+          0.0014035193125305227
         ],
-        "ratio_baseline_over_predecoded": 1.125,
-        "ci_overlap": true
+        "ratio_baseline_over_predecoded": 0.9433229813664595
       },
       "Z": {
-        "ler_baseline": 0.007,
-        "ler_predecoded": 0.0055,
-        "errors_baseline": 14,
-        "errors_predecoded": 11,
+        "ler_baseline": 0.001172,
+        "ler_predecoded": 0.001218,
+        "errors_baseline": 469,
+        "errors_predecoded": 487,
         "base_ci95": [
-          0.004174307221708975,
-          0.011715970732396778
+          0.0010711288848969463,
+          0.0012834525017034167
         ],
         "after_ci95": [
-          0.003073865015608807,
-          0.009822164291298487
+          0.0011141169355218935,
+          0.001330463586726771
         ],
-        "ratio_baseline_over_predecoded": 1.272727272727273,
-        "ci_overlap": true
+        "ratio_baseline_over_predecoded": 0.962233169129721
       },
       "Avg": {
-        "ler_baseline": 0.00575,
-        "ler_predecoded": 0.00475,
-        "errors_baseline": 12,
-        "errors_predecoded": 10,
+        "ler_baseline": 0.001194,
+        "ler_predecoded": 0.001253,
+        "errors_baseline": 478,
+        "errors_predecoded": 501,
         "base_ci95": [
-          0.0034355600294584893,
-          0.01045855215984829
+          0.001092618168150635,
+          0.001306962786273879
         ],
         "after_ci95": [
-          0.0027181513013266943,
-          0.009179795123181112
+          0.0011475777029448242,
+          0.0013670021470302963
         ],
-        "ratio_baseline_over_predecoded": 1.2105263157894737,
-        "ci_overlap": true
+        "ratio_baseline_over_predecoded": 0.9529130087789306
       }
     },
-    "source_log": "results\\nv_inference_d5_fast.log"
+    "aggregate": {
+      "bases": [
+        "X",
+        "Z"
+      ],
+      "shots_total": 800000,
+      "errors_baseline": 955,
+      "errors_predecoded": 1002,
+      "ler_baseline": 0.00119375,
+      "ler_predecoded": 0.0012525,
+      "ratio_baseline_over_predecoded": 0.9530938123752495,
+      "base_ci95": [
+        0.001120440208588375,
+        0.0012718503036325852
+      ],
+      "after_ci95": [
+        0.0011773535083931428,
+        0.0013324364395955266
+      ],
+      "z": -1.0630855276010567,
+      "p_value": 0.2877431669478345,
+      "significant_at_5pct": false
+    },
+    "source_log": "results\\gpu\\d9_fast_400k.log",
+    "macro_key": "DNineFastLarge"
+  },
+  {
+    "label": "d13-accurate-200k-gpu",
+    "checkpoint": "SurfaceCode-1-Accurate r13 v1.0.86",
+    "decode_mode": "ising_decoding_pymatching",
+    "distance": 13,
+    "rounds": 13,
+    "shots_per_basis": 200000,
+    "model_id_reported_by_pipeline": "4",
+    "parameters_reported_by_pipeline": 1797764,
+    "notes": "GPU A800; native distance; 200k shots per basis",
+    "basis": {
+      "X": {
+        "ler_baseline": 0.000225,
+        "ler_predecoded": 0.00018,
+        "errors_baseline": 45,
+        "errors_predecoded": 36,
+        "base_ci95": [
+          0.00016816987027340528,
+          0.00030102911735244034
+        ],
+        "after_ci95": [
+          0.0001300275611743812,
+          0.00024917315513825987
+        ],
+        "ratio_baseline_over_predecoded": 1.2499999999999998
+      },
+      "Z": {
+        "ler_baseline": 0.000215,
+        "ler_predecoded": 0.00012,
+        "errors_baseline": 43,
+        "errors_predecoded": 24,
+        "base_ci95": [
+          0.00015963117987063955,
+          0.0002895681919078272
+        ],
+        "after_ci95": [
+          8.064409908777945e-05,
+          0.0001785589221405888
+        ],
+        "ratio_baseline_over_predecoded": 1.7916666666666665
+      },
+      "Avg": {
+        "ler_baseline": 0.00022,
+        "ler_predecoded": 0.00015,
+        "errors_baseline": 44,
+        "errors_predecoded": 30,
+        "base_ci95": [
+          0.00016389645971919933,
+          0.00029530271998295693
+        ],
+        "after_ci95": [
+          0.00010507671565316534,
+          0.00021412515311733927
+        ],
+        "ratio_baseline_over_predecoded": 1.4666666666666668
+      }
+    },
+    "aggregate": {
+      "bases": [
+        "X",
+        "Z"
+      ],
+      "shots_total": 400000,
+      "errors_baseline": 88,
+      "errors_predecoded": 60,
+      "ler_baseline": 0.00022,
+      "ler_predecoded": 0.00015,
+      "ratio_baseline_over_predecoded": 1.4666666666666668,
+      "base_ci95": [
+        0.00017858909170142542,
+        0.0002710105903432283
+      ],
+      "after_ci95": [
+        0.00011654590567025728,
+        0.00019305512092148336
+      ],
+      "z": 2.3017987485075335,
+      "p_value": 0.02134652417366479,
+      "significant_at_5pct": true
+    },
+    "source_log": "results\\gpu\\d13_acc_200k.log",
+    "macro_key": "DThirteenAccMedium"
+  },
+  {
+    "label": "d13-accurate-400k-gpu",
+    "checkpoint": "SurfaceCode-1-Accurate r13 v1.0.86",
+    "decode_mode": "ising_decoding_pymatching",
+    "distance": 13,
+    "rounds": 13,
+    "shots_per_basis": 400000,
+    "model_id_reported_by_pipeline": "4",
+    "parameters_reported_by_pipeline": 1797764,
+    "notes": "GPU A800; native distance; 400k shots per basis",
+    "basis": {
+      "X": {
+        "ler_baseline": 0.000208,
+        "ler_predecoded": 0.000122,
+        "errors_baseline": 83,
+        "errors_predecoded": 49,
+        "base_ci95": [
+          0.00016740634260400632,
+          0.00025719357953834143
+        ],
+        "after_ci95": [
+          9.266868179631011e-05,
+          0.00016193287301035752
+        ],
+        "ratio_baseline_over_predecoded": 1.7049180327868851
+      },
+      "Z": {
+        "ler_baseline": 0.00023,
+        "ler_predecoded": 0.000155,
+        "errors_baseline": 92,
+        "errors_predecoded": 62,
+        "base_ci95": [
+          0.00018756174872049938,
+          0.00028203774124599905
+        ],
+        "after_ci95": [
+          0.00012092348704478606,
+          0.00019867744350787693
+        ],
+        "ratio_baseline_over_predecoded": 1.4838709677419355
+      },
+      "Avg": {
+        "ler_baseline": 0.000219,
+        "ler_predecoded": 0.000139,
+        "errors_baseline": 88,
+        "errors_predecoded": 56,
+        "base_ci95": [
+          0.00017858909170142542,
+          0.0002710105903432283
+        ],
+        "after_ci95": [
+          0.00010782217372222374,
+          0.00018177904494767215
+        ],
+        "ratio_baseline_over_predecoded": 1.575539568345324
+      }
+    },
+    "aggregate": {
+      "bases": [
+        "X",
+        "Z"
+      ],
+      "shots_total": 800000,
+      "errors_baseline": 175,
+      "errors_predecoded": 111,
+      "ler_baseline": 0.00021875,
+      "ler_predecoded": 0.00013875,
+      "ratio_baseline_over_predecoded": 1.5765765765765765,
+      "base_ci95": [
+        0.00018865436331912447,
+        0.0002536455127568706
+      ],
+      "after_ci95": [
+        0.00011522845109013595,
+        0.00016707219330216964
+      ],
+      "z": 3.784737610371441,
+      "p_value": 0.00015387083501276492,
+      "significant_at_5pct": true
+    },
+    "source_log": "results\\gpu\\d13_acc_400k.log",
+    "macro_key": "DThirteenAccLarge"
+  },
+  {
+    "label": "d13-fast-200k-gpu",
+    "checkpoint": "SurfaceCode-1-Fast r9 v1.0.77",
+    "decode_mode": "ising_decoding_pymatching",
+    "distance": 13,
+    "rounds": 13,
+    "shots_per_basis": 200000,
+    "model_id_reported_by_pipeline": "1",
+    "parameters_reported_by_pipeline": 912772,
+    "notes": "GPU A800; Fast above its receptive field",
+    "basis": {
+      "X": {
+        "ler_baseline": 0.000225,
+        "ler_predecoded": 0.00027,
+        "errors_baseline": 45,
+        "errors_predecoded": 54,
+        "base_ci95": [
+          0.00016816987027340528,
+          0.00030102911735244034
+        ],
+        "after_ci95": [
+          0.00020695708600064589,
+          0.00035224017293840446
+        ],
+        "ratio_baseline_over_predecoded": 0.8333333333333333
+      },
+      "Z": {
+        "ler_baseline": 0.000215,
+        "ler_predecoded": 0.000245,
+        "errors_baseline": 43,
+        "errors_predecoded": 49,
+        "base_ci95": [
+          0.00015963117987063955,
+          0.0002895681919078272
+        ],
+        "after_ci95": [
+          0.0001853397451102809,
+          0.0003238584742103223
+        ],
+        "ratio_baseline_over_predecoded": 0.8775510204081632
+      },
+      "Avg": {
+        "ler_baseline": 0.00022,
+        "ler_predecoded": 0.000258,
+        "errors_baseline": 44,
+        "errors_predecoded": 52,
+        "base_ci95": [
+          0.00016389645971919933,
+          0.00029530271998295693
+        ],
+        "after_ci95": [
+          0.00019829087658341913,
+          0.0003409067665082523
+        ],
+        "ratio_baseline_over_predecoded": 0.8527131782945737
+      }
+    },
+    "aggregate": {
+      "bases": [
+        "X",
+        "Z"
+      ],
+      "shots_total": 400000,
+      "errors_baseline": 88,
+      "errors_predecoded": 103,
+      "ler_baseline": 0.00022,
+      "ler_predecoded": 0.0002575,
+      "ratio_baseline_over_predecoded": 0.8543689320388349,
+      "base_ci95": [
+        0.00017858909170142542,
+        0.0002710105903432283
+      ],
+      "after_ci95": [
+        0.0002123454573459855,
+        0.00031225350440558595
+      ],
+      "z": -1.0854914962212567,
+      "p_value": 0.2777040280185403,
+      "significant_at_5pct": false
+    },
+    "source_log": "results\\gpu\\d13_fast_200k.log",
+    "macro_key": "DThirteenFastMedium"
+  },
+  {
+    "label": "d13-fast-400k-gpu",
+    "checkpoint": "SurfaceCode-1-Fast r9 v1.0.77",
+    "decode_mode": "ising_decoding_pymatching",
+    "distance": 13,
+    "rounds": 13,
+    "shots_per_basis": 400000,
+    "model_id_reported_by_pipeline": "1",
+    "parameters_reported_by_pipeline": 912772,
+    "notes": "GPU A800; Fast above its receptive field",
+    "basis": {
+      "X": {
+        "ler_baseline": 0.000208,
+        "ler_predecoded": 0.00026,
+        "errors_baseline": 83,
+        "errors_predecoded": 104,
+        "base_ci95": [
+          0.00016740634260400632,
+          0.00025719357953834143
+        ],
+        "after_ci95": [
+          0.000214605816026742,
+          0.00031499309770529043
+        ],
+        "ratio_baseline_over_predecoded": 0.8
+      },
+      "Z": {
+        "ler_baseline": 0.00023,
+        "ler_predecoded": 0.000233,
+        "errors_baseline": 92,
+        "errors_predecoded": 93,
+        "base_ci95": [
+          0.00018756174872049938,
+          0.00028203774124599905
+        ],
+        "after_ci95": [
+          0.00018980838781330807,
+          0.00028479105413365156
+        ],
+        "ratio_baseline_over_predecoded": 0.9871244635193134
+      },
+      "Avg": {
+        "ler_baseline": 0.000219,
+        "ler_predecoded": 0.000246,
+        "errors_baseline": 88,
+        "errors_predecoded": 98,
+        "base_ci95": [
+          0.00017858909170142542,
+          0.0002710105903432283
+        ],
+        "after_ci95": [
+          0.00020106135006692032,
+          0.00029853785178234516
+        ],
+        "ratio_baseline_over_predecoded": 0.8902439024390244
+      }
+    },
+    "aggregate": {
+      "bases": [
+        "X",
+        "Z"
+      ],
+      "shots_total": 800000,
+      "errors_baseline": 175,
+      "errors_predecoded": 197,
+      "ler_baseline": 0.00021875,
+      "ler_predecoded": 0.00024625,
+      "ratio_baseline_over_predecoded": 0.8883248730964467,
+      "base_ci95": [
+        0.00018865436331912447,
+        0.0002536455127568706
+      ],
+      "after_ci95": [
+        0.00021418308720917457,
+        0.00028311652475808874
+      ],
+      "z": -1.1407794875280715,
+      "p_value": 0.2539616987545464,
+      "significant_at_5pct": false
+    },
+    "source_log": "results\\gpu\\d13_fast_400k.log",
+    "macro_key": "DThirteenFastLarge"
   }
 ]

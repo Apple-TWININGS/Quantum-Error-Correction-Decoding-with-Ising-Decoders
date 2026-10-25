@@ -1,0 +1,33 @@
+[driver] repo=/root/nvrepo
+[driver] PREDECODER_STIM_SAMPLES_DIR=/root/ising/test_data/d13_T13_200k
+[driver] PREDECODER_DECODE_MODE=ising_decoding_pymatching
+[driver] PREDECODER_SAFETENSORS_CHECKPOINT=/root/ising/models/SurfaceCode-1-Accurate/ising_decoder_surface_code_1_accurate_r13_v1.0.86_fp16.safetensors
+[driver] device=cuda:0 | code=surface | model=1 | R=9 | decode_mode=ising_decoding_pymatching
+Loading model for task: inference
+Loading model from SafeTensors: /root/ising/models/SurfaceCode-1-Accurate/ising_decoder_surface_code_1_accurate_r13_v1.0.86_fp16.safetensors
+  model_id: 4 (from SafeTensors metadata)
+  receptive_field: 13
+  dtype: fp16
+  parameters: 1,797,764
+  Warning: config model_id=1 differs from file model_id=4; using 4
+[Inference] Starting Stim evaluation (may take a bit). Shots per basis: 200,000 (sharded across 1 GPU(s)); latency timing subset: 16 single-shot decodes.
+[LER Config] ONNX_WORKFLOW=torch-only | torch.compile=off(env) | channels_last_3d=on | prefetcher=on | timing=off
+Creating Stim inference datapipe: d=13, n_rounds=13, num_samples=200000, error_mode=circuit_level_surface_custom, test.noise_model=train, p_error=0.003, measure_basis=X, code_rotation=XV
+[Inference] Using explicit noise_model (25p): NoiseModel(prep=[X:0.0020, Z:0.0020], meas=[X:0.0020, Z:0.0020], idle_cnot=[X:0.0010, Y:0.0010, Z:0.0010], idle_spam=[X:0.0020, Y:0.0020, Z:0.0020], cnot_total=0.0030)
+[DEM Timing] build=0.06s decode=12.81s (basis=X, batches=98)
+[LER Config] ONNX_WORKFLOW=torch-only | torch.compile=off(env) | channels_last_3d=on | prefetcher=on | timing=off
+Creating Stim inference datapipe: d=13, n_rounds=13, num_samples=200000, error_mode=circuit_level_surface_custom, test.noise_model=train, p_error=0.003, measure_basis=Z, code_rotation=XV
+[Inference] Using explicit noise_model (25p): NoiseModel(prep=[X:0.0020, Z:0.0020], meas=[X:0.0020, Z:0.0020], idle_cnot=[X:0.0010, Y:0.0010, Z:0.0010], idle_spam=[X:0.0020, Y:0.0020, Z:0.0020], cnot_total=0.0030)
+[DEM Timing] build=0.06s decode=12.72s (basis=Z, batches=98)
+
+[Inference] d=13, n_rounds=13, noise_model=25p
+[Inference] Using explicit noise_model (25p): NoiseModel(prep=[X:0.0020, Z:0.0020], meas=[X:0.0020, Z:0.0020], idle_cnot=[X:0.0010, Y:0.0010, Z:0.0010], idle_spam=[X:0.0020, Y:0.0020, Z:0.0020], cnot_total=0.0030)
+                                           No pre-decoder  After pre-decoder
+  PyMatching latency - X basis (µs/round):          4.971              1.987
+  PyMatching latency - Z basis (µs/round):          5.320              1.707
+  PyMatching latency - Avg (µs/round):              5.145              1.847
+  LER - X basis:                                 0.000225           0.000180
+  LER - Z basis:                                 0.000215           0.000120
+  LER - Avg:                                     0.000220           0.000150
+  PyMatching speedup (Avg X/Z):                     2.809x
+[driver] inference finished

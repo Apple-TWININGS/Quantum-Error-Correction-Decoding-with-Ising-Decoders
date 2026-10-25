@@ -396,7 +396,7 @@ def label_key(label: str) -> str:
 
 
 def tab_nv() -> str:
-    """Vendor checkpoints, driven through the vendor pipeline (see scripts/nv_run_inference.py)."""
+    """Vendor checkpoints, driven through the vendor pipeline (GPU, see nv_run_inference.py)."""
     path = RESULTS / "nv_ai_side.json"
     if not path.exists():
         return ""
@@ -408,30 +408,35 @@ def tab_nv() -> str:
         "\\begin{table}[t]",
         "\\centering\\footnotesize",
         "\\setlength{\\tabcolsep}{4pt}",
-        "\\caption{The vendor pre-decoders, run through the vendor's own inference pipeline on CPU "
-        "(weights downloaded from the auto-gated Hugging Face repositories, samples generated with "
-        "their circuit generator and 25-parameter noise model, residual decoded with PyMatching by "
-        "their code). ``Baseline'' is the same pipeline with the pre-decoder disabled, so the two "
-        "columns differ only by the neural stage. ``CI overlap'' flags whether the two 95\\,\\% "
-        "Wilson intervals overlap --- with these shot counts every cell does, which is the honest "
-        "reading of a single run at this scale.}",
+        "\\caption{The vendor pre-decoders, run through the vendor's own inference pipeline on a "
+        "single A800 GPU (weights downloaded from the auto-gated Hugging Face repositories, samples "
+        "generated with their circuit generator and 25-parameter noise model, residual decoded with "
+        "PyMatching by their code). ``Baseline'' is the same pipeline with the pre-decoder disabled, "
+        "so the two columns differ only by the neural stage. Rows with the same $(d,\\text{model})$ at "
+        "different shot counts are independent draws and are reported to show how little a small run "
+        "resolves; the largest run per configuration is the one quoted in the text.}",
         "\\label{tab:nv}",
-        "\\begin{tabular}{rrrrrrl}",
+        "\\begin{tabular}{lrrrrrr}",
         "\\toprule",
-        "run & $d$ & model & baseline & after pre-decoder & ratio & CI overlap \\\\",
+        "run & $d$ & model & shots/basis & baseline & after & ratio \\\\",
         "\\midrule",
     ]
-    for run in runs:
-        basis = run.get("basis", {}).get("Avg") or run.get("basis", {}).get("X")
-        if not basis:
+    for run in sorted(runs, key=lambda r: (r.get("distance") or 0,
+                                          -(r.get("shots_per_basis") or 0),
+                                          str(r.get("label")))):
+        agg = run.get("aggregate") or {}
+        if not agg:
+            basis = run.get("basis", {})
+            agg = basis.get("Avg") or basis.get("X")
+        if not agg:
             continue
         label = str(run.get("label", "?"))
         model = str(run.get("model_id_reported_by_pipeline", "?"))
         lines.append(
             f"{label} & {run.get('distance', '?')} & {model} & "
-            f"{sci(basis['ler_baseline'])} & {sci(basis['ler_predecoded'])} & "
-            f"{(basis['ratio_baseline_over_predecoded'] or float('nan')):.3f} & "
-            f"{'yes' if basis['ci_overlap'] else 'no'} \\\\"
+            f"{thousand(run.get('shots_per_basis', 0))} & "
+            f"{sci(agg['ler_baseline'])} & {sci(agg['ler_predecoded'])} & "
+            f"{(agg['ratio_baseline_over_predecoded'] or float('nan')):.2f} \\\\"
         )
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     return "\n".join(lines) + "\n"
@@ -715,9 +720,10 @@ def main() -> int:
         runs = json.loads(nv_path.read_text(encoding="utf-8"))
         for run in runs:
             label = str(run.get("label", ""))
-            key = label_key(label)
+            key = str(run.get("macro_key") or label_key(label))
             basis = run.get("basis", {})
-            avg = basis.get("Avg") or basis.get("X")
+            agg = run.get("aggregate") or {}
+            avg = agg or basis.get("Avg") or basis.get("X")
             if not avg or not key:
                 continue
             macros += [
@@ -727,8 +733,15 @@ def main() -> int:
                 _macro(f"Nv{key}Shots", thousand(run.get("shots_per_basis", 0))),
                 _macro(f"Nv{key}Distance", str(run.get("distance", "?"))),
             ]
-            if avg.get("ci_overlap") is not None:
-                macros.append(_macro(f"Nv{key}CiOverlap", "overlap" if avg["ci_overlap"] else "no overlap"))
+            if agg:
+                macros += [
+                    _macro(f"Nv{key}ErrorsBase", str(agg["errors_baseline"])),
+                    _macro(f"Nv{key}ErrorsAfter", str(agg["errors_predecoded"])),
+                    _macro(f"Nv{key}TotalShots", thousand(agg["shots_total"])),
+                    _macro(f"Nv{key}Pvalue", sci(agg["p_value"])),
+                    _macro(f"Nv{key}Significance",
+                           "significant" if agg["significant_at_5pct"] else "not significant"),
+                ]
 
     # ---- measured cost of the vendor pipeline on CPU ----
     cost_path = RESULTS / "nv_cost.json"
