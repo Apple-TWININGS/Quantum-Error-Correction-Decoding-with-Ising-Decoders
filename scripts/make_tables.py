@@ -431,7 +431,9 @@ def tab_nv() -> str:
         if not agg:
             continue
         label = str(run.get("label", "?"))
-        model = str(run.get("model_id_reported_by_pipeline", "?"))
+        model_id = str(run.get("model_id_reported_by_pipeline", "?"))
+        model = {"1": "Fast (R=9)", "4": "Accurate (R=13)",
+                 "11": "Colour (cascade)", "B": "Colour (cascade)"}.get(model_id, model_id)
         lines.append(
             f"{label} & {run.get('distance', '?')} & {model} & "
             f"{thousand(run.get('shots_per_basis', 0))} & "
