@@ -575,10 +575,11 @@ verified reproduces those defaults \emph{exactly} at $p=0.003$ --- the same Accu
 (\NvDTwentyOneAccLargeHighPErrorsBase{} $\rightarrow$ \NvDTwentyOneAccLargeHighPErrorsAfter{} failures;
 two-proportion test, \NvDTwentyOneAccLargeHighPPvalue). The surface gain therefore grows with
 distance exactly as the vendor describes, and by $d=21$ it \emph{reaches and exceeds} the model card's
-``at least $2\times$''; what fails to reach $2\times$ is the $d\le17$ regime. The $d=21$ run uses
-50\,000 shots per basis rather than 400\,000 because the container's memory limit kills the larger
-unpacking; with \NvDTwentyOneAccLargeHighPErrorsBase{} baseline failures the interval already
-separates \NvDTwentyOneAccLargeHighPRatio$\times$ from $2.0\times$.
+``at least $2\times$''; what fails to reach $2\times$ is the $d\le17$ regime. The $d=21$ row is
+reported at \NvDTwentyOneAccLargeHighPShots{} shots per basis (400\,000 is OOM-killed by the
+container's memory limit, and an independent 50\,000-shot draw returns the same
+\NvDTwentyOneAccLargeHighPRatio$\times$); with \NvDTwentyOneAccLargeHighPErrorsBase{} baseline
+failures the interval separates \NvDTwentyOneAccLargeHighPRatio$\times$ from $2.0\times$.
 
 \emph{The colour checkpoint is a different story, and it meets the claim.} The colour path is not
 the surface path: Chromobius decodes the residual on an in-memory torch datapipe fed by an
