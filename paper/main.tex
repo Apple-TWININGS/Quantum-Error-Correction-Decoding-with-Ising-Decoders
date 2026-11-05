@@ -584,8 +584,9 @@ verified reproduces those defaults \emph{exactly} at $p=0.003$ --- the same Accu
 (\NvDSeventeenAccLargeHighPErrorsBase{} $\rightarrow$ \NvDSeventeenAccLargeHighPErrorsAfter{}), and
 \textbf{\NvDTwentyOneAccLargeHighPRatio$\times$} at $d=21$
 (\NvDTwentyOneAccLargeHighPErrorsBase{} $\rightarrow$ \NvDTwentyOneAccLargeHighPErrorsAfter{} failures
-in \NvDTwentyOneAccLargeHighPShots{} shots per basis; two-proportion test,
-\NvDTwentyOneAccLargeHighPPvalue). The surface gain therefore grows with distance as the vendor
+in \NvDTwentyOneAccLargeHighPShots{} shots per basis; two-proportion
+$z=\NvDTwentyOneAccLargeHighPZ$, \NvDTwentyOneAccLargeHighPPvalue). The surface gain therefore grows
+with distance as the vendor
 describes, and by $d=21$ it \emph{meets} the model card's ``at least $2\times$''; what fails to reach
 $2\times$ is the $d\le17$ regime. The margin at $d=21$ is modest and we show its spread rather than a
 single number: three independent draws of the same configuration give
@@ -603,12 +604,14 @@ augmented-DEM bundle that we precomputed with the vendor's own
 \NvColorDNineLargeShots{} shots per basis, Chromobius alone gives \NvColorDNineLargeBaseline{} and
 the pre-decoded pipeline \NvColorDNineLargeAfter{} --- \NvColorDNineLargeErrorsBase{} to
 \NvColorDNineLargeErrorsAfter{} logical failures in \NvColorDNineLargeTotalShots{} shots, a
-\textbf{\NvColorDNineLargeRatio$\times$} reduction that is \NvColorDNineLargeSignificance{} --- with a
+\textbf{\NvColorDNineLargeRatio$\times$} reduction that is \NvColorDNineLargeSignificance{}
+(two-proportion $z=\NvColorDNineLargeZ$) --- with a
 \NvColorDNineLargeDensity\,\% smaller syndrome and a \NvColorDNineLargeDecodeSpeedup$\times$ decode-time
 speedup on the same runs. At $d=13$ the same checkpoint does better still:
 \NvColorDThirteenLargeBaseline{} $\rightarrow$ \NvColorDThirteenLargeAfter{}
 (\NvColorDThirteenLargeErrorsBase{} $\rightarrow$ \NvColorDThirteenLargeErrorsAfter{} in
-\NvColorDThirteenLargeTotalShots{} shots), \textbf{\NvColorDThirteenLargeRatio$\times$}. Both are above
+\NvColorDThirteenLargeTotalShots{} shots), \textbf{\NvColorDThirteenLargeRatio$\times$}
+($z=\NvColorDThirteenLargeZ$). Both are above
 the colour model card's ``at least $2\times$'', and the growth from $d=9$ to $d=13$ is the trend the
 vendor describes (their largest gains are at $d=31$). This also matters methodologically: the same
 apparatus, protocol and filing steps fail to reach the surface model's claim while reproducing the

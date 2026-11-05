@@ -789,6 +789,7 @@ def main() -> int:
                 _macro(f"Nv{key}ErrorsAfter", str(agg["errors_predecoded"])),
                 _macro(f"Nv{key}TotalShots", thousand(agg["shots_total"])),
                 _macro(f"Nv{key}Pvalue", sci(agg["p_value"], zero="$<10^{-300}$")),
+            _macro(f"Nv{key}Z", f"{agg['z']:.1f}"),
                 _macro(f"Nv{key}Significance",
                        "significant" if agg["significant_at_5pct"] else "not significant"),
             ]
