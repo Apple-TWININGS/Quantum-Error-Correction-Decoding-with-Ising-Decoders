@@ -86,7 +86,7 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
      p=0.006 下 d=13 **1.69×**、d=17 **1.86×**、**d=21 2.10–2.25×**（三次抽样：4659→2222 / 400k shots
      为主要一次，p=2.4e-191）——增益随码距上升，**在 d=21 跨过 2×**（余量不大），而 d≤17 仍低于；
    - **surface d=9 + Fast（R=9）**：**无可分辨变化**（0.95×，p=0.29）；
-   - **吞吐**复现：管线自报加速 1.4–2.8×（surface）、4.2–4.8×（colour）。
+   - **吞吐**复现：管线自报加速 **1.4–3.2×**（surface，d=13/17/21）、**4.3–4.8×**（colour，d=9/13）。
    见 [`results/nv_ai_side.md`](results/nv_ai_side.md) 与 `results/gpu/`。
 
 **边界条件（写清而不是藏起来）**：噪声用公开 config 的 25 参数模型（p=0.003；d=17/21 那组按 p=0.006 精确重建，

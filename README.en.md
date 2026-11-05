@@ -282,12 +282,14 @@ compare against a classical global decoder.
       (4673→1012 in 100k shots, z=49), which meets and exceeds the vendor's "at least 2×" and
       grows with distance**; **surface d=13 + Accurate gives 1.58× (175→111 in 800k shots,
       p=1.5e-4)**, below that claim, while d=9 + Fast shows no resolvable change. Throughput
-      reproduces (1.4–2.8× surface, 4.3–4.8× colour) — see `results/nv_ai_side.md`.
+      reproduces (**1.4–3.2×** surface at d = 13/17/21, **4.3–4.8×** colour at d = 9/13) — see `results/nv_ai_side.md`.
 - [ ] Beyond d = 21 (surface) and the colour card's d = 31 headline:
 
   The three public checkpoints are **auto-gated** on Hugging Face: accepting the terms on each
-  model page is granted automatically, after which `HF_TOKEN` authorises the download (this
-  machine had no token, so its cache contains only the model-card READMEs, not the weights).
+  model page is granted automatically, after which `HF_TOKEN` authorises the download. (In the
+  first round of measurements this machine had no token, so only the model-card READMEs were
+  cached; the runs reported above were made later, on an A800 with the weights actually
+  downloaded — see `results/gpu/`.)
 
   **Do not** hand-roll the pre/post-processing inside `quantum_bench.py`.
   The official pipeline generates syndromes in-memory via its own datapipes,

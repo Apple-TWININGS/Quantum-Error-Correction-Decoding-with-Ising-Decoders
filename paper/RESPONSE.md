@@ -151,7 +151,7 @@ Consequences:
 
 1. **§4.6** reports these with counts, intervals and a two-proportion test, and states plainly that
    the measured reduction is **below** the model card's "at least 2×" at d ≤ 13, while the
-   *throughput* claim (1.4–2.8× in the pipeline's own PyMatching-time ratio) does reproduce.
+   *throughput* claim (1.4–3.2× in the pipeline's own PyMatching-time ratio) does reproduce.
 2. **Status words**: the AI row moves from *not resolved* to *measured*, with a new status
    *below the stated claim*; §6 renames the remaining gaps (colour checkpoint, d ≥ 17, GB300 latency)
    and notes that none is an access barrier any more.
