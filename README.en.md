@@ -13,11 +13,16 @@
 > **Paper (English, 20 pages, all figures generated from measurements):**
 > [`paper/main.pdf`](paper/main.pdf) &nbsp;|&nbsp; source [`paper/main.tex`](paper/main.tex)
 >
+> **Convention, fixed once here:** every logical error rate in this repository is **per round**
+> (probability of one logical failure per syndrome round), each cell uses **20 000 shots**, and every
+> number carries a **95% Wilson interval**. Where a table says "LER" without qualification, it means
+> per round.
+>
 > **Measured in this repository (CPU, reproducible):**
 > - **Surface-code threshold 1.27%** (95% CI **1.23%–1.32%**), from fitted curve crossings with a
 >   bootstrap interval and formal per-round tests at the margins (p = 1.6e-1 at 1.2%, p = 7.6e-9 at
->   1.5%); at p = 0.3% the LER per round is **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5** (d = 3/5/7/9),
->   with **Λ = 3.0** per two units of distance;
+>   1.5%); at p = 0.3% the per-round LER is **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5**
+>   (d = 3/5/7/9), with **Λ ≈ 3.0 (2.9–3.5** under leave-one-distance-out refits**)**;
 > - **Triangular colour code + Chromobius** (driving NVIDIA's own superdense Si1000 circuit):
 >   the published trend is reproduced while the absolute LER is lower (ratio **0.80 → 0.49**),
 >   which corresponds to an effective **p shift of k = 1.10–1.18**. The attribution is *tested*:
@@ -30,12 +35,17 @@
 >   than MWPM (reported as a negative result).
 >
 > Numbers and commands: [`results/RESULTS.md`](results/RESULTS.md). The **vendor checkpoints were
-> obtained and run** through the vendor's own pipelines on an A800. Both families meet the stated
-> "at least 2×", but the surface one only crosses it by large distance: at p = 0.003 it gives
-> 1.58× at d = 13, and at p = 0.006 it gives 1.69× / 1.86× / **2.10–2.25×** at
-> d = 13 / 17 / 21 — i.e. **below 2× at d ≤ 17, and above it only at d = 21** (three independent
-> draws: 2.25×, 2.25×, 2.10×) — while colour gives 2.36× at d = 9 and 4.62× at d = 13. See
-> [What is not measured](#what-is-not-measured).
+> obtained and run** through the vendor's own pipelines on an A800, and the two families are reported
+> **separately** rather than as one headline:
+> - **colour clears its claim and keeps improving**: 2.36× at d = 9 (z = 70) and **4.62×** at d = 13
+>   (z = 49), both well above the stated "at least 2×";
+> - **surface clears it only at large distance**: at p = 0.003 it gives 1.58× at d = 13; at p = 0.006
+>   it gives 1.69× / 1.86× / **2.10–2.25×** at d = 13 / 17 / 21, i.e. **below 2× at d ≤ 17 and above
+>   it only at d = 21**, where three independent draws (2.25×, 2.25×, 2.10×) all stay above 2× but
+>   the margin is only 5–12% (headline draw: 2.10×, z = 29.5, p = 2.4e-191).
+>
+> Status words in the paper: colour = `measured and met`; surface d ≤ 17 = `below the stated claim`,
+> d = 21 = `met`. See [What is not measured](#what-is-not-measured).
 
 ---
 
@@ -104,9 +114,9 @@ vendor's numbers:
    (delta-method standard errors, Holm correction) show the d=3 and d=9 curves are compatible at
    p = 1.2% (p = 1.6e-1) and significantly reversed at p = 1.5% (p = 7.6e-9); fitting each curve and
    solving for the crossing with a bootstrap gives a threshold of **1.27% (1.23–1.32%)**. The
-   suppression factor is **Λ = 3.0** at p = 0.3% (leave-one-distance-out range 2.87–3.51). The sweep
-   also exposed a **saturation trap** (at p ≥ 2% the per-round conversion mis-ranks distances); the
-   script warns, the tables flag those rows with a dagger, and the raw rows are kept.
+   suppression factor is **Λ ≈ 3.0 (2.9–3.5)** at p = 0.3% (leave-one-distance-out refits). The sweep
+   also exposed a **saturation trap** (at p ≥ 2% the per-round conversion mis-ranks distances); it is
+   written up as its own section below, with a measured counterexample.
 3. **Colour-code baseline + an experimental test of the offset attribution**: 16 Chromobius cells
    driven through NVIDIA's own generator, compared cell-by-cell with the vendor's PGF-extracted
    curve. The ratio drifts 0.80 → 0.49, and rather than calling that "consistent with" the omitted
@@ -148,6 +158,35 @@ our samples. The result is **split**: the colour checkpoint meets and exceeds it
 distance is large enough: 1.58× at d = 13, 1.86× at d = 17 and **2.10–2.25× at d = 21** with
 p = 0.006 (three draws), and nothing above the baseline at d = 9. The throughput claim reproduces in both cases. What remains out of reach is stated as such: distances
 beyond d = 21, the colour card's d = 31 headline, and GPU-vs-GB300 latency.
+
+---
+
+## A trap that can overturn someone else's conclusion: saturation
+
+This gets its own section because it is worth more methodologically than another threshold
+reproduction.
+
+**The problem.** Converting a per-shot failure rate into a per-round rate uses
+`1 - (1 - p)^(1/rounds)`. The arithmetic is fine, but **once the per-shot rate is large (near or
+above threshold) the nonlinearity differs between cells with different `rounds` (= different `d`)**,
+and the conversion can therefore **reverse the ranking of distances**.
+
+**Measured counterexample** (`scripts/saturation_demo.py` scans 64 raw rows and finds it
+automatically; table in [`results/saturation_trap.md`](results/saturation_trap.md), and
+`tab:saturation` in the paper):
+
+| p | d → d+2 | raw per-shot LER | per-round LER | per-shot says | per-round says |
+|---|---|---|---|---|---|
+| 3.0% | 5 → 7 | 4.43e-1 → 4.94e-1 | 1.10e-1 → 9.26e-2 | d=5 | **d=7** |
+| 3.0% | 7 → 9 | 4.94e-1 → 5.02e-1 | 9.26e-2 → 7.45e-2 | d=7 | **d=9** |
+
+At p = 3% (above threshold) the raw per-shot rate is monotone **worse** with distance
+(0.283 → 0.443 → 0.494 → 0.502 for d = 3/5/7/9), while the per-round column falls from d = 5
+onward and would rank the largest, worst code as the best. That artefact would flatter *our* story,
+which is exactly why it has to be excluded explicitly.
+
+**How this repository handles it:** rows with p ≥ 2% are flagged with a dagger, the script warns,
+and every threshold and Λ fit excludes them; the raw rows stay in the results for inspection.
 
 ---
 
@@ -197,10 +236,10 @@ Ising-Decoding/
 ├── data/                  # Training data, noise-model configs
 ├── models/                # Downloaded / trained predecoder weights (gitignored)
 ├── results/               # Raw JSONL rows + RESULTS.md + generated tables
-└── octree_qubo_keyframe/  # An **unrelated** sibling project (octree QUBO keyframes) that
-                           #   happens to be stored inside this repo; it is not part of
-                           #   the structure above
 ```
+
+> Content unrelated to this project (for example `octree_qubo_keyframe.zip`, which appears only in
+> `.gitignore`) is not part of the structure above; it merely lives on the same machine.
 
 ---
 
@@ -224,7 +263,7 @@ compare against a classical global decoder.
       deterministic, resumable, every row carries seed/shots/environment fingerprint);
 - [x] Measure **surface code + PyMatching**: d = 3/5/7/9 × p = 0.1%–3%, 52 cells, 20 000 shots each.
       Threshold **1.27% (95% CI 1.23–1.32)** from fitted crossings, with formal per-round tests at the
-      margins; **Λ = 3.0** at p = 0.3%; LER per round at p = 0.3% is
+      margins; **Λ ≈ 3.0 (2.9–3.5)** at p = 0.3%; per-round LER at p = 0.3% is
       **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5** for d = 3/5/7/9. See
       `results/RESULTS.md` and `results/sweep_surface_code_pymatching*.jsonl`.
 - [x] Measure the **triangular colour code + Chromobius** (driving NVIDIA's superdense Si1000
@@ -258,8 +297,14 @@ compare against a classical global decoder.
   see `bench_official/README_RUN.md`. `--decoder ising` now prints exactly that
   procedure and exits with status 2 — it never emits a fabricated number.
 
-- [ ] Targets (not yet measured): **throughput** ≥ 2.5×;
-      **accuracy** ≥ 3× (logical error-rate reduction).
+- [x] Targets, each with its denominator, distance and noise level spelled out:
+  - **throughput** (pre-decoder + decoder vs decoder alone, pipeline-reported, A800):
+    - surface **1.4–3.2×** at d = 13/17/21, p = 0.006 → ✅ the ≥ 2.5× target holds at d = 21 (3.1×);
+    - colour **4.3–4.8×** at d = 9/13, p = 0.003 → ✅;
+  - **accuracy** (LER vs the same pipeline's baseline — surface→PyMatching, colour→Chromobius):
+    - colour: **2.36×** at d = 9 and **4.62×** at d = 13 (p = 0.003) → ✅;
+    - surface: **1.58×** at d = 13 (p = 0.003) and 1.69× / 1.86× at d = 13 / 17 (p = 0.006) → ❌ below 2×;
+      **2.10–2.25×** at d = 21 (p = 0.006) → ✅, with a 5–12% margin.
 
 **Pretrained model sizes (corrected).**
 
@@ -287,9 +332,28 @@ study **latency-budget** trade-offs.
       > Note: this pairing is available for **surface codes only**. For color
       > codes there is a single public checkpoint (`ColorCode-1-Fast`, 2.94M,
       > R=13) — there is no color-code "accurate" model to compare against.
-- [ ] Batch inference and concurrent decoding request scheduling, following a
-      generic continuous-batch server approach (e.g., vLLM-style continuous
-      batching).
+- [ ] **Batch inference and deadline-driven scheduling.** This is the most novel and least explored
+      part of the roadmap, so it deserves to be stated properly rather than in one bracket. A real
+      decoding service is structurally the same as an LLM inference service: requests arrive
+      **continuously** (one per syndrome round), each has a **hard deadline** (~1 µs), and the compute
+      units (a GPU pre-decoder, CPU Chromobius/PyMatching) have finite throughput. The question is
+      therefore not "how do we decode one syndrome faster" but:
+
+      - **what is the schedulable unit** — one shot of `d` rounds, a single round, or one batch
+        assembled from several qubits' same-index rounds?
+      - **does continuous batching apply** — the pre-decoder is a fixed-shape convolution and batches
+        well on GPU, but Chromobius runs on CPU and is already internally multi-threaded (we measured
+        batching making it *slower*), so the plausible shape is "async pre-decoder pipeline + serial
+        global decoder";
+      - **deadline-first or throughput-first** — dropping a syndrome on timeout *is* a logical error,
+        which is not the same as a degraded LLM response, so the usual batching heuristics do not
+        transfer unchanged;
+      - **backpressure and tail latency** — our measured fixed/marginal endpoints (`t(1)` vs amortised)
+        are exactly the capacity-planning inputs this needs.
+
+      In other words, treating a decoder as a **deadline-driven continuous-batching** problem is a
+      sharper research question than re-measuring a threshold. We have no measurements for it yet; it
+      is recorded here as a Phase-2 direction, not as a result.
 
 **Latency budget**: the maximum allowed decoding latency; under this budget,
 trade throughput against accuracy.
@@ -319,8 +383,9 @@ trade throughput against accuracy.
   colour code against PyMatching is the wrong pairing;
 - **Logical Error Rate (LER)**: the core metric for error-correction efficacy;
   this repository always reports a **per-round** rate with a 95% interval;
-- **Λ**: logical-error suppression factor per two units of distance (Λ = 3 means
-  LER drops ~3× for every +2 in d).
+- **Λ**: logical-error suppression factor per two units of distance (Λ = 3 means the
+  **per-round** LER drops ~3× for every +2 in d). This repository reports
+  **Λ ≈ 3.0 (2.9–3.5)**: the interval spans ~22%, so quote it rather than writing "Λ = 3".
 
 ---
 
@@ -361,7 +426,7 @@ pip install stim pymatching chromobius matplotlib
 
 - [x] Phase 1a: deterministic measurement harness + **surface-code baseline**
       (d = 3/5/7/9 × p = 0.1%–3%; threshold **1.27% [1.23–1.32]** from fitted crossings with formal
-      per-round tests; **Λ = 3.0** at p = 0.3%) — see `results/RESULTS.md`
+      per-round tests; **Λ ≈ 3.0 (2.9–3.5)** at p = 0.3%) — see `results/RESULTS.md`
 - [x] Phase 1a′: **colour code + Chromobius** (16 cells) compared cell-by-cell with the vendor's
       PGF-extracted curve (ratio 0.80 → 0.49, i.e. an effective p shift k = 1.10–1.18), with the
       attribution *tested* by fault injection (DEM weight ×1.11, Chromobius rejects the faulted model)

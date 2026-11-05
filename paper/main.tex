@@ -40,17 +40,18 @@ and how strong the evidence is for each statement.
 
 We build a deterministic harness on \texttt{stim}, PyMatching and Chromobius and use it to
 (i) locate the surface-code threshold of our noise convention at \ThreshCrossing{}
-(95\,\% CI \ThreshCrossLow--\ThreshCrossHigh) over \NSurfaceCells{} $(p,d)$ cells, with formal tests
-at the margins; (ii) reproduce the published colour-code trend on NVIDIA's own circuit generator and
-test the offset's attribution, re-inserting the documented missing fault; (iii) separate fixed from
-marginal decoding cost; and (iv) validate a pre-decoder $\rightarrow$ residual $\rightarrow$ decoder
-chain exactly with a stand-in, then run the vendor's checkpoints through the vendor's pipeline on a
-GPU. The outcome is asymmetric: the colour checkpoint matches its stated ``at least $2\times$'' at both
-distances (\NvColorDNineLargeRatio$\times$ at $d=9$, \NvColorDThirteenLargeRatio$\times$ at $d=13$),
-while the surface checkpoint misses it at small distance (\NvDThirteenAccLargeRatio$\times$ at $d=13$,
-nothing at $d=9$) and reaches \NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$ and
-\NvDTwentyOneAccLargeHighPRatio$\times$ at $d=21$ as the gain grows. Each number carries its shot
-count, failure counts and a statistical test.
+(95\,\% CI \ThreshCrossLow--\ThreshCrossHigh) over \NSurfaceCells{} cells, with Wilson intervals and a
+suppression factor $\Lambda=\SurfLambda$ (leave-one-out \LambdaLooMin--\LambdaLooMax); (ii) reproduce
+the colour-code trend on NVIDIA's generator and test the offset's attribution; (iii) separate fixed
+from marginal decoding cost; and (iv) validate a pre-decoder $\rightarrow$ residual $\rightarrow$
+decoder chain exactly, then run the vendor checkpoints through its own pipelines on an A800 GPU.
+
+The two families behave differently, and report separately. Colour clears its stated ``at
+least $2\times$'' at both measured distances (\NvColorDNineLargeRatio$\times$ at $d=9$,
+\NvColorDThirteenLargeRatio$\times$ at $d=13$) and improves with distance. Surface does not at small
+distance (\NvDThirteenAccLargeRatio$\times$ at $d=13$, nothing at $d=9$), climbing through
+\NvDSeventeenAccLargeHighPRatio$\times$ at $d=17$ to \NvDTwentyOneAccLargeHighPRatio$\times$ at
+$d=21$, where it clears $2\times$ only narrowly (three draws: 2.10, 2.25, 2.25).
 \end{abstract}
 
 \noindent\textbf{Keywords:} quantum error correction, surface code, triangular colour code,
@@ -259,13 +260,23 @@ This is a stronger statement than ``LER decreases with $d$ at one $p$'', because
 that the harness can \emph{lose} as well as gain, which is what a measurement apparatus must be
 able to do.
 
+\paragraph{The saturation artefact, with a counterexample.}
 One caveat is part of the result rather than an afterthought: we stop using the per-round
-conversion at $p = 2\,\%$. Beyond that the total failure probability saturates, and
-$1-(1-p)^{1/r}$ then mis-ranks distances --- in our data at $p\ge2.5\,\%$ the largest distance
-appears \emph{better} again, which is an artefact of the conversion and not physics. Those cells
-are kept in Table~\ref{tab:surface} for completeness, flagged, and excluded from every threshold
-statement. We note it explicitly because a saturation artefact that flatters the result is exactly
-the kind of error that survives review in a plot.
+conversion at $p = 2\,\%$. The conversion $1-(1-p)^{1/r}$ is correct arithmetic and wrong as a
+\emph{comparison} tool once the per-shot rate is large, because the nonlinearity differs between
+codes with different $r$. Table~\ref{tab:saturation} makes that concrete from our own rows at
+$p=\SaturationP$: the raw per-shot rate rises monotonically with distance
+(\SaturationShotThree{} $\to$ \SaturationShotFive{} $\to$ \SaturationShotSeven{} $\to$
+\SaturationShotNine{} for $d=3\to5\to7\to9$), which is the physically expected behaviour above
+threshold, while the per-round column turns over and \emph{decreases} from $d=5$ onward
+(\SaturationRoundFive{} $\to$ \SaturationRoundSeven{} $\to$ \SaturationRoundNine{}) --- so it would
+rank the largest, worst code as the best. Those cells are kept in Table~\ref{tab:surface} for
+completeness, flagged with a dagger, and excluded from every threshold and $\Lambda$ statement. We
+spell it out because a saturation artefact that flatters the result is exactly the kind of error
+that survives review in a plot --- and because the same conversion is used, uncritically, in much of
+the literature.
+
+\input{generated/tab_saturation}
 
 Fitting $\log(\text{LER})$ linearly in $d$ at $p=\SurfLambdaP$ gives a suppression factor
 $\Lambda = \SurfLambda$ per two distance steps with $R^2 = \SurfLambdaRsq$

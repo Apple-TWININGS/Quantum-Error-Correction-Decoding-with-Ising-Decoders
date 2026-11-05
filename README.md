@@ -7,10 +7,14 @@
 > **English version:** see [README.en.md](README.en.md).
 > **论文（英文，20 页，含全部实测图）**：[`paper/main.pdf`](paper/main.pdf) ｜ 源码 [`paper/main.tex`](paper/main.tex)
 >
+> **口径（先定死，后面不再重复）**：本仓库的 **LER 一律指 per round**（每轮出现一次逻辑失败的概率），
+> 每格 **20 000 shots**，全部给 **95% Wilson 区间**；表中凡写 "LER" 而未特别说明者皆为 per round。
+>
 > **本仓库实测（CPU，可复现）**：
 > - **Surface code 阈值 1.27%**（95% 区间 **1.23%–1.32%**，由曲线拟合求交 + bootstrap 给出；
 >   边界处两比例检验：1.2% 时 p=1.6e-1 不显著、1.5% 时 p=7.6e-9 显著反转）；
->   p=0.3% 下 LER/round = **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5**（d=3/5/7/9），每两个码距 **Λ=3.0**；
+>   p=0.3% 下每轮 LER = **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5**（d=3/5/7/9），
+>   **Λ ≈ 3.0（2.9–3.5，留一码距重拟合）**；
 > - **三角色彩码 + Chromobius**（驱动 NVIDIA 自己的 superdense Si1000 电路）：趋势复现官方曲线，
 >   绝对值偏低（比值 **0.80→0.49**，等价 p 偏移 **k=1.10–1.18**）；归因**做过实验检验**：
 >   补回官方省略的 post-`MR` 2p 故障后 **DEM 权重 ×1.11**、探测密度 ×1.06–1.08、**Chromobius 拒绝**该模型；
@@ -21,10 +25,12 @@
 >
 > 数字与命令见 [`results/RESULTS.md`](results/RESULTS.md)。**AI 侧已经用官方权重 + 官方管线在 A800 上实测**
 > （[`results/nv_ai_side.md`](results/nv_ai_side.md)）：权重公开、开放许可、auto-gated（1.8–5.9 MB），已下载并跑通。
-> 结论是**两族都达标，但 surface 需要更大码距**：colour 在 d=9/13 为 2.36×/4.62×（p=0.003）；
-> surface 在 d=13 为 1.58×（p=0.003）、p=0.006 下 d=13/17 为 1.69×/1.86×（低于 2×），
-> **只有到 d=21 才跨过 2×：三次独立抽样给出 2.25× / 2.25× / 2.10×，均 >2× 但余量只有 5–12%**。
-> 论文对应状态词是 **"below the stated claim"** / **"measured and met"**，而不是"未验证"式的含糊说法。
+> 两族的结论**分开写**，不合并成一个 headline：
+> - **colour 稳过且随 d 增长**：d=9 为 2.36×（z=70）、d=13 为 **4.62×**（z=49），均明显超过官方"至少 2×"；
+> - **surface 靠大码距才过**：d=13 为 1.58×（p=0.003）；p=0.006 下 d=13/17 为 1.69×/1.86×（**低于 2×**）；
+>   **d=21 为 2.10–2.25×（三次独立抽样 2.25 / 2.25 / 2.10，最低值仍在 2× 之上；主引用 2.10×，z=29.5，p=2.4e-191），
+>   余量只有 5–12%**。
+> 论文对应状态词：colour = `measured and met`；surface d≤17 = `below the stated claim`、d=21 = `met`。
 
 ---
 
@@ -59,9 +65,9 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
    `seed`、`shots`、版本与机器描述，中断可续跑。
 2. **Surface code 基线 + 阈值（带统计检验）**：52 格；用 per-round 两比例检验（delta 法、Holm 校正）
    确认 1.2% 处不显著（p=1.6e-1）、1.5% 处显著反转（p=7.6e-9），再由曲线拟合求交 + bootstrap 得
-   **阈值 1.27%（1.23–1.32%）**；Λ=3.0，留一码距重拟合范围 2.87–3.51。
-   同时标注**饱和陷阱**：p ≥ 2% 时 per-round 换算失真，会让"码距越大越好"这种伪影出现 ——
-   脚本告警、表格 `†` 标注、图表与论文排除，原始行保留可复查。
+   **阈值 1.27%（1.23–1.32%）**；**Λ ≈ 3.0（2.9–3.5）**，留一码距重拟合。
+   同时发现并单独写出一处**能推翻别人结论的方法学陷阱**：p ≥ 2% 时 per-round 换算会误排距离
+   （见下节"饱和陷阱"，附实测反例表）。
 3. **色彩码基线 + 归因实验**：用 NVIDIA 自己的生成器得 16 格 Chromobius 结果，与官方 PGF 曲线逐格对照；
    **不止"看起来一致"**：补回官方省略的 post-`MR` 2p 故障后 DEM 权重 ×1.11、密度 ×1.06–1.08，
    且 Chromobius **拒绝**该模型（报同基超边）—— 厂商理由被复现；再从 LER 比较独立反推 **k=1.10–1.18**，
@@ -83,10 +89,35 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
    - **吞吐**复现：管线自报加速 1.4–2.8×（surface）、4.2–4.8×（colour）。
    见 [`results/nv_ai_side.md`](results/nv_ai_side.md) 与 `results/gpu/`。
 
-**边界条件（写清而不是藏起来）**：噪声用公开 config 的 25 参数模型（p=0.003；d=17 那组按 p=0.006 精确重建，
-并验证在 p=0.003 时与官方逐位一致）；surface 只测到 d=17、colour 只测到 d=13（厂商称增益随 d 升到 d=31）；
-单种子，且 stim 的 seed 流**不可跨机器复现**。因此"低于 2×"只针对我们的条件，
-**不构成对 d≥21 的反驳**。
+**边界条件（写清而不是藏起来）**：噪声用公开 config 的 25 参数模型（p=0.003；d=17/21 那组按 p=0.006 精确重建，
+并验证在 p=0.003 时与官方逐位一致）；surface 测到 d=21、colour 测到 d=13（厂商称增益随 d 升到 d=31）；
+单种子（d=21 有三次独立抽样），且 stim 的 seed 流**不可跨机器复现**。因此"d≤17 低于 2×"只针对我们的条件，
+**不构成对 d≥25 的反驳**。
+
+---
+
+## 一个能推翻别人结论的陷阱：饱和陷阱
+
+这段单独拎出来讲，因为它比阈值复现更有方法论价值。
+
+**问题**：把 per-shot 失败率换算成 per-round 率用的是 `1-(1-p)^(1/rounds)`。这个换算术没错，
+但**一旦 per-shot 率很大（接近阈值以上），不同 `rounds`（= 不同 `d`）的非线性程度不同**，
+换完之后**距离的大小关系会被排反**。
+
+**实测反例**（`scripts/saturation_demo.py` 扫描 64 行原始数据自动找出，表在
+[`results/saturation_trap.md`](results/saturation_trap.md)，论文里是 `tab:saturation`）：
+
+| p | d → d+2 | 原始 per-shot LER | per-round LER | per-shot 说谁好 | per-round 说谁好 |
+|---|---|---|---|---|---|
+| 3.0% | 5 → 7 | 4.43e-1 → 4.94e-1 | 1.10e-1 → 9.26e-2 | d=5 | **d=7** |
+| 3.0% | 7 → 9 | 4.94e-1 → 5.02e-1 | 9.26e-2 → 7.45e-2 | d=7 | **d=9** |
+
+读法：p=3% 高于阈值，增大码距**本来就该更差**（原始 per-shot 率单调上升），
+但 per-round 列从 d=5 起一路下降，会让人误以为"越大越好"。如果只画 per-round 曲线，
+这个 artefact 恰好会把结论**朝"支持我们"的方向推翻**——所以它最危险。
+
+**本仓库怎么处理**：p ≥ 2% 的行打 `†`、脚本告警、**排除在阈值与 Λ 拟合之外**，
+原始行保留可复查。论文 §4.1 有对应小节与反例表。
 
 ---
 
@@ -100,8 +131,8 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 > - 官方 blog / 媒体报道：**>300×**（常被转述为 **347×**）；
 > - 色彩码**模型卡**：至少 **2×**，最高 **~356×**，条件是 **d=31、p=0.2%、X 基**，在 GB300 上测得；
 > - 两者都是相对 **Chromobius**（**不是** pyMatching）的提升，且都是**官方**结果 —— **不是本仓库的数字**，
->   不得当作本项目指标引用。本仓库自己测到的 AI 侧结论是**分裂的**：colour 达标（d=9 2.36×、d=13 4.62×），
->   surface 在 d≤17 未达标（d=13 1.58×、d=17 1.86×），见 AI 侧实测一节。
+>   不得当作本项目指标引用。本仓库自己测到的 AI 侧结论是**分裂的**：colour 稳过（d=9 2.36×、d=13 4.62×）；
+>   surface 只在 d=21 才过（2.10–2.25×），d≤17 低于 2×（d=13 1.58×、d=17 1.86×）。见 AI 侧实测一节。
 
 **本项目切入点**：针对**三角形颜色代码**训练一个轻量级 AI 预解码器——这是一种公认高效、但因缺乏快速解码器而被"雪藏"的纠错方案。目标是重新激活它，并量化相对传统解码器的性能提升。
 
@@ -153,10 +184,11 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 │   ├── make_report.py     #   results/*.jsonl → results/measured_tables.md
 │   └── download_models.py #   下载官方 Ising 预解码器（HF，auto-gated）
 ├── bench_official/        # 驱动官方仓库的 benchmark（见 bench_official/README_RUN.md）
-├── results/               # 实测结果：JSONL 原始行 + RESULTS.md + 自动生成的表格
-└── octree_qubo_keyframe/  # 与本项目**无关**的另一个子项目（八叉树 QUBO 关键帧），
-                           #   仅随本仓库一同存放，不代表本仓库的结构
+└── results/               # 实测结果：JSONL 原始行 + RESULTS.md + 自动生成的表格
 ```
+
+> 与本项目无关的内容（例如 `.gitignore` 里提到的 `octree_qubo_keyframe.zip`）不属于上面的结构说明，
+> 只是碰巧放在同一台机器上，不代表本仓库的组织方式。
 
 ---
 
@@ -176,7 +208,7 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 - [x] 实现测量装置 `scripts/sweep_bench.py` + `scripts/qec_metrics.py`（确定性、可复现、每行带
       seed/shots/环境指纹、中断可续跑）；
 - [x] 实测 **surface code + PyMatching**：d = 3/5/7/9 × p = 0.1%–3%，共 52 格、每格 20 000 shots；
-      定位**阈值交叉在 1.2%–1.5%**，拟合 **Λ = 3.0**（p=0.3%）；
+      定位**阈值交叉在 1.2%–1.5%**，拟合 **Λ ≈ 3.0（2.9–3.5）**（p=0.3%）；
       p=0.3% 下 LER/round = **1.85e-3 / 6.41e-4 / 1.50e-4 / 7.78e-5**；
       产物见 [`results/RESULTS.md`](results/RESULTS.md) 与 `results/sweep_surface_code_pymatching*.jsonl`；
 - [x] 实测**三角色彩码 + Chromobius**（驱动 NVIDIA 自己的 superdense Si1000 电路），
@@ -201,8 +233,14 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
   repo instead），见 `bench_official/README_RUN.md`。`--decoder ising` 现在会直接打印这套流程并
   以退出码 2 结束，**不会**给出任何编造数字。
 
-- [x] 目标对照：**吞吐**达标（管线自报 surface 1.4–2.8×、colour 4.3–4.8×）；
-  **精度**在 colour 达标（2.36×/4.62×），surface 在 d≤17 未达（1.58×/1.86×）。
+- [x] 目标对照（**每个目标都写清相对谁、什么码距/噪声**）：
+  - **吞吐**（预解码器+全局解码 相对 只做全局解码，管线自报，A800）：
+    - surface：**1.4–3.2×**，d=13/17/21，p=0.006 → ✅ 达标（目标 ≥2.5× 在 d=21 的 3.1× 上成立）；
+    - colour：**4.3–4.8×**，d=9/13，p=0.003 → ✅ 达标；
+  - **精度**（LER 相对同一管线的 baseline：surface→PyMatching、colour→Chromobius）：
+    - colour：d=9 **2.36×**、d=13 **4.62×**（p=0.003）→ ✅ 达标；
+    - surface：d=13 **1.58×**（p=0.003）、p=0.006 下 d=13/17 **1.69×/1.86×** → ❌ 低于 2×；
+      d=21 **2.10–2.25×**（p=0.006）→ ✅ 达标（余量 5–12%）。
 
 **预训练模型规格（已更正）**
 
@@ -241,7 +279,24 @@ Wilson 95% 区间 + per-round 换算（`scripts/qec_metrics.py`），并强制�
       | `Ising-Decoder-SurfaceCode-1-Accurate` | 1.79M | R=13 | PyMatching |
       | `Ising-Decoder-ColorCode-1-Fast` | **2.94M** | R=13 | Chromobius |
 
-- [ ] 批量推理与并发解码请求的调度，参考通用的 continuous-batch server 思路（如 vLLM 的 continuous batching）处理。
+- [ ] **批量推理与并发解码请求的调度**。这是本路线图里最有新意、也最没被认真做过的部分，值得展开：
+
+      真实解码服务和 LLM 推理服务在结构上是同构的——请求按**轮**持续到达（每个 syndrome round
+      一次），每个请求有**硬截止时间**（~1 µs），而计算单元（GPU 上的预解码器、CPU 上的
+      Chromobius/PyMatching）吞吐有限。于是问题不是"如何解码一个 syndrome"，而是：
+
+      - **可调度单元是什么**：一次 `d` 轮的 shot？单轮？还是把多个 qubit 的同一轮拼成一个 batch？
+      - **continuous batching 能不能用**：预解码器是定长卷积、GPU 友好，天然适合拼 batch；
+        但 Chromobius 在 CPU 上、且内部已多线程（我们实测批量反而更慢，见延迟一节），
+        所以"预解码器异步流水 + 全局解码串行"可能才是可行形态；
+      - **截止时间优先还是吞吐优先**：超时丢弃一个 syndrome 等价于一次逻辑错误，
+        这跟 LLM 里"超时降级"不一样，不能简单套用；
+      - **背压与尾部延迟**：我们已测出固定/边际成本拆分的端点（`t(1)` vs amortised），
+        这正是容量规划需要的输入。
+
+      换言之，把"量子解码服务"当成一个 **deadline-driven continuous batching** 问题
+      （而不是"跑得快一点"）来建模，比再复现一遍阈值更有新意。这一项还没有测量数据，
+      只作为第二阶段的方向记录在这里。
 
 **延迟预算**：系统容许的解码最大耗时。在预算约束下，权衡速度与精度。
 
@@ -264,7 +319,8 @@ Wilson 95% 区间 + per-round 换算（`scripts/qec_metrics.py`），并强制�
 - **PyMatching**：surface code 的行业标准匹配解码器（对比基线）；
 - **Chromobius**：colour code 的行业标准解码器（也能吃超边）；**色彩码拿 PyMatching 当基线是错配对**；
 - **逻辑错误率（Logical Error Rate）**：衡量纠错效果的核心指标；本仓库一律报 **per-round** 值并附 95% 区间；
-- **Λ**：每两个码距的逻辑错误抑制因子（Λ=3 表示 d 每 +2，LER 约降 3 倍）。
+- **Λ**：每两个码距的逻辑错误抑制因子（Λ=3 表示 d 每 +2，**每轮** LER 约降 3 倍）；
+  本仓库报 **Λ ≈ 3.0（2.9–3.5）**——这个区间有约 22% 跨度，引用时请带上，不要只写 "Λ=3"。
 
 ---
 
@@ -295,7 +351,7 @@ export NV_ISING_CODECODE_DIR="$(pwd)/ising-decoding/code"   # 或运行时传 --
 
 - [x] 第一阶段 a：确定性测量装置（`sweep_bench.py`/`qec_metrics.py`）+ **surface code 基线**：
       d=3/5/7/9 × p=0.1%–3%，**阈值 1.27%（1.23–1.32%）**（`threshold_stats.py` 的检验与 bootstrap），
-      **Λ=3.0** @ p=0.3%（留一 2.87–3.51）—— 见 `results/RESULTS.md`
+      **Λ ≈ 3.0（2.9–3.5）** @ p=0.3%—— 见 `results/RESULTS.md`
 - [x] 第一阶段 a′：**色彩码 + Chromobius** 实测 16 格，并与官方 PGF 曲线逐格对照
       （比值 0.80→0.49 ⇔ p 偏移 k=1.10–1.18）；**归因做了实验**（`color_fault_test.py`）：
       补回 post-`MR` 故障 → DEM ×1.11、Chromobius 拒绝
