@@ -7,6 +7,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{longtable}
+\usepackage{float}
 \usepackage[margin=1in]{geometry}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
@@ -69,7 +70,7 @@ engineering obstacle to real-time QEC \cite{dennis2002topological,fowler2012surf
 NVIDIA's \emph{Ising Decoding} line attacks this obstacle with a learned 3D convolutional
 pre-decoder that predicts a physical correction and thus \emph{sparsifies} the syndrome; the
 residual is then handed to an ordinary global decoder \cite{olle2026color,chamberland2026surface,
-nvidia_ising_decoding}. The claimed gains are large: at least $2\times$ LER reduction for the
+nvidia_ising_decoding}. The vendor-claimed gains are large: at least $2\times$ LER reduction for the
 colour-code checkpoint and up to $\sim\!4\times$ for the surface-code checkpoints, with the colour
 code model card quoting up to $\sim\!356\times$ at $d=31$, $p=0.2\,\%$
 \cite{nvidia_ising_decoder_colorcode}. Press coverage of the vendor blog circulates a
@@ -370,6 +371,8 @@ fraction of physical errors before the global decoder runs has the most to contr
 also means that a pre-decoder evaluated only at $p=0.1\,\%$ would look far less impressive than the
 headline claims.
 
+\input{generated/tab_fault}
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.62\linewidth]{fig_color_vs_official.pdf}
@@ -381,7 +384,6 @@ circuit generator.}
 \label{fig:color}
 \end{figure}
 
-\input{generated/tab_fault}
 \input{generated/tab_color}
 
 \subsection{What the pre-decoder would have to beat: decode latency}
@@ -408,15 +410,18 @@ per shot in a large batch, a factor of \SurfLatRatioDThree; at $d=\SurfLatMaxD$ 
 at small distances and by matching work at large ones --- the crossover is visible in
 Figure~\ref{fig:batch}.
 
-\emph{(iii) What the number means.} For Chromobius the two endpoints do not separate at all:
-batching does not reduce the per-shot cost in our setup (the single-call-to-amortised ratio is
-\ColorCallOverheadRatio{} at $d=5$, i.e.\ amortising is if anything \emph{slower} with this batch
-API), so there the measurement is the decoder itself: \ColorLatMedianDFive{}~$\mu$s per call at
-$d=\ColorLatMinD$, rising to \ColorLatMedianDEleven{}~$\mu$s at $d=\ColorLatMaxD$
-($\times\ColorLatGrowth$). For MWPM the median grows from \SurfLatMedianDThree{}~$\mu$s to
-\SurfLatMedianDNine{}~$\mu$s across $d=\SurfLatMinD$--$\SurfLatMaxD$ ($\times\SurfLatGrowth$) while
-the amortised cost stays under a factor of \SurfLatRatioDNine{} below it. Two to three orders of
-magnitude separate the colour-code decoder from a $\sim\!1~\mu$s syndrome cycle on CPU.
+\emph{(iii) What the number means.} For Chromobius the two endpoints do not separate cleanly, and the
+ratio depends on which numerator is used: the median single-call cost over the amortised per-shot
+cost is \ColorMedianOverAmortDFive{} at $d=5$ but \ColorMedianOverAmortDSeven{} at $d=7$, and taking
+the $t(1)$ endpoint instead gives \ColorToneOverAmortDFive{} and \ColorToneOverAmortDSeven. The two
+numerator conventions bracket 1 in opposite directions at the two distances, so batching buys no
+consistent gain with this API; what the measurement does establish is the decoder itself:
+\ColorLatMedianDFive{}~$\mu$s per call at $d=\ColorLatMinD$, rising to
+\ColorLatMedianDEleven{}~$\mu$s at $d=\ColorLatMaxD$ ($\times\ColorLatGrowth$). For MWPM the median
+grows from \SurfLatMedianDThree{}~$\mu$s to \SurfLatMedianDNine{}~$\mu$s across
+$d=\SurfLatMinD$--$\SurfLatMaxD$ ($\times\SurfLatGrowth$) while the amortised cost stays under a
+factor of \SurfLatRatioDNine{} below it. Two to three orders of magnitude separate the colour-code
+decoder from a $\sim\!1~\mu$s syndrome cycle on CPU.
 
 The engineering consequence follows. Batching makes the surface-code decoder look enormously faster
 than it is in a loop, which is why quoting throughput alone misleads: a batching decoder is fine for
