@@ -162,7 +162,7 @@ def tab_surface(rows) -> str:
         "\\begin{longtable}{rrrrr}",
         "\\caption{Rotated surface code (memory $Z$, rounds $=d$) decoded with MWPM "
         "(PyMatching), $20\\,000$ shots per cell, seed 42. "
-        "Logical error rate is per round; the bracket is the 95\\% Wilson interval. "
+        "Logical error rate is per round; the bracket is the 95\\% Wilson interval, and a cell with zero " "observed failures prints its Wilson upper bound as $<\!x$ rather than $0$. "
         "Rows marked $^\\dagger$ ($p\\ge 2\\,\\%$) are listed for completeness but excluded from the "
         "threshold analysis: their total failure probability approaches saturation, "
         "after which the per-round conversion $1-(1-p)^{1/r}$ no longer ranks "
@@ -184,9 +184,16 @@ def tab_surface(rows) -> str:
             r = table[p][d]
             # Mark saturation-limited cells explicitly: readers scan tables, not captions.
             flag = "$^\\dagger$" if p > 0.015 else ""
+            ci = r.get("ler_per_round_ci95")
+            if r["num_errors"] == 0 and ci:
+                # Zero observed failures is an upper bound, not a rate of zero: print the Wilson
+                # bound rather than "0", so nobody reads it as "this cell never fails".
+                rate_cell = "$<" + sci(ci[1]).strip("$") + "$"
+            else:
+                rate_cell = sci(r[key_])
             lines.append(
                 f"{pct(p, 1)}{flag} & {d} & {r['num_errors']}/{thousand(r['shots'])} & "
-                f"{sci(r[key_])} & {_fmt_ci(r.get('ler_per_round_ci95'))} \\\\"
+                f"{rate_cell} & {_fmt_ci(ci)} \\\\"
             )
         if p != max(table):
             lines.append("\\midrule")

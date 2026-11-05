@@ -634,7 +634,11 @@ which is neither the vendor's headline taken on faith nor a blanket refutation o
 
 MWPM with sparse Blossom \cite{higgott2023sparse} remains the reference decoder for surface codes,
 and PyMatching \cite{pymatching} its standard implementation; Chromobius \cite{gidney2023colorcode}
-plays the analogous role for colour codes. Stim \cite{gidney2021stim} provides the circuit
+plays the analogous role for colour codes, and our own measurement puts that decoder's cost on one
+CPU core at \ColorLatMedianDFive--\ColorLatMedianDEleven{}~$\mu$s per call over
+$d=\ColorLatMinD$--$\ColorLatMaxD$ (Section~\ref{sec:latency}) --- two to three orders of magnitude
+above a $\sim\!1~\mu$s syndrome cycle, which is the gap the pre-decoder is meant to close. Stim
+\cite{gidney2021stim} provides the circuit
 simulation and detector error models both depend on. Learned and neural decoders have a long
 history; the specific line this project follows is the pre-decoder of NVIDIA's Ising work
 \cite{olle2026color,chamberland2026surface,nvidia_ising_decoding}, which does not replace the
